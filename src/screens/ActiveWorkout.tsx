@@ -12,11 +12,20 @@ import type { BlockLog } from '../types'
 
 const blockTitle = (b: BlockLog) => b.exercises.map((e) => e.def.name).join(' + ')
 
+/** Tempo de treino. Só este pedaço redesenha a cada segundo, não a tela inteira. */
+function Elapsed({ since }: { since: number }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return <span role="timer" aria-label="Tempo de treino">{clock(Math.max(0, now - since) / 1000)}</span>
+}
+
 export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void }) {
   const { state, update, checkpoint } = useStore()
   const session = state.active!
   const volume = useVolume()
-  const [now, setNow] = useState(() => Date.now())
   const [confirm, setConfirm] = useState<null | 'finish' | 'discard'>(null)
   const current = Math.min(session.current ?? 0, session.blocks.length - 1)
   const progress = session.blocks.map((b) => blockProgress(b.exercises))
@@ -26,11 +35,6 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
     update((d) => { if (d.active) d.active.current = i })
     requestAnimationFrame(() => document.getElementById(`block-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(id)
-  }, [])
 
   // Quando o bloco atual termina, abre o próximo pendente
   const wasDone = useRef(progress[current]?.done === progress[current]?.total)
@@ -88,7 +92,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-bold">{session.workoutName}</h1>
             <p className="flex items-center gap-1 text-sm text-neutral-400 tabular-nums">
-              <IconClock size={14} /> {clock((now - session.startedAt) / 1000)} · {volume(session)} kg
+              <IconClock size={14} /> <Elapsed since={session.startedAt} /> · {volume(session)} kg
             </p>
           </div>
           <button

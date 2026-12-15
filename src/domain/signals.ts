@@ -35,17 +35,36 @@ export function entryOf(s: Session, log: ExerciseLog): Entry | null {
   }
 }
 
-/** Histórico de um exercício, do mais antigo para o mais recente. */
-export function entriesFor(sessions: Session[], exerciseId: string): Entry[] {
-  const out: Entry[] = []
+/**
+ * Histórico de todos os exercícios, montado numa passada só e guardado por lista de sessões.
+ * O estado vem do immer (listas novas a cada mudança, nunca alteradas no lugar), então a lista
+ * serve de chave: mudou um treino, a lista é outra e o índice é refeito.
+ */
+const indexCache = new WeakMap<Session[], Map<string, readonly Entry[]>>()
+
+function entriesIndex(sessions: Session[]): Map<string, readonly Entry[]> {
+  const cached = indexCache.get(sessions)
+  if (cached) return cached
+  const index = new Map<string, Entry[]>()
   for (const s of [...finishedSessions(sessions)].reverse())
     for (const b of s.blocks)
-      for (const log of b.exercises)
-        if (log.exerciseId === exerciseId) {
-          const e = entryOf(s, log)
-          if (e) out.push(e)
-        }
-  return out
+      for (const log of b.exercises) {
+        const e = entryOf(s, log)
+        if (!e) continue
+        const list = index.get(log.exerciseId)
+        if (list) list.push(e)
+        else index.set(log.exerciseId, [e])
+      }
+  for (const list of index.values()) Object.freeze(list)
+  indexCache.set(sessions, index)
+  return index
+}
+
+const NONE: readonly Entry[] = Object.freeze([])
+
+/** Histórico de um exercício, do mais antigo para o mais recente (não altere a lista devolvida). */
+export function entriesFor(sessions: Session[], exerciseId: string): Entry[] {
+  return (entriesIndex(sessions).get(exerciseId) ?? NONE) as Entry[]
 }
 
 export type Signal = 'load_up' | 'reps_up' | 'same' | 'down' | 'first'

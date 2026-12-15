@@ -97,3 +97,15 @@ describe('biblioteca', () => {
     expect(setReps({ load: 24, reps: null, done: true, blocks: [true, true, true], blockReps: [null, null, 1] }, def)).toBe(def.miniBlocks[0] + def.miniBlocks[1] + 1)
   })
 })
+
+describe('histórico guardado entre renders', () => {
+  it('reaproveita na mesma lista e refaz quando um treino muda (immer)', async () => {
+    const { produce } = await import('immer')
+    const list = [sessionA(base, 20, 8)]
+    const first = entriesFor(list, SUPINO)
+    expect(entriesFor(list, SUPINO)).toBe(first)
+    const next = produce(list, (d) => { d.push(sessionA(base + 3 * DAY, 22, 8)) })
+    expect(entriesFor(next, SUPINO).map((e) => e.maxLoad)).toEqual([20, 22])
+    expect(Object.isFrozen(first)).toBe(true)
+  })
+})

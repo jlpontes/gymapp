@@ -56,4 +56,7 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | Versões do banco só são acrescentadas | Editar uma versão antiga do Dexie quebra quem ainda está nela |
 | Chave antiga `gymapp:v1` do localStorage preservada | Se a migração tiver um bug, o original continua lá |
 | Commits só no nome do dono | O projeto é dele; o histórico deve refletir isso |
+| Um pacote JS só (~470 KB), sem dividir por tela | Medido em 15/12/2026 (CPU 4x mais lenta): dividir as telas secundárias tira 51 KB e ~16 ms de uma abertura de ~420 ms, dentro do ruído. O grosso é React + Dexie. Dividir criaria o risco de uma tela não abrir logo após uma atualização |
+| Histórico por exercício montado uma vez por lista de treinos (`entriesFor`, cache por referência) | Com 5 anos de dados (780 treinos), Jornada levava ~11 ms e relatórios ~19 ms; agora uma passada só serve todas as telas |
+| Relógio do treino isolado num componente | A tela de treino inteira redesenhava a cada segundo por causa do cronômetro |
 | Trabalho em branch + PR, merge pelo dono | Cada push na `main` publica no iPhone; o dono controla o que entra |
