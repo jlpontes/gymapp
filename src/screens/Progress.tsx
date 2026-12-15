@@ -7,15 +7,19 @@ import { PageHeader } from '../components/PageHeader'
 import { Bars } from '../components/Bars'
 import { SignalChip } from '../components/SignalChip'
 import { ReportCard } from '../components/ReportCard'
+import { Explain, InfoDot } from '../components/Explain'
 import { BodyPanel } from '../components/BodyPanel'
 import { TimelinePanel } from '../components/TimelinePanel'
-import { consistency, exerciseStatuses, monthlyReport, setsPerMuscle, weekStart, weeklyCounts, weeklyReport, inRange } from '../domain/analytics'
+import { consistency, exerciseStatuses, inRange, monthlyReport, muscleAverage, setsPerMuscle, weekStart, weeklyCounts, weeklyReport } from '../domain/analytics'
+import { trainingBreaks } from '../domain/breaks'
+import { BREAK_DAYS, RETURN_WINDOW, STAGNATION_SESSIONS } from '../domain/signals'
 import { MUSCLE_LABEL, MUSCLES } from '../domain/muscles'
 import { kg, num } from '../lib/format'
 
 type Seg = 'panel' | 'exercises' | 'body' | 'timeline'
 const DAY = 86_400_000
-
+const fmt = (ts: number) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+const tenth = (n: number) => num(Math.round(n * 10) / 10)
 export function Progress() {
   const [seg, setSeg] = useState<Seg>('panel')
   return (
@@ -32,7 +36,7 @@ export function Progress() {
           { value: 'timeline', label: 'Jornada' },
         ]}
       />
-      {seg === 'panel' && <Panel />}
+      {seg === 'panel' && <Panel onExercises={() => setSeg('exercises')} />}
       {seg === 'exercises' && <ExerciseList />}
       {seg === 'body' && <BodyPanel />}
       {seg === 'timeline' && <TimelinePanel />}
@@ -40,25 +44,28 @@ export function Progress() {
   )
 }
 
-function Panel() {
+function Panel({ onExercises }: { onExercises: () => void }) {
   const { state } = useStore()
   const nav = useNav()
+  const now = useNow()
   const goal = state.settings.weeklyGoal
-  const weeks = useMemo(() => weeklyCounts(state.sessions, 12), [state.sessions])
-  const statuses = useMemo(() => exerciseStatuses(state.sessions, state.library), [state.sessions, state.library])
-  const thisWeek = weekStart(useNow())
-  const muscleNow = useMemo(() => setsPerMuscle(inRange(state.sessions, thisWeek, thisWeek + 7 * DAY), state.library), [state.sessions, state.library, thisWeek])
-  const muscleAvg = useMemo(() => {
-    const m = setsPerMuscle(inRange(state.sessions, thisWeek - 28 * DAY, thisWeek), state.library)
-    return Object.fromEntries(MUSCLES.map((k) => [k, m[k] / 4])) as typeof m
-  }, [state.sessions, state.library, thisWeek])
-  const muscles = MUSCLES.filter((k) => muscleNow[k] || muscleAvg[k])
-  const maxSets = Math.max(1, ...muscles.map((k) => Math.max(muscleNow[k], muscleAvg[k])))
+  const { sessions, library, events } = state
+  const thisWeek = weekStart(now)
+  const weeks = useMemo(() => weeklyCounts(sessions, 12, now), [sessions, now])
+  const statuses = useMemo(() => exerciseStatuses(sessions, library, events), [sessions, library, events])
+  const freq = useMemo(() => [30, 60, 90].map((d) => ({ d, ...consistency(sessions, goal, d, now) })), [sessions, goal, now])
+  const lastBreak = useMemo(() => trainingBreaks(sessions, now, BREAK_DAYS).filter((b) => b.to !== now).at(-1), [sessions, now])
+  const muscleNow = useMemo(() => setsPerMuscle(inRange(sessions, thisWeek, thisWeek + 7 * DAY), library), [sessions, library, thisWeek])
+  const avg = useMemo(() => muscleAverage(sessions, library, thisWeek), [sessions, library, thisWeek])
+  const week = useMemo(() => weeklyReport(sessions, library, now, events), [sessions, library, now, events])
+  const month = useMemo(() => monthlyReport(sessions, library, now, events), [sessions, library, now, events])
+  const muscles = MUSCLES.filter((k) => muscleNow[k] || avg.avg[k])
+  const maxSets = Math.max(1, ...muscles.map((k) => Math.max(muscleNow[k], avg.avg[k])))
   const progressing = statuses.filter((s) => s.signal === 'load_up' || s.signal === 'reps_up')
   const stagnant = statuses.filter((s) => s.stagnant)
-  const week = useMemo(() => weeklyReport(state.sessions, state.library), [state.sessions, state.library])
-  const month = useMemo(() => monthlyReport(state.sessions, state.library), [state.sessions, state.library])
-  const total = inRange(state.sessions, 0, Infinity).length
+  const returning = statuses.filter((s) => s.returning && !s.stagnant)
+  const total = inRange(sessions, 0, Infinity).length
+  const pausedWeeks = weeks.filter((w) => w.paused).length
 
   if (total === 0) {
     return (
@@ -69,54 +76,148 @@ function Panel() {
     )
   }
 
+  const weeksLabel = `Treinos por semana: ${weeks.map((w) => `semana de ${fmt(w.from)}, ${w.count}${w.current ? ' (em andamento)' : w.paused ? ' (parado)' : ''}`).join('; ')}`
+  const breakInFreq = lastBreak && freq.some((f) => f.pausedDays > 0) ? lastBreak : undefined
+
   return (
     <div className="space-y-4">
       <Card>
-        <h2 className="mb-1 font-bold">Treinos por semana</h2>
-        <p className="mb-2 text-xs text-neutral-500">Últimas 12 semanas · meta {goal} por semana</p>
+        <Explain
+          heading
+          title="Treinos por semana"
+          className="-mt-2 font-bold"
+          text={{
+            what: 'Quantos treinos você finalizou em cada semana (segunda a domingo).',
+            how: `A linha amarela é a sua meta (${goal} por semana, em Ajustes). A última barra, com contorno tracejado, é esta semana, ainda em andamento. Semanas sem treino dentro de um afastamento (${BREAK_DAYS}+ dias sem treinar) aparecem como "parado".`,
+            period: `Últimas 12 semanas, de ${fmt(weeks[0].from)} até hoje.`,
+          }}
+        >
+          Treinos por semana
+        </Explain>
+        <p className="mb-2 text-xs text-neutral-500">Últimas 12 semanas · meta {goal} · a última é esta semana{pausedWeeks > 0 && ` · ${pausedWeeks} parada${pausedWeeks > 1 ? 's' : ''}`}</p>
         <Bars
           values={weeks.map((w) => w.count)}
           goal={goal}
-          labels={weeks.map((w, i) => (i % 3 === 2 || i === 0 ? new Date(w.from).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''))}
+          marks={weeks.map((w) => (w.current ? 'current' : w.paused ? 'paused' : undefined))}
+          labels={weeks.map((w, i) => (w.current ? 'atual' : i % 3 === 2 || i === 0 ? fmt(w.from) : ''))}
+          label={weeksLabel}
         />
       </Card>
 
-      <div className="grid grid-cols-3 gap-2">
-        {[30, 60, 90].map((d) => {
-          const c = consistency(state.sessions, goal, d)
-          return (
-            <div key={d} className="rounded-2xl bg-neutral-900 p-3 text-center ring-1 ring-white/5">
-              <p className={`text-2xl font-black tabular-nums ${c.pct >= 80 ? 'text-emerald-400' : c.pct >= 50 ? 'text-amber-300' : 'text-red-300'}`}>{c.pct}%</p>
-              <p className="text-xs text-neutral-500">{d} dias · {c.done}/{c.planned}</p>
-            </div>
-          )
-        })}
-      </div>
+      <section aria-label="Frequência">
+        <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">Frequência · treinos feitos ÷ meta</h2>
+        <div className="grid grid-cols-3 gap-2">
+          {freq.map((c) => {
+            // abaixo da meta por causa de afastamento: cor neutra, não vermelha
+            const tone = c.pct >= 80 ? 'text-emerald-400' : c.pausedDays > 0 ? 'text-neutral-200' : c.pct >= 50 ? 'text-amber-300' : 'text-red-300'
+            return (
+              <Explain
+                key={c.d}
+                icon={false}
+                title={`Frequência em ${c.d} dias`}
+                className="rounded-2xl bg-neutral-900 p-3 text-center ring-1 ring-white/5"
+                text={{
+                  what: `${c.pct}% da meta: você fez ${c.done} de ${c.planned} treinos planejados.`,
+                  how: `Treinos finalizados no período ÷ treinos planejados. Planejados = meta de ${goal} por semana × ${c.days} dias ÷ 7 ≈ ${c.planned}. O máximo mostrado é 100%.`,
+                  period: c.clipped
+                    ? `Desde o seu primeiro treino (${fmt(c.from)}), ${c.days} dias: o app não cobra semanas antes de você começar.`
+                    : `Últimos ${c.d} dias, de ${fmt(c.from)} até hoje.`,
+                  note: c.pausedDays > 0 ? `Inclui ${c.pausedDays} dias de afastamento (${BREAK_DAYS}+ dias sem treinar). Por isso a cor é neutra.` : undefined,
+                }}
+              >
+                <span className={`block text-2xl font-black tabular-nums ${tone}`}>{c.pct}%</span>
+                <span className="block text-xs text-neutral-400">{c.clipped ? `desde ${fmt(c.from)}` : `${c.d} dias`}</span>
+                <span className="block text-xs text-neutral-500">{c.done} de {c.planned}<InfoDot /></span>
+              </Explain>
+            )
+          })}
+        </div>
+        {breakInFreq && (
+          <p className="mt-1.5 px-1 text-xs text-neutral-400">Inclui {breakInFreq.days} dias sem treinar ({fmt(breakInFreq.from)}–{fmt(breakInFreq.to)}).</p>
+        )}
+      </section>
 
       <Card className="space-y-2">
-        <h2 className="font-bold">Séries por músculo</h2>
-        <p className="text-xs text-neutral-500">Esta semana (barra) × média das 4 anteriores (traço). Principal = 1, secundário = 0,5.</p>
-        {muscles.length === 0 && <p className="text-sm text-neutral-500">Sem séries nas últimas semanas.</p>}
+        <Explain
+          heading
+          title="Séries por músculo"
+          className="-mt-2 font-bold"
+          text={{
+            what: 'Quantas séries cada grupo muscular recebeu, para ver o equilíbrio entre eles.',
+            how: 'Cada série feita conta 1 para o músculo principal do exercício e 0,5 para os secundários. Myo-Reps: ativação = 1 e cada 2 mini-séries = 1. Aquecimento e isometria não contam.',
+            period: `Barra e 1º número: esta semana, de ${fmt(thisWeek)} até hoje (a semana ainda não acabou). Traço amarelo e 2º número: média por semana das ${avg.weeks} últimas semanas em que você treinou${avg.skipped ? ` (${avg.skipped} semana${avg.skipped > 1 ? 's' : ''} sem treino ficaram de fora, para não puxar a média para baixo)` : ''}.`,
+            note: 'Mais volume não significa automaticamente mais resultado.',
+          }}
+        >
+          Séries por músculo
+        </Explain>
+        {muscles.length === 0 ? (
+          <p className="text-sm text-neutral-500">Sem séries nas últimas semanas.</p>
+        ) : (
+          <div className="flex items-center gap-2 text-xs text-neutral-500">
+            <span className="flex-1">Barra = esta semana (até hoje) · traço = média</span>
+            <span className="w-10 shrink-0 text-right">Sem.</span>
+            <span className="w-10 shrink-0 text-right">Média</span>
+          </div>
+        )}
         {muscles.map((k) => (
           <div key={k} className="flex items-center gap-2 text-sm">
-            <span className="w-28 shrink-0 text-neutral-300">{MUSCLE_LABEL[k]}</span>
-            <div className="relative h-4 flex-1 rounded bg-white/5">
+            <span className="w-24 shrink-0 leading-tight text-neutral-300">{MUSCLE_LABEL[k]}</span>
+            <div className="relative h-4 flex-1 rounded bg-white/5" aria-hidden="true">
               <div className="h-4 rounded bg-emerald-500/80" style={{ width: `${(muscleNow[k] / maxSets) * 100}%` }} />
-              <div className="absolute top-[-3px] h-[22px] w-0.5 bg-amber-300" style={{ left: `${(muscleAvg[k] / maxSets) * 100}%` }} />
+              <div className="absolute top-[-3px] h-[22px] w-0.5 bg-amber-300" style={{ left: `${(avg.avg[k] / maxSets) * 100}%` }} />
             </div>
-            <span className="w-16 shrink-0 text-right tabular-nums text-neutral-400">{num(Math.round(muscleNow[k] * 10) / 10)} / {num(Math.round(muscleAvg[k] * 10) / 10)}</span>
+            <span className="w-10 shrink-0 text-right font-semibold tabular-nums">{tenth(muscleNow[k])}</span>
+            <span className="w-10 shrink-0 text-right tabular-nums text-neutral-400">{tenth(avg.avg[k])}</span>
           </div>
         ))}
-        <p className="pt-1 text-xs text-neutral-500">Mais volume não significa automaticamente mais resultado: use para ver equilíbrio entre grupos.</p>
       </Card>
+
+      {returning.length > 0 && (
+        <Card className="space-y-1.5 ring-sky-400/20">
+          <Explain
+            heading
+            title="Voltando de afastamento"
+            className="-mt-2 font-bold text-sky-300"
+            text={{
+              what: 'Exercícios que você voltou a fazer depois de uma pausa e que ainda estão abaixo do recorde de antes. É normal nas primeiras semanas. Na aba Exercícios, cada um aparece com o selo ↺ Voltando e a porcentagem.',
+              how: `A porcentagem de cada exercício compara o seu melhor 1RM estimado desde a volta com o melhor de antes da pausa; aqui aparece a média entre eles. Conta como pausa ficar ${BREAK_DAYS}+ dias sem o exercício ou uma lesão registrada na Jornada. Depois da volta, a contagem de "sem melhorar" recomeça do zero.`,
+              period: `Aparece nas ${RETURN_WINDOW} primeiras sessões depois da volta, ou até você igualar o recorde.`,
+              note: 'Os recordes não mudam nem somem: continuam sendo a sua meta.',
+            }}
+          >
+            Voltando de afastamento
+          </Explain>
+          <p className="text-sm text-neutral-300">
+            {lastBreak && `Depois de ${lastBreak.days} dias sem treinar (${fmt(lastBreak.from)}–${fmt(lastBreak.to)}), `}
+            {returning.length} exercício{returning.length > 1 ? 's estão' : ' está'} abaixo do recorde de antes: em média{' '}
+            <b className="text-sky-300">{Math.round(returning.reduce((a, s) => a + s.returning!.pct, 0) / returning.length)}%</b>. É normal nas primeiras semanas; os recordes continuam valendo.
+          </p>
+          <button onClick={onExercises} className="flex min-h-11 w-full items-center justify-between rounded-xl bg-white/5 px-3 text-left text-sm font-semibold active:bg-white/10">
+            <span>Ver cada exercício</span>
+            <span className="text-sky-300" aria-hidden="true">↺ %</span>
+          </button>
+        </Card>
+      )}
 
       {(progressing.length > 0 || stagnant.length > 0) && (
         <Card className="space-y-3">
           {progressing.length > 0 && (
-            <div className="space-y-1.5">
-              <h2 className="font-bold text-emerald-300">Evoluindo no último treino</h2>
+            <div>
+              <Explain
+                heading
+                title="Evoluindo no último treino"
+                className="font-bold text-emerald-300"
+                text={{
+                  what: 'Exercícios em que o último treino foi melhor que o anterior.',
+                  how: 'Compara primeiro a maior carga; se for a mesma, compara as reps feitas com essa carga. À direita, o que mudou.',
+                  period: 'Último treino de cada exercício × o treino anterior dele.',
+                }}
+              >
+                Evoluindo no último treino
+              </Explain>
               {progressing.map((s) => (
-                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex w-full items-center justify-between gap-2 text-left text-sm">
+                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm active:bg-white/5">
                   <span className="truncate">{s.name}</span>
                   <span className="shrink-0 text-neutral-400">{s.detail}</span>
                 </button>
@@ -124,10 +225,21 @@ function Panel() {
             </div>
           )}
           {stagnant.length > 0 && (
-            <div className="space-y-1.5">
-              <h2 className="font-bold text-amber-300">Sem recorde há 4+ sessões</h2>
+            <div>
+              <Explain
+                heading
+                title={`Sem melhorar há ${STAGNATION_SESSIONS}+ sessões`}
+                className="font-bold text-amber-300"
+                text={{
+                  what: `Exercícios que ficaram ${STAGNATION_SESSIONS} sessões ou mais sem bater a melhor marca. Vale mudar algo: faixa de reps, variação ou uma semana mais leve.`,
+                  how: `Conta as sessões desde a última vez que o 1RM estimado superou o melhor até então. Depois de um afastamento (${BREAK_DAYS}+ dias sem o exercício) ou de uma lesão registrada na Jornada, a contagem recomeça e a melhor marca passa a ser a melhor desde a volta.`,
+                  period: 'Todo o histórico de cada exercício.',
+                }}
+              >
+                Sem melhorar há {STAGNATION_SESSIONS}+ sessões
+              </Explain>
               {stagnant.map((s) => (
-                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex w-full items-center justify-between gap-2 text-left text-sm">
+                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm active:bg-white/5">
                   <span className="truncate">{s.name}</span>
                   <span className="shrink-0 text-neutral-400">{s.sincePR} sessões</span>
                 </button>
@@ -146,7 +258,7 @@ function Panel() {
 function ExerciseList() {
   const { state } = useStore()
   const nav = useNav()
-  const statuses = useMemo(() => exerciseStatuses(state.sessions, state.library), [state.sessions, state.library])
+  const statuses = useMemo(() => exerciseStatuses(state.sessions, state.library, state.events), [state.sessions, state.library, state.events])
   const byId = new Map(statuses.map((s) => [s.id, s]))
   const groups = MUSCLES.map((m) => ({
     m,
@@ -155,6 +267,24 @@ function ExerciseList() {
 
   return (
     <div className="space-y-4">
+      <Explain
+        title="Como ler esta lista"
+        className="px-1 text-sm text-neutral-400"
+        text={{
+          what: 'Cada exercício com o 1RM estimado do último treino e um selo com a situação.',
+          how: (
+            <ul className="list-disc space-y-1 pl-5">
+              <li><b>1RM est.</b>: quanto você levantaria 1 vez, estimado pela melhor série do último treino (carga × (1 + reps ÷ 30), fórmula de Epley). Serve para comparar séries com reps diferentes.</li>
+              <li><b>▲ Carga subiu / Reps subiram</b>: último treino × anterior (carga primeiro, depois reps nessa carga).</li>
+              <li><b>= Manteve / ▼ Caiu</b>: mesma carga e reps, ou menos.</li>
+              <li><b>↺ Voltando · %</b>: voltou de uma pausa de {BREAK_DAYS}+ dias ou de lesão; quanto do recorde já recuperou.</li>
+              <li><b>◆ Estagnado</b>: {STAGNATION_SESSIONS}+ sessões sem bater a melhor marca (depois de uma pausa, a melhor desde a volta).</li>
+            </ul>
+          ),
+        }}
+      >
+        Como ler esta lista
+      </Explain>
       {groups.map(({ m, items }) => (
         <section key={m}>
           <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">{MUSCLE_LABEL[m]}</h2>
@@ -167,7 +297,7 @@ function ExerciseList() {
                     <p className="truncate font-semibold">{e.name}</p>
                     <p className="text-xs text-neutral-500">{s ? `1RM est. ${kg(s.e1rm)}` : 'sem registros'}</p>
                   </div>
-                  {s && <SignalChip signal={s.signal} stagnant={s.stagnant} />}
+                  {s && <SignalChip signal={s.signal} stagnant={s.stagnant} returningPct={s.returning?.pct} />}
                 </button>
               )
             })}

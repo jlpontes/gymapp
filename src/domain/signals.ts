@@ -1,6 +1,8 @@
-import type { ExerciseLog, Session } from '../types'
-import { e1rm, finishedSessions, metGoal, setReps } from '../lib/progress'
+import type { ExerciseLog, Session, TimelineEvent } from '../types'
+import { e1rm, finishedSessions, setReps } from '../lib/progress'
 import { num } from '../lib/format'
+
+const DAY = 86_400_000
 
 /** Um registro de um exercício numa sessão. */
 export interface Entry {
@@ -126,9 +128,86 @@ export function sessionsSincePR(entries: Entry[]): number {
 }
 
 export const STAGNATION_SESSIONS = 4
+/** Dias sem fazer o exercício que contam como afastamento. */
+export const BREAK_DAYS = 14
+/** Por quantas sessões depois da volta o exercício aparece como "voltando de afastamento". */
+export const RETURN_WINDOW = 8
 
-export function isStagnant(entries: Entry[]) {
-  return entries.length > STAGNATION_SESSIONS && sessionsSincePR(entries) >= STAGNATION_SESSIONS
+/**
+ * Volta depois de uma pausa: registro feito 14+ dias depois do anterior deste exercício,
+ * ou o primeiro depois de uma lesão registrada na Jornada (data da lesão ou da liberação).
+ */
+export interface Comeback {
+  /** Posição (em entries) do primeiro registro depois da pausa */
+  index: number
+  ts: number
+  /** Último registro antes da pausa */
+  prevTs: number
+  gapDays: number
+  injury?: { title: string; date: number }
+}
+
+export function comebacks(entries: readonly Entry[], events: readonly TimelineEvent[] = []): Comeback[] {
+  const injuries = events.filter((e) => e.kind === 'injury')
+  const out: Comeback[] = []
+  for (let i = 1; i < entries.length; i++) {
+    const prevTs = entries[i - 1].ts
+    const ts = entries[i].ts
+    const gapDays = Math.floor((ts - prevTs) / DAY)
+    const between = (t?: number) => t != null && t > prevTs && t <= ts
+    const injury = injuries.find((e) => between(e.date) || between(e.clearedAt))
+    if (gapDays >= BREAK_DAYS || injury) {
+      out.push({ index: i, ts, prevTs, gapDays, ...(injury ? { injury: { title: injury.title, date: injury.date } } : {}) })
+    }
+  }
+  return out
+}
+
+export interface ProgressState {
+  /** Sessões sem superar a melhor marca (contando só depois da última volta, se houver) */
+  sincePR: number
+  stagnant: boolean
+  /** Última volta de afastamento ou lesão */
+  comeback: Comeback | null
+  /** Voltando: ainda abaixo do recorde de antes da pausa, nas primeiras sessões depois da volta */
+  returning: {
+    /** Melhor 1RM est. desde a volta ÷ recorde de antes (%) */
+    pct: number
+    /** Sessões desde a volta (inclui a da volta) */
+    sessions: number
+    prE1rm: number
+    prLoad: number
+    bestE1rm: number
+  } | null
+}
+
+/**
+ * Situação de progresso de um exercício, ciente de afastamentos.
+ * Depois de uma pausa de 14+ dias ou de uma lesão, a contagem de "sem melhorar" recomeça:
+ * a melhor marca passa a ser a melhor desde a volta. Os recordes nunca mudam nem somem.
+ */
+export function progressState(entries: readonly Entry[], events: readonly TimelineEvent[] = []): ProgressState {
+  const list = comebacks(entries, events)
+  const comeback = list.length ? list[list.length - 1] : null
+  const since = comeback ? entries.slice(comeback.index) : entries
+  const sincePR = sessionsSincePR(since as Entry[])
+  const stagnant = since.length > STAGNATION_SESSIONS && sincePR >= STAGNATION_SESSIONS
+  let returning: ProgressState['returning'] = null
+  if (comeback) {
+    const before = entries.slice(0, comeback.index)
+    const prE1rm = Math.max(...before.map((e) => e.bestE1rm))
+    const prLoad = Math.max(...before.map((e) => e.maxLoad))
+    const bestE1rm = Math.max(...since.map((e) => e.bestE1rm))
+    if (bestE1rm < prE1rm && since.length <= RETURN_WINDOW) {
+      returning = { pct: Math.round((bestE1rm / prE1rm) * 100), sessions: since.length, prE1rm, prLoad, bestE1rm }
+    }
+  }
+  return { sincePR, stagnant, comeback, returning }
+}
+
+/** Estagnado: 4+ sessões sem superar a melhor marca (depois de uma pausa, a melhor desde a volta). */
+export function isStagnant(entries: Entry[], events: readonly TimelineEvent[] = []) {
+  return progressState(entries, events).stagnant
 }
 
 export interface PrEvent {
@@ -153,22 +232,17 @@ export function prEvents(sessions: Session[], exerciseId: string, name: string):
   return out
 }
 
-/** Recomendações em texto. Nunca alteram nada sozinhas. */
-export function recommendations(entries: Entry[], increment: number): string[] {
-  const out: string[] = []
-  const n = entries.length
-  if (n === 0) return out
-  const last = entries[n - 1]
-  if (n >= 2 && metGoal(last.log) && metGoal(entries[n - 2].log) && increment > 0) {
-    out.push(`Bateu a meta 2 vezes seguidas com ${num(last.maxLoad)} kg. Considere subir para ${num(last.maxLoad + increment)} kg.`)
+/**
+ * Conselho curto para o próximo treino, além da sugestão de carga do motor.
+ * No máximo uma mensagem: menos texto, mais claro.
+ */
+export function adviceFor(state: ProgressState): string | null {
+  if (state.stagnant) {
+    const since = state.comeback ? ' desde a volta' : ''
+    return `Sem melhorar há ${state.sincePR} sessões${since}. Considere mudar a faixa de reps, trocar a variação ou fazer uma semana mais leve.`
   }
-  if (isStagnant(entries)) {
-    out.push(
-      `Sem novo recorde há ${sessionsSincePR(entries)} sessões. Considere mudar a faixa de reps, trocar a variação ou fazer uma semana mais leve.`,
-    )
+  if (state.returning) {
+    return `Voltando de afastamento: seu melhor desde a volta é ${state.returning.pct}% do recorde. O recorde continua valendo.`
   }
-  if (n >= 2 && compare(last, entries[n - 2]).signal === 'reps_up') {
-    out.push('Reps subiram com a mesma carga: isso também é progresso.')
-  }
-  return out
+  return null
 }
