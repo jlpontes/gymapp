@@ -204,3 +204,35 @@ test('recarregar no meio do Myo-Reps volta no mesmo passo', async ({ page }) => 
   await expect(page.getByRole('region', { name: 'Mini 1 de 4' })).toBeVisible()
   noErrors()
 })
+
+test('voltar a um bloco concluído para corrigir carga e RIR não pula de volta sozinho', async ({ page }) => {
+  // Bug real (vídeo de 15/12/2026): ao abrir o bloco 1/3 ou 2/3 já feitos, o app voltava sozinho para o 3/3
+  // em menos de 1 s, e não dava para corrigir valores nem anotar o RIR.
+  const noErrors = failOnErrors(page)
+  await openApp(page)
+  await page.getByRole('button', { name: 'Começar treino' }).click()
+  await page.getByLabel('Carga').first().fill('20')
+  for (const s of [1, 2, 3])
+    for (const b of [1, 2, 3]) {
+      await page.getByRole('button', { name: new RegExp(`^Bloco ${b} da série ${s},`) }).click()
+      await skipTimer(page)
+    }
+  await rirButton(page, '2').click()
+  // o bloco 1 terminou: o app abre o 2 sozinho (uma vez)
+  await expect(page.getByText(/Supersérie/).first()).toBeVisible()
+  await expect(page.locator('#reps-1-0-0')).toBeVisible()
+
+  // volta ao bloco 1 e fica lá
+  await page.getByRole('button', { name: /^1\/3:/ }).click()
+  await expect(page.getByRole('button', { name: /^Bloco 1 da série 1,/ })).toBeVisible()
+  await page.waitForTimeout(1500)
+  await expect(page.getByRole('button', { name: /^Bloco 1 da série 1,/ })).toBeVisible()
+  // corrige a carga da série 3 e o RIR
+  await page.getByLabel('Carga').nth(2).fill('22')
+  await rirButton(page, '3+').click()
+  await page.waitForTimeout(1500)
+  await expect(page.getByRole('button', { name: /^Bloco 1 da série 1,/ })).toBeVisible()
+  await expect.poll(async () => (await readDb(page)).active?.blocks[0].exercises[0]).toMatchObject({ rir: 3 })
+  expect((await readDb(page)).active.blocks[0].exercises[0].sets[2].load).toBe(22)
+  noErrors()
+})

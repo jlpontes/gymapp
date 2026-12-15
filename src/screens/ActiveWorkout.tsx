@@ -40,17 +40,23 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
   }
 
   // Quando o bloco atual termina (com o RIR), abre o próximo pendente
-  const wasDone = useRef(!!finished[current])
+  // Só avança quando o MESMO bloco acabou de terminar. Abrir um bloco já concluído (para corrigir
+  // carga, reps ou RIR) nunca pode puxar você de volta para o próximo.
+  const prev = useRef({ i: current, done: !!finished[current] })
+  const advance = useRef<number | undefined>(undefined)
   useEffect(() => {
-    const isDone = finished[current]
-    if (isDone && !wasDone.current) {
+    const isDone = !!finished[current]
+    const was = prev.current
+    if (was.i !== current) clearTimeout(advance.current) // você trocou de bloco: cancela um avanço pendente
+    else if (isDone && !was.done) {
       const next = finished.findIndex((x, i) => i > current && !x)
       const fallback = finished.findIndex((x) => !x)
       const target = next !== -1 ? next : fallback
-      if (target !== -1) setTimeout(() => setCurrent(target), 600)
+      if (target !== -1) advance.current = window.setTimeout(() => setCurrent(target), 600)
     }
-    wasDone.current = !!isDone
+    prev.current = { i: current, done: isDone }
   })
+  useEffect(() => () => clearTimeout(advance.current), [])
 
   // Mantém a tela acesa durante o treino
   useEffect(() => {
