@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION, type AppState, type Session } from '../types'
 import { DEFAULT_SETTINGS } from '../lib/defaults'
+import { buildLibrary } from '../domain/library'
 
 /**
  * Converte dados de qualquer versão conhecida (localStorage v1, backups v1 e v2)
@@ -19,9 +20,14 @@ export function migrateData(input: unknown): AppState {
     timer: d.timer ?? null,
     settings: { ...DEFAULT_SETTINGS, ...((d.settings as object) ?? {}) },
     meta: (d.meta as object) ?? {},
+    library: d.library,
+    body: d.body ?? [],
+    events: d.events ?? [],
+    routines: d.routines ?? [],
   } as AppState
 
   if (version < 2) state = v1toV2(state)
+  if (version < 3) state = v2toV3(state)
   validateState(state)
   return state
 }
@@ -42,6 +48,15 @@ function v1toV2(s: AppState): AppState {
   return s
 }
 
+/** v2 → v3: cria a biblioteca de exercícios a partir das fichas e do histórico. */
+function v2toV3(s: AppState): AppState {
+  if (!Array.isArray(s.workouts) || !Array.isArray(s.sessions)) return s
+  s.library = buildLibrary(s.workouts, s.sessions, Array.isArray(s.library) ? s.library : [])
+  const first = s.sessions.reduce((m, x) => Math.min(m, x.startedAt ?? m), Date.now())
+  s.meta = { routineName: 'Ficha 1', routineStartedAt: first, ...s.meta }
+  return s
+}
+
 function fail(path: string, msg: string): never {
   throw new Error(`${path}: ${msg}`)
 }
@@ -49,6 +64,8 @@ function fail(path: string, msg: string): never {
 export function validateState(s: AppState) {
   if (!Array.isArray(s.workouts)) fail('workouts', 'ausente ou não é lista')
   if (!Array.isArray(s.sessions)) fail('sessions', 'ausente ou não é lista')
+  if (!Array.isArray(s.library)) fail('library', 'ausente ou não é lista')
+  for (const k of ['body', 'events', 'routines'] as const) if (!Array.isArray(s[k])) fail(k, 'não é lista')
   s.workouts.forEach((w, i) => {
     const p = `workouts[${i}]`
     if (typeof w?.id !== 'string' || typeof w.name !== 'string') fail(p, 'sem id ou nome')

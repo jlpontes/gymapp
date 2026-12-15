@@ -52,6 +52,7 @@ export function BackupCard() {
       <h2 className="font-bold">Backup</h2>
       <p className="text-sm text-neutral-400">
         Seus dados ficam só neste iPhone. Exporte e escolha “Salvar em Arquivos” → iCloud Drive.
+        As fotos de progresso não entram no JSON: exporte em Progresso › Corpo › Fotos.
       </p>
       <p className={`text-sm ${days == null || days > BACKUP_REMINDER_DAYS ? 'text-amber-300' : 'text-neutral-400'}`}>
         Último backup: {days == null ? 'nunca' : days === 0 ? 'hoje' : `há ${days} dia${days > 1 ? 's' : ''}`}

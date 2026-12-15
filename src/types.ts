@@ -1,6 +1,22 @@
 export type ExerciseType = 'traditional' | 'cluster' | 'myo' | 'isometric'
 export type Equipment = 'dumbbell' | 'barbell' | 'cable' | 'machine' | 'legpress' | 'bodyweight'
 
+export type Muscle =
+  | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps'
+  | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'core'
+
+/** Exercício da biblioteca: identidade estável usada pelo histórico. */
+export interface LibraryExercise {
+  id: string
+  name: string
+  equipment: Equipment
+  muscle: Muscle
+  secondary: Muscle[]
+  /** Carga anotada é de um lado só (ex: 1 halter). O volume conta em dobro. */
+  perSide: boolean
+  archived?: boolean
+}
+
 export interface Exercise {
   id: string
   name: string
@@ -50,6 +66,10 @@ export interface SetLog {
   done: boolean
   /** Cluster: miniblocos concluídos */
   blocks?: boolean[]
+  /** Cluster: reps reais de cada minibloco, quando diferente do previsto (ex: 2+2+1) */
+  blockReps?: (number | null)[]
+  /** Quando a série foi concluída (ms), para medir o descanso real */
+  doneAt?: number
 }
 
 export interface ExerciseLog {
@@ -65,6 +85,10 @@ export interface ExerciseLog {
   suggestUp?: number
   /** A sugestão de subir carga foi aplicada nesta sessão */
   suggestApplied?: boolean
+  /** Etiquetas rápidas (dor, técnica ruim, ótimo) */
+  tags?: string[]
+  /** Exercício da ficha que foi trocado por este só nesta sessão */
+  substitutedFrom?: { id: string; name: string }
 }
 
 export interface BlockLog {
@@ -82,6 +106,8 @@ export interface Session {
   finishedAt?: number
   /** Modo foco: bloco aberto no momento */
   current?: number
+  /** Nota do dia */
+  note?: string
   blocks: BlockLog[]
 }
 
@@ -107,14 +133,51 @@ export interface Settings {
   /** Mostrar botão do atalho só em descansos >= este valor (s) */
   shortcutMinRest: number
   autoShortcut: boolean
+  /** Meta de treinos por semana (consistência) */
+  weeklyGoal: number
+  /** Mostrar "Colar do Saúde" no peso (atalho que copia o último peso do app Saúde) */
+  healthPaste?: boolean
+}
+
+export interface BodyEntry {
+  id: string
+  date: number
+  weight?: number
+  waist?: number
+  chest?: number
+  arm?: number
+  thigh?: number
+  hip?: number
+  note?: string
+}
+
+export interface TimelineEvent {
+  id: string
+  date: number
+  title: string
+  note?: string
+}
+
+/** Versão arquivada das fichas (mesociclo). */
+export interface RoutineVersion {
+  id: string
+  name: string
+  startedAt: number
+  endedAt: number
+  workouts: Workout[]
 }
 
 export interface Meta {
   /** Último backup exportado (ms) */
   lastBackupAt?: number
+  /** Nome e início da versão atual das fichas */
+  routineName?: string
+  routineStartedAt?: number
+  /** Relatórios já dispensados (chave da semana/mês) */
+  dismissedReports?: string[]
 }
 
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 
 export interface AppState {
   version: typeof SCHEMA_VERSION
@@ -124,4 +187,8 @@ export interface AppState {
   timer: TimerState | null
   settings: Settings
   meta: Meta
+  library: LibraryExercise[]
+  body: BodyEntry[]
+  events: TimelineEvent[]
+  routines: RoutineVersion[]
 }

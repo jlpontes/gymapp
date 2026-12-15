@@ -1,10 +1,12 @@
-import { useState } from 'react'
-import type { BlockLog, ExerciseLog, SetLog } from '../types'
+import { useRef, useState } from 'react'
+import type { BlockLog, ExerciseLog, LibraryExercise, SetLog } from '../types'
+import { LibraryPicker } from './LibraryPicker'
+import { DEFAULT_INCREMENT } from '../data/seed'
 import { useStore } from '../store'
-import { Badge, CheckButton, NumField, Segmented } from './ui'
-import { IconNote, IconPlay } from './icons'
+import { Badge, CheckButton, NumField, Segmented, Sheet } from './ui'
+import { IconMinus, IconNote, IconPlay, IconPlus, IconSwap } from './icons'
 import { num, prescription, TYPE_LABEL } from '../lib/format'
-import { isLogComplete, metGoal, predictedReps, setReps } from '../lib/progress'
+import { buildLog, isLogComplete, metGoal, predictedReps, setReps } from '../lib/progress'
 import { afterClusterBlock, afterMyo, afterSet, blockRest } from '../lib/flow'
 import { unlockAudio } from '../lib/device'
 
@@ -26,7 +28,7 @@ export function prevText(prev: ExerciseLog | null, i: number): string {
 
 /** Todas as ações de registro de um exercício do treino ativo. */
 export function useExerciseActions(bi: number, ei: number, block: BlockLog, log: ExerciseLog, prev: ExerciseLog | null) {
-  const { update, startTimer } = useStore()
+  const { state, update, startTimer } = useStore()
   const { def } = log
 
   const edit = (fn: (l: ExerciseLog) => void) =>
@@ -34,7 +36,12 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
       const l = d.active?.blocks[bi]?.exercises[ei]
       if (l) fn(l)
     })
-  const editSet = (si: number, patch: Partial<SetLog>) => edit((l) => Object.assign(l.sets[si], patch))
+  const editSet = (si: number, patch: Partial<SetLog>) =>
+    edit((l) => {
+      Object.assign(l.sets[si], patch)
+      if (patch.done === true) l.sets[si].doneAt = Date.now()
+      if (patch.done === false) delete l.sets[si].doneAt
+    })
 
   /** Peso da série 1 vira sugestão para as séries seguintes ainda não feitas. */
   const editLoad = (si: number, v: number | null) =>
@@ -69,13 +76,28 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
   const tapMiniBlock = (si: number, mi: number) => {
     unlockAudio()
     const blocks = [...(log.sets[si].blocks ?? [])]
-    if (blocks[mi]) {
-      for (let k = mi; k < blocks.length; k++) blocks[k] = false
-      return editSet(si, { blocks, done: false })
+    if (blocks[mi] || log.sets[si].done) {
+      const blockReps = [...(log.sets[si].blockReps ?? [])]
+      for (let k = mi; k < blocks.length; k++) { blocks[k] = false; blockReps[k] = null }
+      return editSet(si, { blocks, blockReps: blockReps.some((r) => r != null) ? blockReps : undefined, done: false })
     }
     for (let k = 0; k <= mi; k++) blocks[k] = true
     editSet(si, { blocks, done: blocks.every(Boolean) })
     const t = afterClusterBlock(block, log, mi)
+    startTimer(t.seconds, t.label, t.kind)
+  }
+
+  /** Minibloco parcial (ex: 2+2+1): registra as reps feitas e encerra a série. */
+  const partialMiniBlock = (si: number, mi: number, reps: number) => {
+    unlockAudio()
+    const target = def.miniBlocks[mi] ?? 0
+    const blocks = [...(log.sets[si].blocks ?? [])]
+    const blockReps = [...(log.sets[si].blockReps ?? def.miniBlocks.map(() => null))]
+    for (let k = 0; k <= mi; k++) blocks[k] = true
+    blockReps[mi] = reps === target ? null : reps
+    const ended = reps < target || mi === def.miniBlocks.length - 1
+    editSet(si, { blocks, blockReps: blockReps.some((r) => r != null) ? blockReps : undefined, ...(ended ? { done: true } : {}) })
+    const t = afterClusterBlock(block, log, ended ? def.miniBlocks.length - 1 : mi)
     startTimer(t.seconds, t.label, t.kind)
   }
 
@@ -88,6 +110,7 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     if (reps == null) return needReps(si)
     edit((l) => {
       l.sets[si].done = true
+      l.sets[si].doneAt = Date.now()
       l.sets[si].reps = reps
       l.sets[si].load = l.sets[0].load
     })
@@ -132,7 +155,23 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
       l.suggestApplied = true
     })
 
-  return { edit, editSet, editLoad, toggleTraditional, tapMiniBlock, toggleMyo, endMyo, startIso, toggleIso, saveNote, setRir, applySuggestion }
+  /** Troca o exercício só neste treino (máquina ocupada, dor...). A ficha não muda. */
+  const swap = (lib: LibraryExercise) => {
+    // Monta fora do update: structuredClone não aceita os rascunhos do immer.
+    const orig = log.substitutedFrom ?? { id: log.exerciseId, name: def.name }
+    const sameEq = def.equipment === lib.equipment
+    const next = buildLog(
+      { ...def, id: lib.id, name: lib.name, equipment: lib.equipment, note: '', increment: sameEq ? def.increment : DEFAULT_INCREMENT[lib.equipment] },
+      state.sessions,
+      state.active?.id,
+    )
+    if (lib.id !== orig.id) next.substitutedFrom = orig
+    update((d) => {
+      if (d.active?.blocks[bi]?.exercises[ei]) d.active.blocks[bi].exercises[ei] = next
+    })
+  }
+
+  return { edit, editSet, editLoad, toggleTraditional, tapMiniBlock, partialMiniBlock, toggleMyo, endMyo, startIso, toggleIso, saveNote, setRir, applySuggestion, swap }
 }
 
 type Actions = ReturnType<typeof useExerciseActions>
@@ -140,6 +179,8 @@ type Actions = ReturnType<typeof useExerciseActions>
 /** Cabeçalho do exercício: nome, prescrição, selos e nota. */
 export function ExerciseHeader({ log, tag, actions, showType = true }: { log: ExerciseLog; tag?: string; actions: Actions; showType?: boolean }) {
   const [editing, setEditing] = useState(false)
+  const [swapping, setSwapping] = useState(false)
+  const started = log.sets.some((s) => s.done)
   const { def } = log
   return (
     <header>
@@ -149,9 +190,14 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           {def.name}
           {!showType && <span className="ml-2 text-sm font-medium text-neutral-400">{prescription(def)}</span>}
         </h3>
+        {!started && (
+          <button onClick={() => setSwapping(true)} className="-my-1 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-neutral-500" aria-label="Trocar exercício">
+            <IconSwap size={18} />
+          </button>
+        )}
         <button
           onClick={() => setEditing((v) => !v)}
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${def.note ? 'text-amber-300' : 'text-neutral-500'}`}
+          className={`-my-1 grid h-10 w-10 shrink-0 place-items-center rounded-lg ${def.note ? 'text-amber-300' : 'text-neutral-500'}`}
           aria-label="Nota do exercício"
         >
           <IconNote size={18} />
@@ -172,7 +218,16 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           {metGoal(log) && <Badge>✓ Meta batida</Badge>}
         </div>
       )}
+      {log.substitutedFrom && <p className="mt-1 text-xs text-neutral-500">No lugar de {log.substitutedFrom.name} (só hoje)</p>}
       {def.note && !editing && <p className="mt-1 text-sm text-amber-200/80">“{def.note}”</p>}
+      {swapping && (
+        <LibraryPicker
+          title="Trocar só neste treino"
+          excludeId={log.exerciseId}
+          onClose={() => setSwapping(false)}
+          onPick={(e) => { actions.swap(e); setSwapping(false) }}
+        />
+      )}
       {editing && (
         <input
           autoFocus
@@ -205,11 +260,17 @@ export function RirPicker({ log, prev, actions, tag }: { log: ExerciseLog; prev:
 }
 
 /** Campo de carga com a referência anterior discreta embaixo. */
-export function LoadField({ value, onChange, hint }: { value: number | null; onChange: (v: number | null) => void; hint: string }) {
+export function LoadField({ value, onChange, hint, step }: { value: number | null; onChange: (v: number | null) => void; hint: string; step?: number }) {
+  const bump = (d: number) => onChange(Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100))
+  const stepBtn = 'grid h-12 w-8 shrink-0 place-items-center rounded-lg bg-neutral-800/70 text-neutral-300 active:bg-neutral-700'
   return (
-    <div className="w-20 shrink-0">
-      <NumField label="Carga" value={value} onChange={onChange} placeholder="kg" className="w-20" />
-      {hint && <div className="mt-0.5 text-center text-[11px] leading-none text-neutral-500">ant {hint}</div>}
+    <div className="flex shrink-0 items-start gap-1">
+      {step ? <button className={stepBtn} aria-label={`Menos ${num(step)} kg`} onClick={() => bump(-step)}><IconMinus size={16} /></button> : null}
+      <div className="w-[72px]">
+        <NumField label="Carga" value={value} onChange={onChange} placeholder="kg" className="w-[72px]" />
+        {hint && <div className="mt-0.5 text-center text-[11px] leading-none text-neutral-500">ant {hint}</div>}
+      </div>
+      {step ? <button className={stepBtn} aria-label={`Mais ${num(step)} kg`} onClick={() => bump(step)}><IconPlus size={16} /></button> : null}
     </div>
   )
 }
@@ -230,7 +291,7 @@ export function TradRow({
   return (
     <div className="flex items-start gap-2">
       <span className="flex h-12 w-8 shrink-0 items-center justify-center text-sm font-bold text-neutral-400">{label}</span>
-      <LoadField value={set.load} onChange={onLoad} hint={hint} />
+      <LoadField value={set.load} onChange={onLoad} hint={hint} step={def.increment || undefined} />
       <NumField
         id={repsId}
         label="Reps"
@@ -246,11 +307,11 @@ export function TradRow({
   )
 }
 
-function ColHeads({ cols }: { cols: [string, string, string] }) {
+function ColHeads({ cols, wide }: { cols: [string, string, string]; wide: boolean }) {
   return (
     <div className="flex gap-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
       <span className="w-8 text-center">{cols[0]}</span>
-      <span className="w-20 text-center">{cols[1]}</span>
+      <span className={`${wide ? 'w-36' : 'w-[72px]'} text-center`}>{cols[1]}</span>
       <span className="w-16 text-center">{cols[2]}</span>
     </div>
   )
@@ -269,6 +330,8 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
   const a = useExerciseActions(bi, ei, block, log, prev)
   const { def } = log
   const complete = isLogComplete(log)
+  const [partial, setPartial] = useState<{ si: number; mi: number } | null>(null)
+  const press = useLongPress()
 
   return (
     <div className="space-y-3">
@@ -276,7 +339,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
 
       {def.type === 'traditional' && (
         <div className="space-y-2">
-          <ColHeads cols={['Série', 'kg', 'Reps']} />
+          <ColHeads cols={['Série', 'kg', 'Reps']} wide={def.increment > 0} />
           {log.sets.map((s, si) => (
             <TradRow
               key={si}
@@ -298,28 +361,32 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
         <div className="space-y-2">
           <div className="flex gap-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
             <span className="w-8 text-center">Série</span>
-            <span className="w-20 text-center">kg</span>
-            <span className="flex-1 text-center">Blocos · toque ao concluir</span>
+            <span className={`${def.increment > 0 ? 'w-36' : 'w-[72px]'} text-center`}>kg</span>
+            <span className="flex-1 text-center">Blocos · segure p/ parcial</span>
           </div>
           {log.sets.map((s, si) => (
             <div key={si} className="flex items-start gap-2">
               <span className="flex h-12 w-8 shrink-0 items-center justify-center font-bold text-neutral-400">{si + 1}</span>
-              <LoadField value={s.load} onChange={(v) => a.editLoad(si, v)} hint={prevText(prev, si)} />
+              <LoadField value={s.load} onChange={(v) => a.editLoad(si, v)} hint={prevText(prev, si)} step={def.increment || undefined} />
               <div className="flex flex-1 gap-1.5">
                 {def.miniBlocks.map((reps, mi) => {
                   const done = s.blocks?.[mi]
+                  const real = s.blockReps?.[mi]
+                  const skipped = s.done && !done
                   return (
                     <button
                       key={mi}
-                      onClick={() => a.tapMiniBlock(si, mi)}
+                      {...press(() => a.tapMiniBlock(si, mi), () => setPartial({ si, mi }))}
                       aria-label={`Bloco ${mi + 1} da série ${si + 1}`}
-                      className={`h-12 flex-1 rounded-full text-lg font-black transition-colors ${
+                      className={`h-12 flex-1 select-none rounded-full text-lg font-black transition-colors [-webkit-touch-callout:none] ${
                         done
-                          ? 'border-2 border-emerald-500 bg-emerald-500 text-black'
-                          : 'border-2 border-dashed border-emerald-500/50 bg-transparent text-emerald-300 active:bg-emerald-500/20'
+                          ? real != null ? 'border-2 border-amber-400 bg-amber-400 text-black' : 'border-2 border-emerald-500 bg-emerald-500 text-black'
+                          : skipped
+                            ? 'border-2 border-white/10 text-neutral-600'
+                            : 'border-2 border-dashed border-emerald-500/50 bg-transparent text-emerald-300 active:bg-emerald-500/20'
                       }`}
                     >
-                      {done ? `✓ ${reps}` : reps}
+                      {done ? `✓ ${real ?? reps}` : skipped ? '–' : reps}
                     </button>
                   )
                 })}
@@ -331,7 +398,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
 
       {def.type === 'myo' && (
         <div className="space-y-2">
-          <ColHeads cols={['', 'kg', 'Reps']} />
+          <ColHeads cols={['', 'kg', 'Reps']} wide={def.increment > 0} />
           <TradRow
             label="Ativ."
             set={log.sets[0]}
@@ -390,6 +457,36 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
       )}
 
       <RirPicker log={log} prev={prev} actions={a} />
+
+      {partial && (
+        <Sheet title={`Série ${partial.si + 1} · bloco ${partial.mi + 1}`} onClose={() => setPartial(null)}>
+          <p className="mb-4 text-sm text-neutral-400">Quantas reps saíram neste minibloco? Menos que {def.miniBlocks[partial.mi]} encerra a série aqui.</p>
+          <div className="grid grid-cols-4 gap-2">
+            {Array.from({ length: (def.miniBlocks[partial.mi] ?? 0) + 1 }, (_, r) => (
+              <button key={r} onClick={() => { a.partialMiniBlock(partial.si, partial.mi, r); setPartial(null) }} className="h-14 rounded-xl bg-neutral-800 text-xl font-black active:bg-neutral-700">
+                {r}
+              </button>
+            ))}
+          </div>
+        </Sheet>
+      )}
     </div>
   )
+}
+
+/** Toque normal e toque longo (iOS não tem clique direito). */
+function useLongPress() {
+  const timer = useRef<number | undefined>(undefined)
+  const fired = useRef(false)
+  return (onTap: () => void, onLong: () => void) => ({
+    onPointerDown: () => {
+      fired.current = false
+      timer.current = window.setTimeout(() => { fired.current = true; navigator.vibrate?.(20); onLong() }, 450)
+    },
+    onPointerUp: () => clearTimeout(timer.current),
+    onPointerLeave: () => clearTimeout(timer.current),
+    onPointerCancel: () => clearTimeout(timer.current),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onClick: () => { if (!fired.current) onTap() },
+  })
 }

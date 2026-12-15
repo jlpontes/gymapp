@@ -93,3 +93,17 @@ describe('armazenamento', () => {
     expect(() => migrateData({ ...initialState(), version: 99 })).toThrow(/mais nova/)
   })
 })
+
+describe('migração v2 → v3', () => {
+  it('cria a biblioteca com grupos musculares e grava a versão nova', async () => {
+    const v2 = { ...migrateData(legacyV1()) } as Record<string, unknown>
+    delete v2.library
+    v2.version = 2
+    const r = await loadAll({ db, readLegacy: () => JSON.stringify(v2) })
+    if (!r.ok) throw new Error(r.error)
+    const supino = r.state.library.find((e) => e.id === 'ex-supino-incl-halter')
+    expect(supino?.muscle).toBe('chest')
+    expect(supino?.perSide).toBe(true)
+    expect((await db.kv.get('schema'))?.value).toBe(3)
+  })
+})

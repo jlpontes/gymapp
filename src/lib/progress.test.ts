@@ -60,8 +60,8 @@ describe('progressão', () => {
 
   it('volume, evolução e próximo treino', () => {
     const s = completeA(1)
-    // cluster 3×24×6 + superset 2×3×22×8 + myo 7.5×(15+16)
-    expect(sessionVolume(s)).toBe(Math.round(432 + 1056 + 232.5))
+    // halteres contam em dobro: cluster 2×(3×24×6) + supino 2×(3×22×8) + puxada 3×22×8 + myo 7.5×(15+16)
+    expect(sessionVolume(s)).toBe(Math.round(864 + 1056 + 528 + 232.5))
     const h = exerciseHistory([s], 'ex-supino-incl-halter')
     expect(h[0].maxLoad).toBe(22)
     expect(h[0].e1rm).toBeCloseTo(27.9, 1)

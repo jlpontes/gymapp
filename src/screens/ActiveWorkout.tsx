@@ -4,7 +4,8 @@ import { ExerciseCard } from '../components/ExerciseCard'
 import { SupersetCard } from '../components/SupersetCard'
 import { Badge, Button, Card } from '../components/ui'
 import { IconCheck, IconChevron, IconClock } from '../components/icons'
-import { blockProgress, findPrevLog, sessionVolume } from '../lib/progress'
+import { blockProgress, findPrevLog } from '../lib/progress'
+import { useVolume } from '../lib/useVolume'
 import { clock } from '../lib/format'
 import { keepScreenOn } from '../lib/device'
 import type { BlockLog } from '../types'
@@ -14,6 +15,7 @@ const blockTitle = (b: BlockLog) => b.exercises.map((e) => e.def.name).join(' + 
 export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void }) {
   const { state, update, checkpoint } = useStore()
   const session = state.active!
+  const volume = useVolume()
   const [now, setNow] = useState(() => Date.now())
   const [confirm, setConfirm] = useState<null | 'finish' | 'discard'>(null)
   const current = Math.min(session.current ?? 0, session.blocks.length - 1)
@@ -86,7 +88,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-bold">{session.workoutName}</h1>
             <p className="flex items-center gap-1 text-sm text-neutral-400 tabular-nums">
-              <IconClock size={14} /> {clock((now - session.startedAt) / 1000)} · {sessionVolume(session)} kg
+              <IconClock size={14} /> {clock((now - session.startedAt) / 1000)} · {volume(session)} kg
             </p>
           </div>
           <button

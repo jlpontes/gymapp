@@ -39,7 +39,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
         d.timer = null
         if (pending && d.active) {
           const set = d.active.blocks[pending.b]?.exercises[pending.e]?.sets[pending.s]
-          if (set) set.done = true
+          if (set) { set.done = true; set.doneAt = Date.now() }
         }
       })
       if (pending && state.active) {
@@ -92,7 +92,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
               const p = timer.pending
               if (p && d.active) {
                 const set = d.active.blocks[p.b]?.exercises[p.e]?.sets[p.s]
-                if (set) set.done = true
+                if (set) { set.done = true; set.doneAt = Date.now() }
               }
             })
           }}

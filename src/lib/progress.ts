@@ -3,7 +3,7 @@ import type { Exercise, ExerciseLog, Session, SetLog, Workout } from '../types'
 /** Reps efetivas de uma série (no Cluster, soma dos miniblocos marcados). */
 export function setReps(set: SetLog, def: Exercise): number {
   if (def.type === 'cluster') {
-    return (set.blocks ?? []).reduce((acc, done, i) => acc + (done ? def.miniBlocks[i] ?? 0 : 0), 0)
+    return (set.blocks ?? []).reduce((acc, done, i) => acc + (done ? (set.blockReps?.[i] ?? def.miniBlocks[i] ?? 0) : 0), 0)
   }
   return set.reps ?? 0
 }
@@ -28,7 +28,9 @@ export function metGoal(log: ExerciseLog): boolean {
     case 'cluster':
       return (
         sets.length > 0 &&
-        sets.every((s) => s.done && (s.blocks ?? []).every(Boolean)) &&
+        sets.every(
+          (s) => s.done && (s.blocks ?? []).every(Boolean) && def.miniBlocks.every((r, i) => (s.blockReps?.[i] ?? r) >= r),
+        ) &&
         (log.rir ?? -1) >= def.minRir
       )
     case 'myo': {
@@ -65,6 +67,21 @@ function lastLoad(log: ExerciseLog): number | null {
   return loads.length ? Math.max(...loads) : null
 }
 
+/** Registro novo de um exercício, com as cargas da última vez e a sugestão de subir. */
+export function buildLog(def: Exercise, sessions: Session[], excludeId?: string): ExerciseLog {
+  const sets = emptySets(def)
+  const prev = findPrevLog(sessions, def.id, excludeId)
+  let suggestUp: number | undefined
+  if (prev && def.type !== 'isometric') {
+    const top = lastLoad(prev)
+    sets.forEach((s, i) => {
+      s.load = def.type === 'myo' ? top : (prev.sets[i]?.load ?? top)
+    })
+    if (metGoal(prev) && def.increment > 0 && top != null) suggestUp = top + def.increment
+  }
+  return { exerciseId: def.id, def: structuredClone(def), sets, rir: null, suggestUp }
+}
+
 /**
  * Cria a sessão com as cargas da última vez. Se a meta foi batida, a carga NÃO sobe sozinha:
  * fica uma sugestão (suggestUp) que você aplica com um toque.
@@ -79,19 +96,7 @@ export function buildSession(workout: Workout, sessions: Session[]): Session {
       blockId: b.id,
       rest: b.rest,
       warmup: b.warmup,
-      exercises: b.exercises.map((def) => {
-        const sets = emptySets(def)
-        const prev = findPrevLog(sessions, def.id)
-        let suggestUp: number | undefined
-        if (prev && def.type !== 'isometric') {
-          const top = lastLoad(prev)
-          sets.forEach((s, i) => {
-            s.load = def.type === 'myo' ? top : (prev.sets[i]?.load ?? top)
-          })
-          if (metGoal(prev) && def.increment > 0 && top != null) suggestUp = top + def.increment
-        }
-        return { exerciseId: def.id, def: structuredClone(def), sets, rir: null, suggestUp }
-      }),
+      exercises: b.exercises.map((def) => buildLog(def, sessions)),
     })),
   }
 }
@@ -102,12 +107,17 @@ export function predictedReps(prev: ExerciseLog | null, si: number): number | nu
   return s?.done && s.reps != null ? s.reps : null
 }
 
-export function sessionVolume(s: Session): number {
+/**
+ * Volume (kg × reps). Exercícios com carga por lado (ex: halteres) contam em dobro,
+ * para comparar com barra e máquina de forma justa.
+ */
+export function sessionVolume(s: Session, perSide?: (exerciseId: string) => boolean): number {
   let v = 0
   for (const b of s.blocks)
     for (const e of b.exercises) {
       if (e.def.type === 'isometric') continue
-      for (const set of e.sets) if ((set.done || e.def.type === 'cluster') && set.load) v += set.load * setReps(set, e.def)
+      const mult = (perSide ? perSide(e.exerciseId) : e.def.equipment === 'dumbbell') ? 2 : 1
+      for (const set of e.sets) if ((set.done || e.def.type === 'cluster') && set.load) v += set.load * setReps(set, e.def) * mult
     }
   return Math.round(v)
 }

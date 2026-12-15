@@ -1,0 +1,142 @@
+import { useRef, useState } from 'react'
+import { Button, Card, Segmented, Sheet } from './ui'
+import { IconCamera } from './icons'
+import { addPhoto, deletePhoto, POSE_LABEL, sharePhotos, usePhotos, type PhotoView, type Pose } from '../db/photos'
+import { dateLabel } from '../lib/format'
+
+const POSES: { value: Pose; label: string }[] = (Object.keys(POSE_LABEL) as Pose[]).map((p) => ({ value: p, label: POSE_LABEL[p] }))
+const day = (ts: number) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime() }
+
+function byDay(list: PhotoView[]) {
+  const m = new Map<number, PhotoView[]>()
+  for (const p of list) m.set(day(p.date), [...(m.get(day(p.date)) ?? []), p])
+  return [...m.entries()].sort((a, b) => b[0] - a[0])
+}
+
+/** Progresso › Corpo: fotos de progresso, guardadas só no aparelho. */
+export function PhotosCard() {
+  const photos = usePhotos()
+  const input = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<{ file: File; url: string } | null>(null)
+  const [pose, setPose] = useState<Pose>('front')
+  const [busy, setBusy] = useState(false)
+  const [viewing, setViewing] = useState<PhotoView | null>(null)
+  const [comparing, setComparing] = useState(false)
+  const days = photos ? byDay(photos) : []
+
+  return (
+    <Card className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold">Fotos</h2>
+        <button className="flex items-center gap-1.5 text-sm font-semibold text-emerald-400" onClick={() => input.current?.click()}>
+          <IconCamera size={16} /> Adicionar
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) setPending({ file: f, url: URL.createObjectURL(f) })
+            e.target.value = ''
+          }}
+        />
+      </div>
+
+      {photos && photos.length === 0 && (
+        <p className="text-sm text-neutral-500">
+          Uma foto de frente, lado e costas a cada 4 semanas, com a mesma luz e o mesmo lugar, mostra o que a balança não mostra.
+          As fotos ficam só neste iPhone.
+        </p>
+      )}
+
+      {days.slice(0, 3).map(([d, list]) => (
+        <div key={d}>
+          <p className="mb-1 text-xs text-neutral-500">{dateLabel(d)}</p>
+          <div className="grid grid-cols-3 gap-1.5">
+            {list.map((p) => (
+              <button key={p.id} onClick={() => setViewing(p)} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-neutral-800">
+                <img src={p.url} alt={POSE_LABEL[p.pose]} className="h-full w-full object-cover" />
+                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-[11px] font-semibold">{POSE_LABEL[p.pose]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+      {days.length > 3 && <p className="text-xs text-neutral-500">+ {days.length - 3} datas anteriores (use Comparar).</p>}
+
+      {photos && photos.length > 0 && (
+        <div className="flex gap-2">
+          <Button className="flex-1" disabled={days.length < 2} onClick={() => setComparing(true)}>Comparar</Button>
+          <Button className="flex-1" onClick={() => void sharePhotos(photos)}>Exportar</Button>
+        </div>
+      )}
+
+      {pending && (
+        <Sheet title="Nova foto" onClose={() => { URL.revokeObjectURL(pending.url); setPending(null) }}>
+          <img src={pending.url} alt="" className="mx-auto mb-4 max-h-[45dvh] rounded-xl" />
+          <Segmented options={POSES} value={pose} onChange={setPose} />
+          <Button
+            variant="primary"
+            className="mt-4 w-full text-lg"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await addPhoto(pending.file, pose, Date.now())
+              } finally {
+                setBusy(false)
+                URL.revokeObjectURL(pending.url)
+                setPending(null)
+              }
+            }}
+          >
+            {busy ? 'Salvando…' : 'Salvar'}
+          </Button>
+        </Sheet>
+      )}
+
+      {viewing && (
+        <Sheet title={`${POSE_LABEL[viewing.pose]} · ${dateLabel(viewing.date)}`} onClose={() => setViewing(null)}>
+          <img src={viewing.url} alt="" className="mx-auto max-h-[65dvh] rounded-xl" />
+          <button className="mt-4 w-full py-2 text-sm text-red-400" onClick={() => { void deletePhoto(viewing.id); setViewing(null) }}>
+            Excluir foto
+          </button>
+        </Sheet>
+      )}
+
+      {comparing && photos && <Compare days={days} onClose={() => setComparing(false)} />}
+    </Card>
+  )
+}
+
+function Compare({ days, onClose }: { days: [number, PhotoView[]][]; onClose: () => void }) {
+  const [a, setA] = useState(days[days.length - 1][0])
+  const [b, setB] = useState(days[0][0])
+  const [pose, setPose] = useState<Pose>('front')
+  const pick = (d: number) => days.find(([x]) => x === d)?.[1].find((p) => p.pose === pose)
+  const select = (v: number, on: (n: number) => void) => (
+    <select value={v} onChange={(e) => on(Number(e.target.value))} className="h-11 w-full rounded-xl bg-neutral-800 px-2 text-base">
+      {days.map(([d]) => <option key={d} value={d}>{dateLabel(d)}</option>)}
+    </select>
+  )
+  return (
+    <Sheet title="Comparar" onClose={onClose}>
+      <Segmented compact options={POSES} value={pose} onChange={setPose} />
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {[{ v: a, on: setA }, { v: b, on: setB }].map(({ v, on }, i) => {
+          const p = pick(v)
+          return (
+            <div key={i} className="space-y-2">
+              {select(v, on)}
+              <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-xl bg-neutral-900">
+                {p ? <img src={p.url} alt="" className="h-full w-full object-cover" /> : <span className="text-sm text-neutral-600">sem foto</span>}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </Sheet>
+  )
+}

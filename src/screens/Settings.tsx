@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { Button, Card, Field, NumField } from '../components/ui'
+import { Button, Card, Field, NumField, Segmented } from '../components/ui'
+import { PageHeader } from '../components/PageHeader'
+import { useNav } from '../nav'
+import { buildLibrary } from '../domain/library'
 import { initialState } from '../lib/storage'
 import { BackupCard, SnapshotsCard } from '../components/BackupCard'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
@@ -18,14 +21,21 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 export function Settings() {
   const { state, update, checkpoint } = useStore()
+  const nav = useNav()
   const s = state.settings
   const [confirmReset, setConfirmReset] = useState(false)
 
   const setS = (patch: Partial<typeof s>) => update((d) => { d.settings = { ...d.settings, ...patch } })
 
   return (
-    <div className="space-y-4 pb-10 pt-[calc(env(safe-area-inset-top)+16px)]">
-      <h1 className="text-2xl font-black">Ajustes</h1>
+    <div className="space-y-4 pb-10">
+      <PageHeader title="Ajustes" back={() => nav.go('today')} />
+
+      <Card className="space-y-2">
+        <h2 className="font-bold">Meta semanal</h2>
+        <p className="text-sm text-neutral-400">Quantos treinos por semana você planeja. Usado na consistência e no painel.</p>
+        <Segmented options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))} value={s.weeklyGoal} onChange={(v) => setS({ weeklyGoal: v })} />
+      </Card>
 
       <BackupCard />
       <SnapshotsCard />
@@ -72,17 +82,33 @@ export function Settings() {
       </Card>
 
       <Card className="space-y-3">
+        <h2 className="font-bold">Peso do app Saúde</h2>
+        <Toggle label="Mostrar “Colar do Saúde” no peso" on={!!s.healthPaste} onChange={(v) => setS({ healthPaste: v })} />
+        <details className="rounded-xl bg-neutral-800/60 p-3 text-sm text-neutral-300">
+          <summary className="font-semibold">Como criar o atalho “Peso para GymApp”</summary>
+          <p className="mt-2 text-neutral-400">Um app da Tela de Início não consegue ler o Saúde direto. O atalho copia o último peso e o GymApp cola com um toque.</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5">
+            <li>No app <b>Atalhos</b>, toque em <b>+</b>.</li>
+            <li>Adicione <b>Encontrar Amostras de Saúde</b>: tipo <b>Peso</b>, ordenar por <b>Data de Início</b>, <b>Mais Recente Primeiro</b>, limite <b>1</b>.</li>
+            <li>Adicione <b>Copiar para Área de Transferência</b>.</li>
+            <li>Deixe o atalho no widget de Atalhos ou peça à Siri. Rode e abra o GymApp em seguida.</li>
+            <li>No GymApp, toque em <b>Colar do Saúde</b> (Hoje ou Progresso › Corpo) e depois em <b>Salvar</b>.</li>
+          </ol>
+        </details>
+      </Card>
+
+      <Card className="space-y-3">
         <h2 className="font-bold">Restaurar ficha original</h2>
         <p className="text-sm text-neutral-400">Volta os treinos A, B e C ao padrão. O histórico é mantido.</p>
         {!confirmReset ? (
           <Button className="w-full" onClick={() => setConfirmReset(true)}>Restaurar fichas</Button>
         ) : (
-          <Button variant="danger" className="w-full" onClick={async () => { await checkpoint('Antes de restaurar as fichas'); update((d) => { d.workouts = initialState().workouts }); setConfirmReset(false) }}>
+          <Button variant="danger" className="w-full" onClick={async () => { await checkpoint('Antes de restaurar as fichas'); update((d) => { d.workouts = initialState().workouts; d.library = buildLibrary(d.workouts, d.sessions, d.library) }); setConfirmReset(false) }}>
             Confirmar
           </Button>
         )}
       </Card>
-      <p className="text-center text-xs text-neutral-600">GymApp v3</p>
+      <p className="text-center text-xs text-neutral-600">GymApp v4 · dados só neste aparelho</p>
     </div>
   )
 }

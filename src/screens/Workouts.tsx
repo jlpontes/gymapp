@@ -3,7 +3,11 @@ import { useStore } from '../store'
 import { Button, Card, Field, NumField, Sheet } from '../components/ui'
 import { blankExercise, DEFAULT_INCREMENT, newId } from '../data/seed'
 import { EQUIPMENT_LABEL, prescription, TYPE_LABEL } from '../lib/format'
-import type { Equipment, Exercise, ExerciseType, Workout } from '../types'
+import type { Equipment, Exercise, ExerciseType, LibraryExercise, Workout } from '../types'
+import { LibraryPicker } from '../components/LibraryPicker'
+import { MuscleFields } from '../components/LibraryPanel'
+import { libraryEntry } from '../domain/muscles'
+import { upsertLibrary } from '../domain/library'
 
 function move<T>(arr: T[], i: number, d: number) {
   const j = i + d
@@ -21,8 +25,7 @@ export function Workouts() {
   if (editing) return <WorkoutEditor workout={editing} onBack={() => setEditingId(null)} />
 
   return (
-    <div className="space-y-3 pt-[calc(env(safe-area-inset-top)+16px)]">
-      <h1 className="text-2xl font-black">Fichas</h1>
+    <div className="space-y-3">
       {state.workouts.map((w, i) => (
         <Card key={w.id} className="flex items-center gap-2 !p-3">
           <button className="min-w-0 flex-1 text-left" onClick={() => setEditingId(w.id)}>
@@ -60,7 +63,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
     })
 
   return (
-    <div className="space-y-4 pb-32 pt-[calc(env(safe-area-inset-top)+16px)]">
+    <div className="space-y-4 pb-32">
       <button onClick={onBack} className="h-10 font-semibold text-emerald-400">‹ Fichas</button>
       <input
         value={workout.name}
@@ -137,7 +140,14 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
         <ExerciseEditor
           exercise={workout.blocks[exEdit.bi].exercises[exEdit.ei]}
           onClose={() => setExEdit(null)}
-          onSave={(ex) => { w((x) => { x.blocks[exEdit.bi].exercises[exEdit.ei] = ex }); setExEdit(null) }}
+          onSave={(ex, lib) => {
+            update((d) => {
+              const x = d.workouts.find((x) => x.id === workout.id)
+              if (x) x.blocks[exEdit.bi].exercises[exEdit.ei] = ex
+              upsertLibrary(d, lib)
+            })
+            setExEdit(null)
+          }}
         />
       )}
     </div>
@@ -148,8 +158,14 @@ const TYPES: ExerciseType[] = ['traditional', 'cluster', 'myo', 'isometric']
 const EQUIPMENTS = Object.keys(EQUIPMENT_LABEL) as Equipment[]
 const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
 
-function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onClose: () => void; onSave: (e: Exercise) => void }) {
+function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onClose: () => void; onSave: (e: Exercise, lib: LibraryExercise) => void }) {
+  const { state } = useStore()
   const [ex, setEx] = useState<Exercise>(exercise)
+  const [lib, setLib] = useState<LibraryExercise>(
+    () => state.library.find((l) => l.id === exercise.id) ?? libraryEntry(exercise.id, exercise.name, exercise.equipment),
+  )
+  const [picking, setPicking] = useState(false)
+  const inLibrary = state.library.some((l) => l.id === ex.id)
   const [blocksText, setBlocksText] = useState(exercise.miniBlocks.join('+'))
   const set = (patch: Partial<Exercise>) => setEx((e) => ({ ...e, ...patch }))
   const n = (k: keyof Exercise, label: string, hint?: string) => (
@@ -161,7 +177,8 @@ function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onC
   return (
     <Sheet title="Exercício" onClose={onClose}>
       <div className="space-y-4">
-        <Field label="Nome">
+        <Button className="w-full" onClick={() => setPicking(true)}>Escolher da biblioteca</Button>
+        <Field label="Nome" hint={inLibrary ? 'Renomear aqui renomeia na biblioteca. O histórico continua junto.' : 'Exercício novo: entra na biblioteca ao salvar.'}>
           <input className={input} value={ex.name} onChange={(e) => set({ name: e.target.value })} />
         </Field>
         <Field label="Tipo de série">
@@ -214,14 +231,30 @@ function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onC
           {ex.type !== 'isometric' && n('increment', 'Incremento (kg)', 'ao bater a meta')}
         </div>
 
+        <MuscleFields muscle={lib.muscle} secondary={lib.secondary} onChange={(muscle, secondary) => setLib((l) => ({ ...l, muscle, secondary }))} />
+
         <Field label="Nota fixa">
           <input className={input} value={ex.note} placeholder="ex: altura do banco 3" onChange={(e) => set({ note: e.target.value })} />
         </Field>
 
-        <Button variant="primary" className="w-full text-lg" disabled={!ex.name.trim()} onClick={() => onSave({ ...ex, name: ex.name.trim() })}>
+        <Button variant="primary" className="w-full text-lg" disabled={!ex.name.trim()} onClick={() => {
+          const name = ex.name.trim()
+          onSave({ ...ex, name }, { ...lib, id: ex.id, name, equipment: ex.equipment, perSide: lib.equipment === ex.equipment ? lib.perSide : ex.equipment === 'dumbbell' })
+        }}>
           Salvar
         </Button>
       </div>
+      {picking && (
+        <LibraryPicker
+          excludeId={ex.id}
+          onClose={() => setPicking(false)}
+          onPick={(l) => {
+            setEx((e) => ({ ...e, id: l.id, name: l.name, equipment: l.equipment, increment: e.equipment === l.equipment ? e.increment : DEFAULT_INCREMENT[l.equipment] }))
+            setLib(l)
+            setPicking(false)
+          }}
+        />
+      )}
     </Sheet>
   )
 }

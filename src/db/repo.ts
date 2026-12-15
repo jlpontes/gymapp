@@ -5,7 +5,7 @@ import { migrateData } from './migrate'
 import { initialState } from '../lib/defaults'
 
 export const LEGACY_KEY = 'gymapp:v1'
-const KV_KEYS = ['workouts', 'settings', 'active', 'timer', 'meta'] as const
+const KV_KEYS = ['workouts', 'settings', 'active', 'timer', 'meta', 'library', 'body', 'events', 'routines'] as const
 const MAX_SNAPSHOTS = 10
 
 export type LoadResult =
@@ -91,7 +91,13 @@ export async function loadAll(opts: LoadOptions = {}): Promise<LoadResult> {
   const data: Record<string, unknown> = { version: schema.value, sessions }
   KV_KEYS.forEach((k, i) => (data[k] = rows[i]?.value))
   try {
-    return { ok: true, state: migrateData(data), migrated: false }
+    const state = migrateData(data)
+    if (Number(schema.value) < SCHEMA_VERSION) {
+      await db.snapshots.add({ at: Date.now(), reason: `Antes de atualizar os dados para a versão ${SCHEMA_VERSION}`, sessions: sessions.length, data: JSON.stringify(data) })
+      await writeAll(state, db)
+      return { ok: true, state, migrated: true }
+    }
+    return { ok: true, state, migrated: false }
   } catch (e) {
     const error = (e as Error).message
     const quarantineId = await quarantine(db, 'banco do app', JSON.stringify(data), error)
@@ -129,5 +135,9 @@ export function mergeStates(current: AppState, incoming: AppState): AppState {
     ...current,
     sessions: [...current.sessions, ...incoming.sessions.filter((s) => !ids.has(s.id))],
     workouts: [...current.workouts, ...incoming.workouts.filter((w) => !wids.has(w.id))],
+    library: [...current.library, ...incoming.library.filter((e) => !current.library.some((c) => c.id === e.id))],
+    body: [...current.body, ...incoming.body.filter((e) => !current.body.some((c) => c.id === e.id))],
+    events: [...current.events, ...incoming.events.filter((e) => !current.events.some((c) => c.id === e.id))],
+    routines: [...current.routines, ...incoming.routines.filter((e) => !current.routines.some((c) => c.id === e.id))],
   }
 }

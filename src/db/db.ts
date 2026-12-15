@@ -24,7 +24,18 @@ export interface Quarantine {
   raw: string
 }
 
+/** Foto de progresso. Fica só no aparelho (não entra no backup JSON). */
+export interface Photo {
+  id: string
+  date: number
+  pose: 'front' | 'side' | 'back'
+  blob: Blob
+  w: number
+  h: number
+}
+
 export class GymDB extends Dexie {
+  photos!: Table<Photo, string>
   kv!: Table<KV, string>
   sessions!: Table<Session, string>
   snapshots!: Table<Snapshot, number>
@@ -38,6 +49,9 @@ export class GymDB extends Dexie {
       sessions: 'id, startedAt, workoutId',
       snapshots: '++id, at',
       quarantine: '++id, at',
+    })
+    this.version(2).stores({
+      photos: 'id, date',
     })
   }
 }

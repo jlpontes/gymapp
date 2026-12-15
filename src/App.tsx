@@ -1,31 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState, type ComponentType } from 'react'
 import { StoreProvider, useStore } from './store'
 import { Home } from './screens/Home'
 import { ActiveWorkout } from './screens/ActiveWorkout'
 import { History } from './screens/History'
-import { Evolution } from './screens/Evolution'
-import { Workouts } from './screens/Workouts'
+import { Progress } from './screens/Progress'
+import { Routine } from './screens/Routine'
 import { Settings } from './screens/Settings'
+import { ExerciseDetail } from './screens/ExerciseDetail'
 import { TimerBar } from './components/TimerBar'
+import { FinishSummary } from './components/FinishSummary'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { SaveErrorBanner, useAppUpdate } from './components/Banners'
 import { unlockAudio } from './lib/device'
-import { IconCalendar, IconChart, IconDumbbell, IconList, IconSettings } from './components/icons'
-import type { ComponentType } from 'react'
-
-type Tab = 'train' | 'history' | 'evolution' | 'workouts' | 'settings'
+import { IconCalendar, IconChart, IconHome, IconList } from './components/icons'
+import { NavCtx, type Nav, type Tab } from './nav'
 
 const TABS: { id: Tab; Icon: ComponentType<{ size?: number }>; label: string }[] = [
-  { id: 'train', Icon: IconDumbbell, label: 'Treino' },
+  { id: 'today', Icon: IconHome, label: 'Hoje' },
+  { id: 'progress', Icon: IconChart, label: 'Progresso' },
   { id: 'history', Icon: IconCalendar, label: 'Histórico' },
-  { id: 'evolution', Icon: IconChart, label: 'Evolução' },
-  { id: 'workouts', Icon: IconList, label: 'Fichas' },
-  { id: 'settings', Icon: IconSettings, label: 'Ajustes' },
+  { id: 'routine', Icon: IconList, label: 'Rotina' },
 ]
 
 function Shell() {
   const { state } = useStore()
-  const [tab, setTab] = useState<Tab>('train')
+  const [tab, setTab] = useState<Tab>('today')
   const [openSession, setOpenSession] = useState<string | null>(null)
+  const [exerciseId, setExerciseId] = useState<string | null>(null)
+  const [summaryId, setSummaryId] = useState<string | null>(null)
   const onUpdate = useAppUpdate()
 
   // iOS só libera áudio depois de um toque
@@ -36,55 +38,71 @@ function Shell() {
     return () => { window.removeEventListener('touchend', h); window.removeEventListener('click', h) }
   }, [])
 
-  const go = (t: Tab) => { setTab(t); window.scrollTo(0, 0) }
+  const nav: Nav = useMemo(
+    () => ({
+      tab,
+      go: (t) => { setTab(t); setExerciseId(null); window.scrollTo(0, 0) },
+      openExercise: (id) => { setExerciseId(id); window.scrollTo(0, 0) },
+      openSession: (id) => { setOpenSession(id); setExerciseId(null); setTab('history'); window.scrollTo(0, 0) },
+    }),
+    [tab],
+  )
+
   // Modo foco: durante o treino a barra inferior some
-  const focus = tab === 'train' && !!state.active
+  const focus = tab === 'today' && !!state.active && !exerciseId
 
   return (
-    <div className={`mx-auto min-h-dvh max-w-lg px-4 ${focus ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(env(safe-area-inset-bottom)+88px)]'}`}>
-      {tab === 'train' &&
-        (state.active ? (
-          <ActiveWorkout onFinished={(id) => { setOpenSession(id); go('history') }} />
+    <NavCtx.Provider value={nav}>
+      <div className={`mx-auto min-h-dvh max-w-lg px-4 ${focus ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(env(safe-area-inset-bottom)+88px)]'}`}>
+        {exerciseId ? (
+          <ExerciseDetail id={exerciseId} onBack={() => setExerciseId(null)} />
         ) : (
-          <Home onUpdate={onUpdate} />
-        ))}
-      {tab === 'history' && <History openId={openSession} onOpen={setOpenSession} />}
-      {tab === 'evolution' && <Evolution />}
-      {tab === 'workouts' && <Workouts />}
-      {tab === 'settings' && <Settings />}
+          <>
+            {tab === 'today' &&
+              (state.active ? <ActiveWorkout onFinished={(id) => { setSummaryId(id); window.scrollTo(0, 0) }} /> : <Home onUpdate={onUpdate} />)}
+            {tab === 'progress' && <Progress />}
+            {tab === 'history' && <History openId={openSession} onOpen={setOpenSession} />}
+            {tab === 'routine' && <Routine />}
+            {tab === 'settings' && <Settings />}
+          </>
+        )}
 
-      <SaveErrorBanner />
-      <TimerBar focus={focus} />
+        {summaryId && <FinishSummary sessionId={summaryId} onClose={() => setSummaryId(null)} />}
+        <SaveErrorBanner />
+        <TimerBar focus={focus} />
 
-      {!focus && (
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-neutral-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="mx-auto flex max-w-lg">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => go(t.id)}
-              className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
-                tab === t.id ? 'text-emerald-400' : 'text-neutral-500'
-              }`}
-            >
-              <t.Icon size={22} />
-              {t.label}
-              {t.id === 'train' && state.active && tab !== 'train' && (
-                <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-amber-400" />
-              )}
-            </button>
-          ))}
-        </div>
-      </nav>
-      )}
-    </div>
+        {!focus && (
+          <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-neutral-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+            <div className="mx-auto flex max-w-lg">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => nav.go(t.id)}
+                  className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+                    tab === t.id && !exerciseId ? 'text-emerald-400' : 'text-neutral-500'
+                  }`}
+                >
+                  <t.Icon size={22} />
+                  {t.label}
+                  {t.id === 'today' && state.active && tab !== 'today' && (
+                    <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-amber-400" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
+      </div>
+    </NavCtx.Provider>
   )
 }
 
 export default function App() {
   return (
-    <StoreProvider>
-      <Shell />
-    </StoreProvider>
+    <ErrorBoundary>
+      <StoreProvider>
+        <Shell />
+      </StoreProvider>
+    </ErrorBoundary>
   )
 }

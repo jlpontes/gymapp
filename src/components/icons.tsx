@@ -51,3 +51,21 @@ export const IconSettings = (p: P) => (
 export const IconWeight = (p: P) => (
   <svg {...base(p)}><path d="M6 8h12l2 12H4Z" /><circle cx="12" cy="5" r="2" /></svg>
 )
+export const IconBack = (p: P) => (
+  <svg {...base(p)}><path d="m15 6-6 6 6 6" /></svg>
+)
+export const IconSwap = (p: P) => (
+  <svg {...base(p)}><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>
+)
+export const IconPlus = (p: P) => (
+  <svg {...base(p)}><path d="M12 5v14M5 12h14" /></svg>
+)
+export const IconMinus = (p: P) => (
+  <svg {...base(p)}><path d="M5 12h14" /></svg>
+)
+export const IconHome = (p: P) => (
+  <svg {...base(p)}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /></svg>
+)
+export const IconCamera = (p: P) => (
+  <svg {...base(p)}><path d="M4 8h3l2-3h6l2 3h3v11H4Z" /><circle cx="12" cy="13" r="3.5" /></svg>
+)
