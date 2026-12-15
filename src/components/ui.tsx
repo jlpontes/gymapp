@@ -101,12 +101,15 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black/70" onClick={onClose}>
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className="mt-auto max-h-[92dvh] overflow-y-auto rounded-t-3xl bg-neutral-950 p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-white/10"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} className="h-10 w-10 rounded-full bg-neutral-800 text-xl" aria-label="Fechar">
+          <button onClick={onClose} className="h-11 w-11 rounded-full bg-neutral-800 text-xl" aria-label="Fechar">
             ×
           </button>
         </div>
@@ -130,11 +133,11 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
-  compact = false,
 }: {
   options: { value: T; label: string }[]
   value: T | null
   onChange: (v: T) => void
+  /** Mantido por compatibilidade: todos os segmentos têm 44 pt de altura. */
   compact?: boolean
 }) {
   return (
@@ -142,8 +145,9 @@ export function Segmented<T extends string | number>({
       {options.map((o) => (
         <button
           key={String(o.value)}
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`${compact ? 'h-9' : 'h-11'} flex-1 rounded-xl text-sm font-bold ${
+          className={`h-11 flex-1 rounded-xl text-sm font-bold ${
             value === o.value ? 'bg-amber-400 text-black' : 'bg-neutral-800 text-neutral-300'
           }`}
         >

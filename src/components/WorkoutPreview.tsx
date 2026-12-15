@@ -8,7 +8,7 @@ const METHOD: Partial<Record<Exercise['type'], { label: string; cls: string }>> 
 }
 
 function Chip({ label, cls }: { label: string; cls: string }) {
-  return <span className={`rounded-md px-1.5 py-px text-[11px] font-bold uppercase tracking-wide ring-1 ${cls}`}>{label}</span>
+  return <span className={`rounded-md px-1.5 py-px text-xs font-bold uppercase tracking-wide ring-1 ${cls}`}>{label}</span>
 }
 
 function Line({ ex, tag }: { ex: Exercise; tag?: string }) {

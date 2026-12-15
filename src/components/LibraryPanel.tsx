@@ -11,7 +11,7 @@ import type { Equipment, LibraryExercise, Muscle } from '../types'
 const EQUIPMENTS = Object.keys(EQUIPMENT_LABEL) as Equipment[]
 const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
 const chip = (on: boolean, tone: 'green' | 'amber' = 'green') =>
-  `h-9 rounded-full px-3 text-sm font-semibold ${on ? (tone === 'green' ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black') : 'bg-neutral-800 text-neutral-300'}`
+  `h-11 rounded-full px-3 text-sm font-semibold ${on ? (tone === 'green' ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black') : 'bg-neutral-800 text-neutral-300'}`
 
 /** Músculo principal e secundários (chips). */
 export function MuscleFields({

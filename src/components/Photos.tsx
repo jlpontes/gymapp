@@ -28,7 +28,7 @@ export function PhotosCard() {
     <Card className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-bold">Fotos</h2>
-        <button className="flex items-center gap-1.5 text-sm font-semibold text-emerald-400" onClick={() => input.current?.click()}>
+        <button className="-my-2 flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-emerald-400" onClick={() => input.current?.click()}>
           <IconCamera size={16} /> Adicionar
         </button>
         <input
@@ -58,7 +58,7 @@ export function PhotosCard() {
             {list.map((p) => (
               <button key={p.id} onClick={() => setViewing(p)} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-neutral-800">
                 <img src={p.url} alt={POSE_LABEL[p.pose]} className="h-full w-full object-cover" />
-                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-[11px] font-semibold">{POSE_LABEL[p.pose]}</span>
+                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-xs font-semibold">{POSE_LABEL[p.pose]}</span>
               </button>
             ))}
           </div>
@@ -100,7 +100,7 @@ export function PhotosCard() {
       {viewing && (
         <Sheet title={`${POSE_LABEL[viewing.pose]} · ${dateLabel(viewing.date)}`} onClose={() => setViewing(null)}>
           <img src={viewing.url} alt="" className="mx-auto max-h-[65dvh] rounded-xl" />
-          <button className="mt-4 w-full py-2 text-sm text-red-400" onClick={() => { void deletePhoto(viewing.id); setViewing(null) }}>
+          <button className="mt-4 w-full min-h-11 text-sm text-red-400" onClick={() => { void deletePhoto(viewing.id); setViewing(null) }}>
             Excluir foto
           </button>
         </Sheet>

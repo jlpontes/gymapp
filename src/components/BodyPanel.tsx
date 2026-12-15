@@ -131,7 +131,7 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
           Salvar
         </Button>
         {exists && (
-          <button className="w-full py-2 text-sm text-red-400" onClick={() => { update((d) => { d.body = d.body.filter((x) => x.id !== e.id) }); onClose() }}>
+          <button className="w-full min-h-11 text-sm text-red-400" onClick={() => { update((d) => { d.body = d.body.filter((x) => x.id !== e.id) }); onClose() }}>
             Excluir registro
           </button>
         )}
@@ -190,7 +190,7 @@ export function BodyPanel() {
       <Card className="space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Medidas</h2>
-          <button className="text-sm font-semibold text-emerald-400" onClick={() => setEditing({ id: crypto.randomUUID(), date: dayStart(Date.now()) })}>
+          <button className="-my-2 min-h-11 px-1 text-sm font-semibold text-emerald-400" onClick={() => setEditing({ id: crypto.randomUUID(), date: dayStart(Date.now()) })}>
             + Registrar
           </button>
         </div>

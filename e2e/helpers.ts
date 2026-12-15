@@ -28,8 +28,8 @@ export async function skipTimer(page: Page) {
 }
 
 /** Segura um botão (toque longo do iPhone). */
-export async function longPress(page: Page, name: string) {
-  const el = page.getByRole('button', { name, exact: true })
+export async function longPress(page: Page, name: RegExp) {
+  const el = page.getByRole('button', { name })
   await el.dispatchEvent('pointerdown')
   await page.waitForTimeout(600)
   await el.dispatchEvent('pointerup')

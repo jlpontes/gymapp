@@ -31,13 +31,13 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           {!showType && <span className="ml-2 text-sm font-medium text-neutral-400">{prescription(def)}</span>}
         </h3>
         {!started && (
-          <button onClick={() => setSwapping(true)} className="-my-1 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-neutral-500" aria-label="Trocar exercício">
+          <button onClick={() => setSwapping(true)} className="-my-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-neutral-500" aria-label="Trocar exercício">
             <IconSwap size={18} />
           </button>
         )}
         <button
           onClick={() => setEditing((v) => !v)}
-          className={`-my-1 grid h-10 w-10 shrink-0 place-items-center rounded-lg ${def.note ? 'text-amber-300' : 'text-neutral-500'}`}
+          className={`-my-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-lg ${def.note ? 'text-amber-300' : 'text-neutral-500'}`}
           aria-label="Nota do exercício"
         >
           <IconNote size={18} />
@@ -49,7 +49,7 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           {log.suggestUp != null && !log.suggestApplied && (
             <button
               onClick={actions.applySuggestion}
-              className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold text-black active:bg-emerald-400"
+              className="min-h-11 rounded-full bg-emerald-500 px-4 text-sm font-bold text-black active:bg-emerald-400"
             >
               ▲ Subir para {num(log.suggestUp)} kg?
             </button>
@@ -102,13 +102,13 @@ export function RirPicker({ log, prev, actions, tag }: { log: ExerciseLog; prev:
 /** Campo de carga com a referência anterior discreta embaixo. */
 export function LoadField({ value, onChange, hint, step }: { value: number | null; onChange: (v: number | null) => void; hint: string; step?: number }) {
   const bump = (d: number) => onChange(Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100))
-  const stepBtn = 'grid h-12 w-8 shrink-0 place-items-center rounded-lg bg-neutral-800/70 text-neutral-300 active:bg-neutral-700'
+  const stepBtn = 'grid h-12 w-11 shrink-0 place-items-center rounded-lg bg-neutral-800/70 text-neutral-300 active:bg-neutral-700'
   return (
     <div className="flex shrink-0 items-start gap-1">
       {step ? <button className={stepBtn} aria-label={`Menos ${num(step)} kg`} onClick={() => bump(-step)}><IconMinus size={16} /></button> : null}
       <div className="w-[72px]">
         <NumField label="Carga" value={value} onChange={onChange} placeholder="kg" className="w-[72px]" />
-        {hint && <div className="mt-0.5 text-center text-[11px] leading-none text-neutral-500">ant {hint}</div>}
+        {hint && <div className="mt-0.5 text-center text-xs leading-none text-neutral-500">ant {hint}</div>}
       </div>
       {step ? <button className={stepBtn} aria-label={`Mais ${num(step)} kg`} onClick={() => bump(step)}><IconPlus size={16} /></button> : null}
     </div>
@@ -149,9 +149,9 @@ export function TradRow({
 
 function ColHeads({ cols, wide }: { cols: [string, string, string]; wide: boolean }) {
   return (
-    <div className="flex gap-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+    <div className="flex gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
       <span className="w-8 text-center">{cols[0]}</span>
-      <span className={`${wide ? 'w-36' : 'w-[72px]'} text-center`}>{cols[1]}</span>
+      <span className={`${wide ? 'w-[172px]' : 'w-[72px]'} text-center`}>{cols[1]}</span>
       <span className="w-16 text-center">{cols[2]}</span>
     </div>
   )
@@ -199,9 +199,9 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
 
       {def.type === 'cluster' && (
         <div className="space-y-2">
-          <div className="flex gap-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+          <div className="flex gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
             <span className="w-8 text-center">Série</span>
-            <span className={`${def.increment > 0 ? 'w-36' : 'w-[72px]'} text-center`}>kg</span>
+            <span className={`${def.increment > 0 ? 'w-[172px]' : 'w-[72px]'} text-center`}>kg</span>
             <span className="flex-1 text-center">Blocos · segure p/ parcial</span>
           </div>
           {log.sets.map((s, si) => (
@@ -217,7 +217,8 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
                     <button
                       key={mi}
                       {...press(() => a.tapMiniBlock(si, mi), () => setPartial({ si, mi }))}
-                      aria-label={`Bloco ${mi + 1} da série ${si + 1}`}
+                      aria-label={`Bloco ${mi + 1} da série ${si + 1}, ${skipped ? 'pulado' : `${real ?? reps} reps`}`}
+                      aria-pressed={!!done}
                       className={`h-12 flex-1 select-none rounded-full text-lg font-black transition-colors [-webkit-touch-callout:none] ${
                         done
                           ? real != null ? 'border-2 border-amber-400 bg-amber-400 text-black' : 'border-2 border-emerald-500 bg-emerald-500 text-black'
@@ -256,12 +257,13 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
               const disabled = log.myoEnded && !s.done
               return (
                 <div key={si} className="flex flex-1 flex-col gap-1">
-                  <NumField label={`Mini ${si} reps`} value={s.reps} decimal={false} onChange={(v) => a.editSet(si, { reps: v })} placeholder={String(def.miniReps)} className="!h-10 w-full text-base" />
+                  <NumField label={`Mini ${si} reps`} value={s.reps} decimal={false} onChange={(v) => a.editSet(si, { reps: v })} placeholder={String(def.miniReps)} className="!h-11 w-full text-base" />
                   <button
                     disabled={disabled}
                     aria-label={`Concluir mini-série ${si}`}
+                    aria-pressed={s.done}
                     onClick={() => a.toggleMyo(si)}
-                    className={`h-10 rounded-xl text-lg font-black ${s.done ? 'bg-emerald-500 text-black' : 'bg-neutral-800 text-neutral-500'} disabled:opacity-30`}
+                    className={`h-11 rounded-xl text-lg font-black ${s.done ? 'bg-emerald-500 text-black' : 'bg-neutral-800 text-neutral-500'} disabled:opacity-30`}
                   >
                     ✓
                   </button>
@@ -270,7 +272,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
             })}
           </div>
           {log.sets[0].done && !log.myoEnded && !complete && (
-            <button onClick={a.endMyo} className="ml-10 h-10 rounded-xl border border-amber-400/40 px-3 text-sm font-semibold text-amber-300">
+            <button onClick={a.endMyo} className="ml-10 h-11 rounded-xl border border-amber-400/40 px-3 text-sm font-semibold text-amber-300">
               Encerrar Myo-Reps
             </button>
           )}

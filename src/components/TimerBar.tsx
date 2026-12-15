@@ -50,12 +50,16 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
     }
   }, [remaining, timer, settings.sound, update, startTimer, state.active])
 
+  // Anunciado pelo VoiceOver só quando muda: início do timer e fim ("Tempo acabou").
+  const spoken = timer ? `${timer.label}: ${clock(timer.total)}` : flash ? 'Tempo acabou. Bora!' : ''
+  const live = <p className="sr-only" role="status" aria-live="polite">{spoken}</p>
+
   if (!timer) {
     return flash ? (
-      <div className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-2xl bg-emerald-500 py-4 text-center text-2xl font-black text-black`}>
+      <>{live}<div aria-hidden className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-2xl bg-emerald-500 py-4 text-center text-2xl font-black text-black`}>
         BORA!
-      </div>
-    ) : null
+      </div></>
+    ) : live
   }
 
   const pct = Math.max(0, Math.min(1, remaining / timer.total))
@@ -71,17 +75,19 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   const showShortcut = settings.shortcutEnabled && timer.kind === 'rest' && timer.total >= settings.shortcutMinRest
 
   return (
+    <>
+    {live}
     <div className={`fixed inset-x-2 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+8px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+68px)]'} z-40 overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl ring-1 ring-white/10`}>
       <div className={`h-1.5 ${color} transition-[width] duration-200`} style={{ width: `${pct * 100}%` }} />
       <div className="flex items-center gap-2 p-3">
         <div className="min-w-0 flex-1">
           <div className={`text-xs font-bold uppercase tracking-wider ${text}`}>{timer.label}</div>
-          <div className={`text-5xl font-black tabular-nums leading-none ${text}`}>{clock(remaining)}</div>
+          <div role="timer" aria-label={`${clock(remaining)} restantes`} className={`text-5xl font-black tabular-nums leading-none ${text}`}>{clock(remaining)}</div>
         </div>
-        <button onClick={() => adjust(-15)} className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
+        <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
           −15
         </button>
-        <button onClick={() => adjust(15)} className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
+        <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
           +15
         </button>
         <button
@@ -96,7 +102,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
               }
             })
           }}
-          className="h-14 rounded-xl bg-neutral-700 px-3 font-bold active:bg-neutral-600"
+          className="h-14 rounded-xl bg-neutral-700 px-3 font-bold active:bg-neutral-800"
         >
           Pular
         </button>
@@ -110,5 +116,6 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
         </button>
       )}
     </div>
+    </>
   )
 }

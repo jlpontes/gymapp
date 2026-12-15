@@ -28,17 +28,20 @@ function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: stri
     byDay.set(d.getTime(), [...(byDay.get(d.getTime()) ?? []), s])
   }
   const weeks = Array.from({ length: 12 }, (_, w) => start + w * 7 * DAY)
+  const count = sessions.filter((x) => x.startedAt >= start).length
   return (
     <Card className="!p-3">
-      <div className="flex gap-1">
-        <div className="flex flex-col gap-1 pt-5 text-[10px] leading-6 text-neutral-600">
+      {/* Grade visual (toque rápido). O VoiceOver ouve o resumo; cada treino está na lista abaixo, com botão grande. */}
+      <p className="sr-only">Calendário das últimas 12 semanas: {count} treino{count === 1 ? '' : 's'}. A lista de treinos vem a seguir.</p>
+      <div className="flex gap-1" aria-hidden>
+        <div className="flex flex-col gap-1 pt-5 text-[11px] leading-6 text-neutral-600">
           {['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((d, i) => <span key={i} className="h-6">{i % 2 === 0 ? d : ''}</span>)}
         </div>
         {weeks.map((w, wi) => {
           const label = new Date(w).getDate() <= 7 || wi === 0 ? new Date(w).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') : ''
           return (
             <div key={w} className="flex flex-1 flex-col gap-1">
-              <span className="h-4 text-[10px] text-neutral-500">{label}</span>
+              <span className="h-4 text-[11px] text-neutral-500">{label}</span>
               {Array.from({ length: 7 }, (_, d) => {
                 const ts = w + d * DAY
                 const list = byDay.get(new Date(ts).setHours(0, 0, 0, 0))
@@ -49,6 +52,8 @@ function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: stri
                     key={d}
                     disabled={!list}
                     onClick={() => list && onOpen(list[0].id)}
+                    tabIndex={-1}
+                    data-small-target-ok
                     aria-label={new Date(ts).toLocaleDateString('pt-BR')}
                     className={`h-6 rounded-[5px] ${list ? 'bg-emerald-500' : future ? 'bg-transparent' : 'bg-white/[0.06]'} ${isToday ? 'ring-1 ring-amber-400' : ''}`}
                   />
@@ -140,7 +145,7 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
           )}
           <ClaudeButton focus={open} className="mt-5" />
           {!confirmDelete ? (
-            <button className="mt-4 w-full py-2 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>Excluir treino</button>
+            <button className="mt-4 w-full min-h-11 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>Excluir treino</button>
           ) : (
             <Button
               variant="danger"

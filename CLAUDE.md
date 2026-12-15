@@ -63,7 +63,16 @@ e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 - Estado muda só via `update(draft => ...)` do store (immer). A gravação é automática e por diferença.
 - Antes de qualquer ação destrutiva para o usuário, chame `checkpoint('motivo')`.
 - Textos da interface e comentários em português. Nomes de código em inglês.
-- Alvos de toque com no mínimo 44 pt (`min-h-11`/`h-12`). O app é escuro e usado com uma mão, no meio da série.
+- Alvos de toque com no mínimo 44 pt (`min-h-11`/`h-11`/`h-12`). O app é escuro e usado com uma mão, no meio da série.
+  `e2e/acessibilidade.e2e.ts` mede todas as telas (axe WCAG 2.2 AA + alvos ≥ 44 pt) e bloqueia o CI.
+  Exceção justificada: marque com `data-small-target-ok` (hoje só o calendário de 12 semanas, escondido do VoiceOver).
+- VoiceOver: botão só com ícone precisa de `aria-label`; o nome deve começar pelo texto visível; estado com
+  `aria-pressed`/`role="switch"`; ícones e emojis decorativos com `aria-hidden`. Para ver o relatório sem falhar:
+  `A11Y_REPORT=1 npx playwright test e2e/acessibilidade.e2e.ts`.
+- Cinzas de texto (`neutral-400/500/600`) foram clareados no `@theme` de `src/index.css` para contraste ≥ 4,5:1.
+- Nunca chame `Date.now()` durante o render: use `useNow()` (`src/lib/useNow.ts`).
+- Arquivos de componente exportam só componentes (lint `only-export-components`); hooks e funções vão para `lib/` ou `domain/`.
+- Reordenar listas: `SortableList` (`src/components/Sortable.tsx`) + `moveItem` (`src/lib/reorder.ts`).
 - O treino em andamento nunca pode ser interrompido: avisos de atualização só aparecem fora do treino.
 - Regras de progressão e decisões do dono estão em `docs/DECISOES.md`: não mude sem ele pedir.
 - Registre mudanças visíveis em `CHANGELOG.md`.

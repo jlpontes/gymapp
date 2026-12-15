@@ -73,7 +73,7 @@ export function BackupCard() {
           <p className="text-xs text-neutral-400">Antes de qualquer opção, o app guarda uma cópia interna dos dados atuais.</p>
           <Button variant="primary" className="w-full" onClick={() => apply('merge')}>Mesclar (recomendado)</Button>
           <Button variant="danger" className="w-full" onClick={() => apply('replace')}>Substituir tudo pelo arquivo</Button>
-          <button className="w-full py-2 text-sm text-neutral-400" onClick={() => setIncoming(null)}>Cancelar</button>
+          <button className="min-h-11 w-full text-sm text-neutral-400" onClick={() => setIncoming(null)}>Cancelar</button>
         </div>
       )}
       {msg && <p className="text-sm text-amber-300">{msg}</p>}
@@ -112,7 +112,7 @@ export function SnapshotsCard() {
           {confirm === it.id ? (
             <Button
               variant="danger"
-              className="!min-h-10 text-sm"
+              className="!min-h-11 text-sm"
               onClick={async () => {
                 await replaceAll(await readSnapshot(it.id!), 'Antes de restaurar uma cópia automática')
                 setConfirm(null)
@@ -122,7 +122,7 @@ export function SnapshotsCard() {
               Confirmar
             </Button>
           ) : (
-            <Button className="!min-h-10 text-sm" onClick={() => setConfirm(it.id!)}>Restaurar</Button>
+            <Button className="!min-h-11 text-sm" onClick={() => setConfirm(it.id!)}>Restaurar</Button>
           )}
         </div>
       ))}

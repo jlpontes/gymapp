@@ -53,7 +53,7 @@ export function SessionEditor({ sessionId }: { sessionId: string }) {
                             l.sets[si].done = blocks.every(Boolean)
                           })
                         }
-                        className={`h-10 flex-1 rounded-full text-sm font-bold ${s.blocks?.[mi] ? 'bg-emerald-500 text-black' : 'border border-dashed border-emerald-500/50 text-emerald-300'}`}
+                        className={`h-11 flex-1 rounded-full text-sm font-bold ${s.blocks?.[mi] ? 'bg-emerald-500 text-black' : 'border border-dashed border-emerald-500/50 text-emerald-300'}`}
                       >
                         {r}
                       </button>

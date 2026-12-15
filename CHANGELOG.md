@@ -8,6 +8,13 @@ Formato: o que mudou para quem usa. "Formato dos dados" indica quando houve migr
 - Rede de segurança: checagens (lint, tipos, testes, build, ponta a ponta) em todo PR e antes de cada publicação.
 - Backups reais das versões v1, v2, v3 e v4 guardados como exemplo; um teste garante que sempre importam.
 - Licença "Todos os direitos reservados" (`LICENSE`) e versões com tags a partir de `v4.0.0`. Hospedagem mantida: repositório público + GitHub Pages.
+- Arrastar para reordenar fichas e exercícios (alça ☰), no lugar dos botões ↑↓. Com VoiceOver: "Mover para cima/baixo".
+- Acessibilidade: textos cinza mais legíveis (contraste AA), todos os botões com pelo menos 44 pt (−/+ da carga, abas internas,
+  RIR, "Subir para X kg?", fechar), VoiceOver anuncia início e fim do descanso, estado dos miniblocos e interruptores,
+  e lê o calendário como resumo. Letras de 10–11 px aumentaram.
+- Desempenho: histórico por exercício montado uma vez (Jornada, Painel e relatórios mais leves com anos de dados);
+  só o cronômetro redesenha a cada segundo durante o treino.
+- Lint sem avisos; qualquer aviso novo bloqueia a publicação.
 - Testes de ponta a ponta no iPhone simulado: treino completo (Cluster parcial, supersérie, Myo-Reps), recarregar no meio, importar backups e migrar dados antigos.
 
 ## v4.0.0 — 15/12/2026 (`ddb354e`, README em `61acbe7`)

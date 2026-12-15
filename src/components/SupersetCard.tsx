@@ -39,7 +39,7 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
               key={r}
               className={`space-y-2 rounded-xl p-2 ${isCurrent ? 'bg-white/[0.04] ring-1 ring-amber-400/40' : roundDone ? 'opacity-60' : ''}`}
             >
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+              <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
                 Rodada {r + 1}
                 {r === 0 && <span className="ml-3 text-neutral-600">kg · reps</span>}
               </div>

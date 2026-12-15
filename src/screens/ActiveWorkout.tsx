@@ -97,7 +97,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
           </div>
           <button
             onClick={() => setConfirm('finish')}
-            className={`h-10 rounded-xl px-4 text-sm font-bold transition-colors ${
+            className={`h-11 rounded-xl px-4 text-sm font-bold transition-colors ${
               allDone ? 'bg-emerald-500 text-black' : 'text-neutral-400 ring-1 ring-white/15'
             }`}
           >
@@ -112,8 +112,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               <button
                 key={b.blockId}
                 onClick={() => setCurrent(i)}
-                aria-label={`Exercício ${i + 1} de ${session.blocks.length}`}
-                className={`flex h-9 flex-1 items-center justify-center gap-1 rounded-lg text-sm font-bold ${
+                aria-label={`${i + 1}/${session.blocks.length}: ${blockTitle(b)}${done ? ', concluído' : ''}`}
+                aria-current={i === current ? 'step' : undefined}
+                className={`flex h-11 flex-1 items-center justify-center gap-1 rounded-lg text-sm font-bold ${
                   i === current
                     ? 'bg-amber-400 text-black'
                     : done
@@ -182,9 +183,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
       </button>
 
       {confirm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-6" onClick={() => setConfirm(null)}>
+        <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-6" onClick={() => setConfirm(null)}>
           <Card className="w-full max-w-sm space-y-4">
-            <p className="text-lg font-semibold">
+            <p id="confirm-title" className="text-lg font-semibold">
               {confirm === 'discard'
                 ? 'Descartar este treino? Nada será salvo.'
                 : allDone

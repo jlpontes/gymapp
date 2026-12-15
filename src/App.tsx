@@ -79,14 +79,15 @@ function Shell() {
                 <button
                   key={t.id}
                   onClick={() => nav.go(t.id)}
-                  className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+                  aria-current={tab === t.id && !exerciseId ? 'page' : undefined}
+                  className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
                     tab === t.id && !exerciseId ? 'text-emerald-400' : 'text-neutral-500'
                   }`}
                 >
                   <t.Icon size={22} />
                   {t.label}
                   {t.id === 'today' && state.active && tab !== 'today' && (
-                    <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-amber-400" />
+                    <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-amber-400" aria-label="treino em andamento" />
                   )}
                 </button>
               ))}

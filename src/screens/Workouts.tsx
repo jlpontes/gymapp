@@ -66,7 +66,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
 
   return (
     <div className="space-y-4 pb-32">
-      <button onClick={onBack} className="h-10 font-semibold text-emerald-400">‹ Fichas</button>
+      <button onClick={onBack} className="h-11 font-semibold text-emerald-400">‹ Fichas</button>
       <input
         value={workout.name}
         onChange={(e) => w((x) => { x.name = e.target.value })}
@@ -101,7 +101,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
           <div className="flex flex-wrap gap-2 text-sm">
             {b.exercises.length === 1 ? (
               <button
-                className="rounded-lg bg-neutral-800 px-3 py-2 text-amber-300"
+                className="min-h-11 rounded-lg bg-neutral-800 px-3 text-amber-300"
                 onClick={() => {
                   w((x) => { x.blocks[bi].exercises.push(blankExercise({ name: 'Novo exercício' })) })
                   setExEdit({ bi, ei: 1 })
@@ -110,12 +110,12 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
                 + Transformar em supersérie
               </button>
             ) : (
-              <button className="rounded-lg bg-neutral-800 px-3 py-2 text-neutral-300" onClick={() => w((x) => { x.blocks[bi].exercises.pop() })}>
+              <button className="min-h-11 rounded-lg bg-neutral-800 px-3 text-neutral-300" onClick={() => w((x) => { x.blocks[bi].exercises.pop() })}>
                 Desfazer supersérie
               </button>
             )}
             <button
-              className={`rounded-lg px-3 py-2 ${b.warmup ? 'bg-sky-500/20 text-sky-300' : 'bg-neutral-800 text-neutral-400'}`}
+              className={`min-h-11 rounded-lg px-3 ${b.warmup ? 'bg-sky-500/20 text-sky-300' : 'bg-neutral-800 text-neutral-400'}`}
               onClick={() => w((x) => { x.blocks[bi].warmup = !x.blocks[bi].warmup })}
             >
               Aquecimento {b.warmup ? '✓' : ''}

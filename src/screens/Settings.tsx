@@ -10,9 +10,9 @@ import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <button onClick={() => onChange(!on)} className="flex min-h-12 w-full items-center justify-between gap-3 text-left">
+    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-12 w-full items-center justify-between gap-3 text-left">
       <span>{label}</span>
-      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-neutral-700'}`}>
+      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-neutral-700'}`}>
         <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
       </span>
     </button>
@@ -65,7 +65,7 @@ export function Settings() {
             </div>
             <Toggle label="Abrir o atalho automaticamente" on={s.autoShortcut} onChange={(v) => setS({ autoShortcut: v })} />
             <details className="rounded-xl bg-neutral-800/60 p-3 text-sm text-neutral-300">
-              <summary className="font-semibold">Como criar o atalho “{s.shortcutName}”</summary>
+              <summary className="flex min-h-11 items-center font-semibold">Como criar o atalho “{s.shortcutName}”</summary>
               <ol className="mt-2 list-decimal space-y-1 pl-5">
                 <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li>
                 <li>Adicione a ação <b>Iniciar Timer</b>.</li>
@@ -85,7 +85,7 @@ export function Settings() {
         <h2 className="font-bold">Peso do app Saúde</h2>
         <Toggle label="Mostrar “Colar do Saúde” no peso" on={!!s.healthPaste} onChange={(v) => setS({ healthPaste: v })} />
         <details className="rounded-xl bg-neutral-800/60 p-3 text-sm text-neutral-300">
-          <summary className="font-semibold">Como criar o atalho “Peso para GymApp”</summary>
+          <summary className="flex min-h-11 items-center font-semibold">Como criar o atalho “Peso para GymApp”</summary>
           <p className="mt-2 text-neutral-400">Um app da Tela de Início não consegue ler o Saúde direto. O atalho copia o último peso e o GymApp cola com um toque.</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>No app <b>Atalhos</b>, toque em <b>+</b>.</li>

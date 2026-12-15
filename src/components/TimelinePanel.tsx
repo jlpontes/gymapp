@@ -99,21 +99,32 @@ export function TimelinePanel() {
               {[...others, ...(showAll ? prs : prs.slice(0, 4))].sort((a, b) => b.ts - a.ts).map((it, i) => (
                 <li key={i} className="relative">
                   <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${DOT[it.kind]}`} />
-                  <button
-                    className="text-left"
-                    onClick={() => {
-                      if (it.kind === 'pr') nav.openExercise(it.exerciseId)
-                      if (it.kind === 'event') setEditing(it.ev)
-                    }}
-                  >
-                    <span className="block text-sm">{it.kind === 'pr' ? '🏆 ' : ''}{it.text}</span>
-                    <span className="block text-xs text-neutral-500">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
-                  </button>
+                  {(() => {
+                    const body = (
+                      <>
+                        <span className="block text-sm">{it.kind === 'pr' ? <span aria-hidden>🏆 </span> : null}{it.text}</span>
+                        <span className="block text-xs text-neutral-500">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
+                      </>
+                    )
+                    // Só recordes e marcos abrem algo; o resto é texto (o VoiceOver não anuncia como botão)
+                    if (it.kind !== 'pr' && it.kind !== 'event') return <div className="py-1">{body}</div>
+                    return (
+                      <button
+                        className="min-h-11 w-full text-left"
+                        onClick={() => {
+                          if (it.kind === 'pr') nav.openExercise(it.exerciseId)
+                          if (it.kind === 'event') setEditing(it.ev)
+                        }}
+                      >
+                        {body}
+                      </button>
+                    )
+                  })()}
                 </li>
               ))}
             </ol>
             {prs.length > 4 && (
-              <button className="mt-2 text-sm font-semibold text-emerald-400" onClick={() => setExpanded(showAll ? null : m.k)}>
+              <button className="mt-1 min-h-11 text-sm font-semibold text-emerald-400" onClick={() => setExpanded(showAll ? null : m.k)}>
                 {showAll ? 'Mostrar menos' : `Ver os ${prs.length} recordes`}
               </button>
             )}
@@ -154,7 +165,7 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
         <Button variant="primary" className="w-full text-lg" disabled={!e.title.trim()} onClick={() => { onSave({ ...e, title: e.title.trim() }); onClose() }}>
           Salvar
         </Button>
-        {exists && <button className="w-full py-2 text-sm text-red-400" onClick={() => { onDelete(); onClose() }}>Excluir marco</button>}
+        {exists && <button className="w-full min-h-11 text-sm text-red-400" onClick={() => { onDelete(); onClose() }}>Excluir marco</button>}
       </div>
     </Sheet>
   )
