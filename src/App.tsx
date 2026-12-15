@@ -1,7 +1,81 @@
+import { useEffect, useState } from 'react'
+import { StoreProvider, useStore } from './store'
+import { Home } from './screens/Home'
+import { ActiveWorkout } from './screens/ActiveWorkout'
+import { History } from './screens/History'
+import { Evolution } from './screens/Evolution'
+import { Workouts } from './screens/Workouts'
+import { Settings } from './screens/Settings'
+import { TimerBar } from './components/TimerBar'
+import { unlockAudio } from './lib/device'
+
+type Tab = 'train' | 'history' | 'evolution' | 'workouts' | 'settings'
+
+const TABS: { id: Tab; icon: string; label: string }[] = [
+  { id: 'train', icon: '🏋', label: 'Treino' },
+  { id: 'history', icon: '📅', label: 'Histórico' },
+  { id: 'evolution', icon: '📈', label: 'Evolução' },
+  { id: 'workouts', icon: '📋', label: 'Fichas' },
+  { id: 'settings', icon: '⚙', label: 'Ajustes' },
+]
+
+function Shell() {
+  const { state } = useStore()
+  const [tab, setTab] = useState<Tab>('train')
+  const [openSession, setOpenSession] = useState<string | null>(null)
+
+  // iOS só libera áudio depois de um toque
+  useEffect(() => {
+    const h = () => unlockAudio()
+    window.addEventListener('touchend', h, { once: true })
+    window.addEventListener('click', h, { once: true })
+    return () => { window.removeEventListener('touchend', h); window.removeEventListener('click', h) }
+  }, [])
+
+  const go = (t: Tab) => { setTab(t); window.scrollTo(0, 0) }
+
+  return (
+    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-[calc(env(safe-area-inset-bottom)+88px)]">
+      {tab === 'train' &&
+        (state.active ? (
+          <ActiveWorkout onFinished={(id) => { setOpenSession(id); go('history') }} />
+        ) : (
+          <Home />
+        ))}
+      {tab === 'history' && <History openId={openSession} onOpen={setOpenSession} />}
+      {tab === 'evolution' && <Evolution />}
+      {tab === 'workouts' && <Workouts />}
+      {tab === 'settings' && <Settings />}
+
+      <TimerBar />
+
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/5 bg-neutral-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto flex max-w-lg">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => go(t.id)}
+              className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+                tab === t.id ? 'text-emerald-400' : 'text-neutral-500'
+              }`}
+            >
+              <span className="text-xl leading-none">{t.icon}</span>
+              {t.label}
+              {t.id === 'train' && state.active && tab !== 'train' && (
+                <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-amber-400" />
+              )}
+            </button>
+          ))}
+        </div>
+      </nav>
+    </div>
+  )
+}
+
 export default function App() {
   return (
-    <main className="min-h-dvh flex items-center justify-center p-6">
-      <h1 className="text-3xl font-bold text-emerald-400">gymapp</h1>
-    </main>
+    <StoreProvider>
+      <Shell />
+    </StoreProvider>
   )
 }

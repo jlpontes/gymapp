@@ -1,0 +1,227 @@
+import { useState } from 'react'
+import { useStore } from '../store'
+import { Button, Card, Field, NumField, Sheet } from '../components/ui'
+import { blankExercise, DEFAULT_INCREMENT, newId } from '../data/seed'
+import { EQUIPMENT_LABEL, prescription, TYPE_LABEL } from '../lib/format'
+import type { Equipment, Exercise, ExerciseType, Workout } from '../types'
+
+function move<T>(arr: T[], i: number, d: number) {
+  const j = i + d
+  if (j < 0 || j >= arr.length) return
+  ;[arr[i], arr[j]] = [arr[j], arr[i]]
+}
+
+const iconBtn = 'h-10 w-10 shrink-0 rounded-lg bg-neutral-800 text-base active:bg-neutral-700 disabled:opacity-30'
+
+export function Workouts() {
+  const { state, update } = useStore()
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const editing = state.workouts.find((w) => w.id === editingId)
+
+  if (editing) return <WorkoutEditor workout={editing} onBack={() => setEditingId(null)} />
+
+  return (
+    <div className="space-y-3 pt-[calc(env(safe-area-inset-top)+16px)]">
+      <h1 className="text-2xl font-black">Fichas</h1>
+      {state.workouts.map((w, i) => (
+        <Card key={w.id} className="flex items-center gap-2 !p-3">
+          <button className="min-w-0 flex-1 text-left" onClick={() => setEditingId(w.id)}>
+            <p className="truncate font-semibold">{w.name}</p>
+            <p className="text-sm text-neutral-500">{w.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercícios · editar</p>
+          </button>
+          <button className={iconBtn} disabled={i === 0} onClick={() => update((d) => move(d.workouts, i, -1))}>↑</button>
+          <button className={iconBtn} disabled={i === state.workouts.length - 1} onClick={() => update((d) => move(d.workouts, i, 1))}>↓</button>
+        </Card>
+      ))}
+      <Button
+        variant="primary"
+        className="w-full"
+        onClick={() => {
+          const w: Workout = { id: newId(), name: `Treino ${String.fromCharCode(65 + state.workouts.length)}`, blocks: [] }
+          update((d) => { d.workouts.push(w) })
+          setEditingId(w.id)
+        }}
+      >
+        + Novo treino
+      </Button>
+      <p className="text-xs text-neutral-500">A ordem aqui define a sugestão de próximo treino.</p>
+    </div>
+  )
+}
+
+function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => void }) {
+  const { update } = useStore()
+  const [exEdit, setExEdit] = useState<{ bi: number; ei: number } | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const w = (fn: (w: Workout) => void) =>
+    update((d) => {
+      const x = d.workouts.find((x) => x.id === workout.id)
+      if (x) fn(x)
+    })
+
+  return (
+    <div className="space-y-4 pb-32 pt-[calc(env(safe-area-inset-top)+16px)]">
+      <button onClick={onBack} className="h-10 font-semibold text-emerald-400">‹ Fichas</button>
+      <input
+        value={workout.name}
+        onChange={(e) => w((x) => { x.name = e.target.value })}
+        className="h-12 w-full rounded-xl bg-neutral-900 px-3 text-xl font-bold ring-1 ring-white/10 outline-none focus:ring-emerald-500"
+      />
+
+      {workout.blocks.map((b, bi) => (
+        <Card key={b.id} className={`space-y-3 ${b.exercises.length > 1 ? 'ring-amber-400/30' : ''}`}>
+          {b.exercises.map((e, ei) => (
+            <button key={e.id} onClick={() => setExEdit({ bi, ei })} className="block w-full rounded-xl bg-neutral-800/60 p-3 text-left active:bg-neutral-800">
+              <p className="font-semibold">
+                {b.exercises.length > 1 && <span className="mr-1.5 text-amber-400">{ei === 0 ? 'A1' : 'A2'}</span>}
+                {e.name || 'Sem nome'}
+              </p>
+              <p className="text-sm text-neutral-400">{TYPE_LABEL[e.type]} · {prescription(e)}</p>
+            </button>
+          ))}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-neutral-400">Descanso</span>
+            <NumField value={b.rest} decimal={false} onChange={(v) => w((x) => { x.blocks[bi].rest = v ?? 0 })} className="!h-10 w-20 text-base" />
+            <span className="text-sm text-neutral-400">s</span>
+            <div className="flex-1" />
+            <button className={iconBtn} disabled={bi === 0} onClick={() => w((x) => move(x.blocks, bi, -1))}>↑</button>
+            <button className={iconBtn} disabled={bi === workout.blocks.length - 1} onClick={() => w((x) => move(x.blocks, bi, 1))}>↓</button>
+            <button className={`${iconBtn} text-red-400`} onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>🗑</button>
+          </div>
+          <div className="flex flex-wrap gap-2 text-sm">
+            {b.exercises.length === 1 ? (
+              <button
+                className="rounded-lg bg-neutral-800 px-3 py-2 text-amber-300"
+                onClick={() => {
+                  w((x) => { x.blocks[bi].exercises.push(blankExercise({ name: 'Novo exercício' })) })
+                  setExEdit({ bi, ei: 1 })
+                }}
+              >
+                + Transformar em supersérie
+              </button>
+            ) : (
+              <button className="rounded-lg bg-neutral-800 px-3 py-2 text-neutral-300" onClick={() => w((x) => { x.blocks[bi].exercises.pop() })}>
+                Desfazer supersérie
+              </button>
+            )}
+            <button
+              className={`rounded-lg px-3 py-2 ${b.warmup ? 'bg-sky-500/20 text-sky-300' : 'bg-neutral-800 text-neutral-400'}`}
+              onClick={() => w((x) => { x.blocks[bi].warmup = !x.blocks[bi].warmup })}
+            >
+              Aquecimento {b.warmup ? '✓' : ''}
+            </button>
+          </div>
+        </Card>
+      ))}
+
+      <Button
+        variant="primary"
+        className="w-full"
+        onClick={() => {
+          w((x) => { x.blocks.push({ id: newId(), rest: 120, exercises: [blankExercise({ name: 'Novo exercício' })] }) })
+          setExEdit({ bi: workout.blocks.length, ei: 0 })
+        }}
+      >
+        + Exercício
+      </Button>
+
+      {!confirmDelete ? (
+        <button className="w-full py-3 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>Excluir este treino</button>
+      ) : (
+        <Button variant="danger" className="w-full" onClick={() => { update((d) => { d.workouts = d.workouts.filter((x) => x.id !== workout.id) }); onBack() }}>
+          Confirmar exclusão (o histórico é mantido)
+        </Button>
+      )}
+
+      {exEdit && workout.blocks[exEdit.bi]?.exercises[exEdit.ei] && (
+        <ExerciseEditor
+          exercise={workout.blocks[exEdit.bi].exercises[exEdit.ei]}
+          onClose={() => setExEdit(null)}
+          onSave={(ex) => { w((x) => { x.blocks[exEdit.bi].exercises[exEdit.ei] = ex }); setExEdit(null) }}
+        />
+      )}
+    </div>
+  )
+}
+
+const TYPES: ExerciseType[] = ['traditional', 'cluster', 'myo', 'isometric']
+const EQUIPMENTS = Object.keys(EQUIPMENT_LABEL) as Equipment[]
+const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
+
+function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onClose: () => void; onSave: (e: Exercise) => void }) {
+  const [ex, setEx] = useState<Exercise>(exercise)
+  const [blocksText, setBlocksText] = useState(exercise.miniBlocks.join('+'))
+  const set = (patch: Partial<Exercise>) => setEx((e) => ({ ...e, ...patch }))
+  const n = (k: keyof Exercise, label: string, hint?: string) => (
+    <Field label={label} hint={hint}>
+      <NumField className="w-full" value={ex[k] as number} onChange={(v) => set({ [k]: v ?? 0 } as Partial<Exercise>)} />
+    </Field>
+  )
+
+  return (
+    <Sheet title="Exercício" onClose={onClose}>
+      <div className="space-y-4">
+        <Field label="Nome">
+          <input className={input} value={ex.name} onChange={(e) => set({ name: e.target.value })} />
+        </Field>
+        <Field label="Tipo de série">
+          <div className="grid grid-cols-2 gap-2">
+            {TYPES.map((t) => (
+              <button key={t} onClick={() => set({ type: t })} className={`h-11 rounded-xl text-sm font-bold ${ex.type === t ? 'bg-emerald-500 text-black' : 'bg-neutral-800'}`}>
+                {TYPE_LABEL[t]}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label="Equipamento">
+          <select className={input} value={ex.equipment} onChange={(e) => {
+            const eq = e.target.value as Equipment
+            set({ equipment: eq, increment: DEFAULT_INCREMENT[eq] })
+          }}>
+            {EQUIPMENTS.map((q) => <option key={q} value={q}>{EQUIPMENT_LABEL[q]}</option>)}
+          </select>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          {ex.type === 'traditional' && <>{n('sets', 'Séries')}<div />{n('repMin', 'Reps mín.')}{n('repMax', 'Reps máx.')}</>}
+          {ex.type === 'cluster' && (
+            <>
+              {n('sets', 'Séries')}
+              <Field label="Miniblocos" hint="ex: 2+2+2">
+                <input
+                  className={input}
+                  inputMode="text"
+                  value={blocksText}
+                  onChange={(e) => {
+                    setBlocksText(e.target.value)
+                    const parts = e.target.value.split('+').map((p) => parseInt(p, 10)).filter((p) => p > 0)
+                    if (parts.length) set({ miniBlocks: parts })
+                  }}
+                />
+              </Field>
+              {n('microRest', 'Micropausa (s)')}
+              {n('minRir', 'RIR mín. p/ subir', 'na última série')}
+            </>
+          )}
+          {ex.type === 'myo' && (
+            <>
+              {n('repMin', 'Ativação mín.')}{n('repMax', 'Ativação máx.')}
+              {n('miniSets', 'Mini-séries')}{n('miniReps', 'Reps por mini')}
+              {n('microRest', 'Pausa (s)')}
+            </>
+          )}
+          {ex.type === 'isometric' && <>{n('sets', 'Séries')}{n('duration', 'Duração (s)')}</>}
+          {ex.type !== 'isometric' && n('increment', 'Incremento (kg)', 'ao bater a meta')}
+        </div>
+
+        <Field label="Nota fixa">
+          <input className={input} value={ex.note} placeholder="ex: altura do banco 3" onChange={(e) => set({ note: e.target.value })} />
+        </Field>
+
+        <Button variant="primary" className="w-full text-lg" disabled={!ex.name.trim()} onClick={() => onSave({ ...ex, name: ex.name.trim() })}>
+          Salvar
+        </Button>
+      </div>
+    </Sheet>
+  )
+}

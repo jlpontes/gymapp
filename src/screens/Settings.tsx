@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react'
+import { useStore } from '../store'
+import { Button, Card, Field, NumField } from '../components/ui'
+import { exportBackup, initialState, readBackup, requestPersistence } from '../lib/storage'
+import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
+
+function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button onClick={() => onChange(!on)} className="flex min-h-12 w-full items-center justify-between gap-3 text-left">
+      <span>{label}</span>
+      <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-neutral-700'}`}>
+        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+      </span>
+    </button>
+  )
+}
+
+export function Settings() {
+  const { state, update, replace } = useStore()
+  const s = state.settings
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState('')
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const [confirmReset, setConfirmReset] = useState(false)
+
+  useEffect(() => { void requestPersistence().then(setPersisted) }, [])
+
+  const setS = (patch: Partial<typeof s>) => update((d) => { d.settings = { ...d.settings, ...patch } })
+
+  return (
+    <div className="space-y-4 pb-10 pt-[calc(env(safe-area-inset-top)+16px)]">
+      <h1 className="text-2xl font-black">Ajustes</h1>
+
+      <Card className="space-y-3">
+        <h2 className="font-bold">Backup</h2>
+        <p className="text-sm text-neutral-400">
+          Seus dados ficam só neste iPhone. Exporte de vez em quando e escolha “Salvar em Arquivos” → iCloud Drive.
+        </p>
+        <Button variant="primary" className="w-full" onClick={() => exportBackup(state)}>Exportar backup (JSON)</Button>
+        <Button className="w-full" onClick={() => fileRef.current?.click()}>Importar backup (JSON)</Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={async (e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (!f) return
+            try {
+              const next = await readBackup(f)
+              replace(next)
+              setMsg(`Backup importado: ${next.sessions.length} treinos no histórico.`)
+            } catch (err) {
+              setMsg(`Não deu para importar: ${(err as Error).message}`)
+            }
+          }}
+        />
+        {msg && <p className="text-sm text-amber-300">{msg}</p>}
+        <p className="text-xs text-neutral-500">
+          {state.sessions.length} treinos salvos · armazenamento {persisted ? 'protegido' : 'padrão'}
+        </p>
+      </Card>
+
+      <Card className="space-y-1">
+        <h2 className="font-bold">Timer</h2>
+        <Toggle label="Som ao terminar (toca mesmo no silencioso)" on={s.sound} onChange={(v) => setS({ sound: v })} />
+        <Button className="w-full" onClick={() => { unlockAudio(); beep(); setTimeout(finishAlarm, 400) }}>Testar som</Button>
+      </Card>
+
+      <Card className="space-y-3">
+        <h2 className="font-bold">Timer no relógio (Atalhos do iPhone)</h2>
+        <Toggle label="Mostrar botão nos descansos longos" on={s.shortcutEnabled} onChange={(v) => setS({ shortcutEnabled: v })} />
+        {s.shortcutEnabled && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Nome do atalho">
+                <input
+                  value={s.shortcutName}
+                  onChange={(e) => setS({ shortcutName: e.target.value })}
+                  className="h-12 w-full rounded-xl bg-neutral-800 px-3 outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </Field>
+              <Field label="A partir de (s)">
+                <NumField className="w-full" value={s.shortcutMinRest} decimal={false} onChange={(v) => setS({ shortcutMinRest: v ?? 90 })} />
+              </Field>
+            </div>
+            <Toggle label="Abrir o atalho automaticamente" on={s.autoShortcut} onChange={(v) => setS({ autoShortcut: v })} />
+            <details className="rounded-xl bg-neutral-800/60 p-3 text-sm text-neutral-300">
+              <summary className="font-semibold">Como criar o atalho “{s.shortcutName}”</summary>
+              <ol className="mt-2 list-decimal space-y-1 pl-5">
+                <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li>
+                <li>Adicione a ação <b>Iniciar Timer</b>.</li>
+                <li>Toque no valor de duração e escolha <b>Entrada do Atalho</b>; a unidade fica em <b>segundos</b>.</li>
+                <li>Renomeie o atalho para <b>{s.shortcutName}</b>.</li>
+                <li>Teste o botão abaixo. No Garmin, ative as notificações do app Relógio no Garmin Connect para vibrar no pulso.</li>
+              </ol>
+            </details>
+            <a href={shortcutUrl(s.shortcutName, 120)} className="block rounded-xl bg-neutral-800 py-3 text-center font-semibold text-amber-300">
+              Testar atalho (120s)
+            </a>
+          </>
+        )}
+      </Card>
+
+      <Card className="space-y-3">
+        <h2 className="font-bold">Restaurar ficha original</h2>
+        <p className="text-sm text-neutral-400">Volta os treinos A, B e C ao padrão. O histórico é mantido.</p>
+        {!confirmReset ? (
+          <Button className="w-full" onClick={() => setConfirmReset(true)}>Restaurar fichas</Button>
+        ) : (
+          <Button variant="danger" className="w-full" onClick={() => { update((d) => { d.workouts = initialState().workouts }); setConfirmReset(false) }}>
+            Confirmar
+          </Button>
+        )}
+      </Card>
+      <p className="text-center text-xs text-neutral-600">gymapp v1</p>
+    </div>
+  )
+}
