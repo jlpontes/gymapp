@@ -140,7 +140,7 @@ export function BackupCard() {
             <Button className="w-full" disabled={busy} onClick={guard('zip', exportFull)}>{busy ? 'Preparando o backup completo…' : 'Backup completo (com fotos)'}</Button>
           )}
           <p className="-mt-1 text-caption text-muted">
-            Arquivo .zip com os mesmos dados e as {fotos(photoCount)} de progresso (cerca de {mb(photoBytes)}). Use de vez em quando.
+            Arquivo .zip com os mesmos dados {photoCount === 1 ? 'a foto' : `as ${fotos(photoCount)}`} de progresso (cerca de {mb(photoBytes)}). Use de vez em quando.
           </p>
         </>
       )}

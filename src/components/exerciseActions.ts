@@ -94,12 +94,15 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
   const partialMiniBlock = (si: number, mi: number, reps: number) => {
     unlockAudio()
     const target = def.miniBlocks[mi] ?? 0
+    const wasDone = log.sets[si].done
     const blocks = [...(log.sets[si].blocks ?? [])]
     const blockReps = [...(log.sets[si].blockReps ?? def.miniBlocks.map(() => null))]
     for (let k = 0; k <= mi; k++) blocks[k] = true
     blockReps[mi] = reps === target ? null : reps
     const ended = reps < target || mi === def.miniBlocks.length - 1
     editSet(si, { blocks, blockReps: blockReps.some((r) => r != null) ? blockReps : undefined, ...(ended ? { done: true } : {}) })
+    // Corrigindo uma série que já tinha acabado ("Corrigir"): só anota, sem reiniciar o descanso que já está correndo
+    if (wasDone) return
     const t = afterClusterBlock(block, log, ended ? def.miniBlocks.length - 1 : mi)
     startTimer(t.seconds, t.label, t.kind)
   }
@@ -185,7 +188,8 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     const sameEq = def.equipment === lib.equipment
     const next = buildLog(
       { ...def, id: lib.id, name: lib.name, equipment: lib.equipment, note: '', increment: sameEq ? def.increment : DEFAULT_INCREMENT[lib.equipment] },
-      suggestContext(state, Date.now(), state.active?.checkin, state.active?.id),
+      // Exercício recém-criado ainda não está no estado: entra na conta da carga inicial mesmo assim
+      suggestContext({ ...state, library: [...state.library.filter((x) => x.id !== lib.id), lib] }, Date.now(), state.active?.checkin, state.active?.id),
     )
     if (lib.id !== orig.id) next.substitutedFrom = orig
     update((d) => {

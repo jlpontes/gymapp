@@ -26,7 +26,10 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         const prev = entriesFor(state.sessions, log.exerciseId).filter((e) => e.ts < s.startedAt).at(-1)
         const c = cur ? compare(cur, prev) : null
         const pr = prEvents(state.sessions, log.exerciseId, log.def.name).some((p) => p.ts === s.startedAt)
-        return { bi, ei, log, c, pr, done: log.sets.some((x) => x.done) }
+        // Seguiu uma sugestão reduzida (volta de pausa ou ajuste do dia): a queda era o plano
+        const sug = log.suggestion
+        const planned = !!cur && !!sug && (sug.source === 'return' || sug.source === 'day') && cur.maxLoad >= sug.load
+        return { bi, ei, log, c, pr, planned, done: log.sets.some((x) => x.done) }
       }),
     )
   }, [s, state.sessions])
@@ -56,13 +59,17 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
       </p>
 
       <ul className="mt-3 divide-y divide-line rounded-control bg-surface">
-        {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr }) => (
+        {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr, planned }) => (
           <li key={`${bi}-${ei}`} className="px-3 py-2.5">
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 font-semibold leading-snug">{pr && <span aria-hidden>🏆 </span>}{log.def.name}</p>
-              {c && <SignalChip signal={c.signal} />}
+              {c && <SignalChip signal={c.signal} planned={planned} />}
             </div>
-            {c && c.signal !== 'first' && <p className="text-caption text-muted">{c.detail}</p>}
+            {c && c.signal !== 'first' && (
+              <p className="text-caption text-muted">
+                {c.detail}{planned && c.signal === 'down' ? (log.suggestion?.source === 'return' ? ' · volta de pausa' : ' · ajuste do dia') : ''}
+              </p>
+            )}
             {!tagging && !!log.tags?.length && (
               <p className="mt-1 text-caption font-semibold text-warning-fg">{log.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}</p>
             )}

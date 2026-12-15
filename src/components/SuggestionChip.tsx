@@ -9,7 +9,7 @@ function prText(s: LoadSuggestion): string | null {
   if (!s.pr) return null
   const pr = `${num(s.pr.load)} kg${s.pr.reps ? ` × ${s.pr.reps}` : ''}`
   const gap = Math.round((s.pr.load - s.load) * 100) / 100
-  if (s.source === 'return' && gap > 0) return `faltam ${num(gap)} kg para o recorde (${pr})`
+  if (s.source === 'return' && gap > 0 && !s.noPR) return `faltam ${num(gap)} kg para o recorde (${pr})`
   return `recorde ${pr}`
 }
 
@@ -30,6 +30,8 @@ export function SuggestionChip({ log, onApply }: { log: ExerciseLog; onApply: ()
     )
   }
   if (s.applied) return <Badge>✓ {num(s.load)} kg aplicado</Badge>
+  // Depois da primeira série feita, a sugestão de partida já não vale para o resto.
+  if (log.sets.some((x) => x.done)) return null
   // Na volta: se a sugestão é maior que a carga já preenchida, é subida (rampa); se menor, é recomeço leve.
   const filled = log.sets.filter((x) => !x.done && x.load != null).map((x) => x.load as number)
   const climbing = filled.length > 0 && s.load > Math.max(...filled)

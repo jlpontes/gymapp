@@ -115,7 +115,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
               <Explain
                 key={c.d}
                 icon={false}
-                title={`Frequência em ${c.d} dias`}
+                title={c.clipped ? `Frequência desde ${fmt(c.from)}` : `Frequência em ${c.d} dias`}
                 className="rounded-card bg-surface p-3 text-center ring-1 ring-line"
                 text={{
                   what: `${c.pct}% da meta: você fez ${c.done} de ${c.planned} treinos planejados.`,

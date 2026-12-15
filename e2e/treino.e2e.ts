@@ -236,3 +236,18 @@ test('voltar a um bloco concluído para corrigir carga e RIR não pula de volta 
   expect((await readDb(page)).active.blocks[0].exercises[0].sets[2].load).toBe(22)
   noErrors()
 })
+
+test('treino sem nenhuma série feita não é salvo: o app oferece descartar', async ({ page }) => {
+  const noErrors = failOnErrors(page)
+  await openApp(page)
+  await page.getByRole('button', { name: 'Começar treino' }).click()
+  await page.getByRole('button', { name: 'Finalizar' }).click()
+  await expect(page.getByText('Nenhuma série concluída. Não há o que salvar: descartar este treino?')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salvar', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Descartar', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Começar treino' })).toBeVisible()
+  const db = await readDb(page)
+  expect(db.sessions.length).toBe(0)
+  expect(db.active).toBeFalsy()
+  noErrors()
+})

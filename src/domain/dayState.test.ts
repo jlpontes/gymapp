@@ -232,3 +232,22 @@ describe('check-in fica salvo no treino', () => {
     }
   })
 })
+
+describe('dia comprometido nunca sobe a carga (achado do QA)', () => {
+  const ramp: LoadSuggestion = { load: 42.5, source: 'return', reason: 'Volta: rumo aos 45 kg de antes.' }
+  it('rampa de volta acima da última carga vira "mesma carga" com gripe', () => {
+    const out = dayAdjustment(ramp, PUXADA, ci(['sick']), undefined, 37.5)!
+    expect(out.load).toBeLessThanOrEqual(37.5)
+    expect(out.source).toBe('day')
+    expect(out.noPR).toBe(true)
+  })
+  it('rampa de volta acima da última carga não sobe com sono ruim', () => {
+    const out = dayAdjustment(ramp, PUXADA, ci(['poorSleep']), undefined, 37.5)!
+    expect(out.load).toBeLessThanOrEqual(37.5)
+  })
+  it('volta abaixo da última carga continua valendo (desconto por cima)', () => {
+    const out = dayAdjustment({ ...ramp, load: 30 }, PUXADA, ci(['poorSleep']), undefined, 37.5)!
+    expect(out.load).toBeLessThanOrEqual(30)
+    expect(out.source).toBe('return')
+  })
+})

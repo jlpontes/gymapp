@@ -83,6 +83,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
     onFinished(id)
   }
 
+  // Nada feito (nenhuma série nem bloco de Cluster): não há o que salvar (não conta como treino)
+  const empty = !session.blocks.some((b) => b.exercises.some((l) => l.sets.some((x) => x.done || x.blocks?.some(Boolean))))
+
   const discard = () =>
     update((d) => {
       d.active = null
@@ -198,7 +201,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
         )
       })}
 
-      {finished.every(Boolean) && (
+      {finished.every(Boolean) && !empty && (
         // Tudo feito: salvar direto daqui, sem subir até o topo nem confirmar
         <Card className="space-y-3 text-center ring-accent/40">
           <p className="text-lg font-bold">Tudo feito <span aria-hidden>💪</span></p>
@@ -218,7 +221,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
             <p id="confirm-title" className="text-lg font-semibold">
               {confirm === 'discard'
                 ? 'Descartar este treino? Nada será salvo.'
-                : allDone
+                : empty
+                  ? 'Nenhuma série concluída. Não há o que salvar: descartar este treino?'
+                  : allDone
                   ? 'Finalizar e salvar este treino?'
                   : 'Ainda há séries não concluídas. Finalizar mesmo assim?'}
             </p>
@@ -226,10 +231,10 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               <Button className="flex-1" onClick={() => setConfirm(null)}>Voltar</Button>
               <Button
                 className="flex-1"
-                variant={confirm === 'finish' ? 'primary' : 'danger'}
-                onClick={(e) => { e.stopPropagation(); if (confirm === 'finish') finish(); else discard(); setConfirm(null) }}
+                variant={confirm === 'finish' && !empty ? 'primary' : 'danger'}
+                onClick={(e) => { e.stopPropagation(); if (confirm === 'finish' && !empty) finish(); else discard(); setConfirm(null) }}
               >
-                {confirm === 'finish' ? 'Salvar' : 'Descartar'}
+                {confirm === 'finish' && !empty ? 'Salvar' : 'Descartar'}
               </Button>
             </div>
           </Card>

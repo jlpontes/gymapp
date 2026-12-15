@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { Button, Field, Sheet } from './ui'
-import { MUSCLE_LABEL, MUSCLES, libraryEntry } from '../domain/muscles'
+import { MUSCLE_LABEL, MUSCLES, guessMuscles, libraryEntry } from '../domain/muscles'
 import { PATTERN_ANCHOR, PATTERN_LABEL, PATTERNS, exerciseProfile, upsertLibrary, usedIn } from '../domain/library'
 import { EQUIPMENT_LABEL, num, parseNum } from '../lib/format'
 import { newId } from '../data/seed'
@@ -131,19 +131,26 @@ export function StartLoadFields({ entry, onChange }: { entry: LibraryExercise; o
   )
 }
 
-export function LibraryEditor({ entry, onClose }: { entry: LibraryExercise; onClose: () => void }) {
+export function LibraryEditor({ entry, onClose, onSaved }: { entry: LibraryExercise; onClose: () => void; onSaved?: (e: LibraryExercise) => void }) {
   const { state, update } = useStore()
   const nav = useNav()
   const [e, setE] = useState(entry)
   const isNew = !state.library.some((x) => x.id === entry.id)
   const used = usedIn(state.workouts, entry.id)
   const set = (p: Partial<LibraryExercise>) => setE((x) => ({ ...x, ...p }))
+  // Exercício novo: o músculo acompanha o nome até ele escolher na mão
+  const [musclesTouched, setMusclesTouched] = useState(!isNew)
+  const rename = (name: string) => {
+    if (musclesTouched) return set({ name })
+    const [muscle, secondary] = guessMuscles(e.id, name)
+    set({ name, muscle, secondary })
+  }
 
   return (
     <Sheet title={isNew ? 'Novo exercício' : 'Exercício'} onClose={onClose}>
       <div className="space-y-4">
         <Field label="Nome" hint={!isNew ? 'Renomear atualiza as fichas. O histórico continua ligado a este exercício.' : undefined}>
-          <input className={input} value={e.name} onChange={(ev) => set({ name: ev.target.value })} />
+          <input className={input} value={e.name} onChange={(ev) => rename(ev.target.value)} />
         </Field>
         <Field label="Equipamento">
           <select className={input} value={e.equipment} onChange={(ev) => {
@@ -168,14 +175,19 @@ export function LibraryEditor({ entry, onClose }: { entry: LibraryExercise; onCl
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${e.perSide ? 'left-[22px]' : 'left-0.5'}`} />
           </span>
         </button>
-        <MuscleFields muscle={e.muscle} secondary={e.secondary} onChange={(muscle, secondary) => set({ muscle, secondary })} />
+        <MuscleFields muscle={e.muscle} secondary={e.secondary} onChange={(muscle, secondary) => { setMusclesTouched(true); set({ muscle, secondary }) }} />
         <StartLoadFields entry={e} onChange={set} />
         {used.length > 0 && <p className="text-footnote text-subtle">Usado em: {used.join(', ')}</p>}
         <Button
           variant="primary"
           className="w-full text-lg"
           disabled={!e.name.trim()}
-          onClick={() => { update((d) => upsertLibrary(d, { ...e, name: e.name.trim() })); onClose() }}
+          onClick={() => {
+            const saved = { ...e, name: e.name.trim() }
+            update((d) => upsertLibrary(d, saved))
+            onSaved?.(saved)
+            onClose()
+          }}
         >
           Salvar
         </Button>

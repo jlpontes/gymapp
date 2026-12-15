@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { BlockLog, ExerciseLog, SetLog } from '../types'
+import type { BlockLog, ExerciseLog, LibraryExercise, SetLog } from '../types'
 import { LibraryPicker } from './LibraryPicker'
 import { SuggestionChip } from './SuggestionChip'
 import { FirstSetHint } from './FirstSetHint'
@@ -10,6 +10,9 @@ import { metGoal, predictedReps } from '../lib/progress'
 import { rirCanFinish, rirVisible } from '../lib/flow'
 import { PRESS, prevText, repsFieldId, useExerciseActions, type ExerciseActions } from './exerciseActions'
 import { MyoFlow } from './MyoFlow'
+import { LibraryEditor } from './LibraryPanel'
+import { libraryEntry } from '../domain/muscles'
+import { newId } from '../data/seed'
 
 const RIR_OPTIONS = [
   { value: 0, label: 'RIR 0' },
@@ -24,6 +27,7 @@ type Actions = ExerciseActions
 export function ExerciseHeader({ log, tag, actions, showType = true, chips = true }: { log: ExerciseLog; tag?: string; actions: Actions; showType?: boolean; chips?: boolean }) {
   const [editing, setEditing] = useState(false)
   const [swapping, setSwapping] = useState(false)
+  const [creating, setCreating] = useState<LibraryExercise | null>(null)
   const started = log.sets.some((s) => s.done)
   const { def } = log
   return (
@@ -62,8 +66,10 @@ export function ExerciseHeader({ log, tag, actions, showType = true, chips = tru
           excludeId={log.exerciseId}
           onClose={() => setSwapping(false)}
           onPick={(e) => { actions.swap(e); setSwapping(false) }}
+          onNew={(name) => { setSwapping(false); setCreating({ ...libraryEntry(newId(), name, def.equipment), name }) }}
         />
       )}
+      {creating && <LibraryEditor entry={creating} onClose={() => setCreating(null)} onSaved={actions.swap} />}
       {editing && (
         <input
           autoFocus
@@ -100,24 +106,27 @@ export function RirPicker({ log, prev, actions, tag }: { log: ExerciseLog; prev:
 }
 
 /** Campo de carga com a referência anterior discreta embaixo. */
-export function LoadField({ value, onChange, hint, step }: { value: number | null; onChange: (v: number | null) => void; hint: string; step?: number }) {
+export function LoadField({ value, onChange, hint, step, who }: { value: number | null; onChange: (v: number | null) => void; hint: string; step?: number; who?: string }) {
+  const of = who ? `, ${who}` : ''
   const bump = (d: number) => onChange(Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100))
   const stepBtn = 'grid h-12 w-11 shrink-0 place-items-center rounded-lg bg-surface-2/70 text-soft active:bg-surface-3'
   return (
     <div className="flex shrink-0 items-start gap-1">
-      {step ? <button className={stepBtn} aria-label={`Menos ${num(step)} kg`} onClick={() => bump(-step)}><IconMinus size={16} /></button> : null}
+      {step ? <button className={stepBtn} aria-label={`Menos ${num(step)} kg${of}`} onClick={() => bump(-step)}><IconMinus size={16} /></button> : null}
       <div className="w-[72px]">
-        <NumField label="Carga" value={value} onChange={onChange} placeholder="kg" className="w-[72px]" />
+        <NumField label={`Carga${of}`} value={value} onChange={onChange} placeholder="kg" className="w-[72px]" />
         {hint && <div className="mt-0.5 whitespace-nowrap text-center text-[0.6875rem] leading-none text-subtle">ant {hint}</div>}
       </div>
-      {step ? <button className={stepBtn} aria-label={`Mais ${num(step)} kg`} onClick={() => bump(step)}><IconPlus size={16} /></button> : null}
+      {step ? <button className={stepBtn} aria-label={`Mais ${num(step)} kg${of}`} onClick={() => bump(step)}><IconPlus size={16} /></button> : null}
     </div>
   )
 }
 
 export function TradRow({
-  label, set, def, hint, onLoad, onReps, onToggle, repsId, predicted,
+  label, set, def, hint, onLoad, onReps, onToggle, repsId, predicted, who,
 }: {
+  /** Nome para o VoiceOver (ex: "série 2", "A1, rodada 3"): campos iguais em linhas diferentes */
+  who?: string
   repsId?: string
   predicted?: number | null
   label: string
@@ -131,10 +140,10 @@ export function TradRow({
   return (
     <div className="flex items-start gap-2">
       <span className="flex h-12 w-8 shrink-0 items-center justify-center text-footnote font-bold text-muted">{label}</span>
-      <LoadField value={set.load} onChange={onLoad} hint={hint} step={def.increment || undefined} />
+      <LoadField value={set.load} onChange={onLoad} hint={hint} step={def.increment || undefined} who={who} />
       <NumField
         id={repsId}
-        label="Reps"
+        label={who ? `Reps, ${who}` : 'Reps'}
         value={set.reps}
         decimal={false}
         onChange={onReps}
@@ -142,7 +151,7 @@ export function TradRow({
         className="w-16"
       />
       <div className="flex-1" />
-      <CheckButton done={set.done} onClick={onToggle} />
+      <CheckButton done={set.done} onClick={onToggle} label={who ? `${set.done ? 'Desmarcar' : 'Concluir'} ${who.startsWith('série') ? who : `série de ${who}`}` : undefined} />
     </div>
   )
 }
@@ -185,6 +194,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
             <TradRow
               key={si}
               label={String(si + 1)}
+              who={`série ${si + 1}`}
               set={s}
               def={def}
               hint={prevText(prev, si)}

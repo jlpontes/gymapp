@@ -200,18 +200,23 @@ export function adjustedLoad(load: number, factor: number, increment: number): n
  * Devolve null quando não há nada a sugerir (ex: base "mesma carga" sem mudança nem aviso).
  * `learned`: pesos aprendidos com os seus dados (opcional).
  */
-export function dayAdjustment(base: LoadSuggestion, def: Exercise, checkin: DayCheckIn, learned?: LearnedWeights): LoadSuggestion | null {
+/**
+ * `lastLoad`: carga da última vez. Num dia comprometido nada sobe acima dela, venha a subida da progressão
+ * ou da rampa de volta de pausa.
+ */
+export function dayAdjustment(base: LoadSuggestion, def: Exercise, checkin: DayCheckIn, learned?: LearnedWeights, lastLoad?: number | null): LoadSuggestion | null {
   const plan = dayPlan(checkin, def, learned)
   const nothing = plan.factor === 0 && !plan.light && !plan.noPR && !plan.warning
   if (nothing) return base.source === 'day' ? null : base
 
   // Dia comprometido não é dia de subir: a progressão vira "mesma carga da última vez".
-  const progress = base.source === 'progress'
-  const start = progress ? Math.max(0, base.load - def.increment) : base.load
+  const climbing = lastLoad != null && base.load > lastLoad
+  const progress = base.source === 'progress' || climbing
+  const start = climbing ? lastLoad : progress ? Math.max(0, base.load - def.increment) : base.load
   const source = progress ? 'day' : base.source
   const why = plan.causes.join(', ')
   const prefix =
-    progress ? 'Meta batida, mas hoje sem subir. '
+    progress ? (base.source === 'progress' ? 'Meta batida, mas hoje sem subir. ' : 'Volta de pausa, mas hoje sem subir. ')
     : base.source === 'day' ? ''
     : `${base.reason} `
 

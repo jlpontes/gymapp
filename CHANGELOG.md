@@ -53,6 +53,18 @@ exercício, sugestão de carga, plano de retorno, último backup com fotos): bac
 - **iPhone:** o texto acompanha o Tamanho do Texto do iPhone (90% a 130%) sem desmontar o treino, com ajuste manual
   em Ajustes; som do timer volta depois de usar o Atalhos ou bloquear a tela; tela acesa mais confiável.
 - Testado automaticamente: o app abre e treina sem internet; uma versão nova nunca interrompe o treino.
+- **Correções da revisão final:**
+  - voltar a um exercício já concluído para corrigir carga ou RIR não pula mais sozinho para o próximo;
+  - em dia ruim (gripe, ressaca, sono ruim…), a volta de pausa não sugere subir carga nem mostra "faltam X kg para o recorde";
+  - a sugestão de carga some depois da 1ª série feita (não fica pedindo o que já foi decidido);
+  - treino sem nenhuma série não é salvo: "Finalizar" oferece descartar;
+  - exercício novo na Biblioteca já vem com o músculo adivinhado pelo nome (antes vinha "Abdômen");
+  - "Trocar exercício" no meio do treino agora tem "+ Criar novo";
+  - o resumo final mostra "↺ Como planejado" em vez de "▼ Caiu" quando você seguiu a carga reduzida da volta ou do dia;
+  - aviso da volta explica por que cada exercício fica um pouco diferente do −X% geral;
+  - "Corrigir" numa série de Cluster já terminada não reinicia o descanso; no Myo, o "+" com o campo vazio preenche
+    o número sugerido em vez de pular um a mais;
+  - VoiceOver diferencia os campos de cada série e de cada exercício da supersérie; textos "1 foto" e "Frequência desde…".
 
 ## v4.0.0 — 15/12/2026 (`ddb354e`, README em `61acbe7`)
 

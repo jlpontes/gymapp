@@ -67,7 +67,7 @@ export function suggestLoad(def: Exercise, ctx: SuggestContext): LoadSuggestion 
     // Sem sugestão, mas com check-in: parte da mesma carga da última vez para aplicar o ajuste do dia.
     const top = prev ? topLoad(prev) : null
     const start = base ?? (top != null ? { load: top, source: 'day' as const, reason: 'Mesma carga da última vez.' } : null)
-    out = start ? dayAdjustment(start, def, ctx.checkin, learnedWeights(ctx.sessions)) : null
+    out = start ? dayAdjustment(start, def, ctx.checkin, learnedWeights(ctx.sessions), top) : null
   }
   if (!out || !prev) return out
   // Regra de ouro: o recorde nunca é apagado nem rebaixado; vai junto como referência e meta.

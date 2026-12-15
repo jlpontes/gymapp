@@ -34,8 +34,8 @@ export function ReturnBanner() {
   if (!status || state.active) return null
   const { phase, offDays, discount, endsAt, injuries, plan } = status
   const main =
-    phase === 'break' ? `Você ficou ${offLabel(offDays)} sem treinar. Hoje as cargas sugeridas estão reduzidas (cerca de −${Math.round(discount * 100)}%).${offDays > 112 ? ' Na 1ª semana, faça 1 série a menos.' : ''}`
-    : phase === 'ramp' ? `Voltando de ${offLabel(offDays)} parado: a carga sugerida sobe a cada treino bom até a de antes${endsAt ? ` (previsto até ${shortDate(endsAt)})` : ''}.`
+    phase === 'break' ? `Você ficou ${offLabel(offDays)} sem treinar. Hoje as cargas sugeridas estão reduzidas em cerca de −${Math.round(discount * 100)}%, arredondadas para baixo em cada exercício (alguns ficam um pouco mais leves).${offDays > 112 ? ' Na 1ª semana, faça 1 série a menos.' : ''}`
+    : phase === 'ramp' ? `Voltando de ${offLabel(offDays)} parado: a carga sugerida sobe a cada treino bom até a de antes${endsAt ? ` (por volta de ${shortDate(endsAt)}; cada exercício no seu ritmo)` : ''}.`
     : phase === 'plan' ? `Modo retorno ligado: cargas reduzidas subindo até o normal${endsAt ? ` em ${shortDate(endsAt)}` : ''}.`
     : null
   return (

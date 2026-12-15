@@ -10,10 +10,14 @@ const TONE: Record<Signal, string> = {
 }
 
 /**
- * Selo do exercício. Prioridade: estagnado; voltando de afastamento (quando o último treino
+ * Selo do exercício. Prioridade: queda planejada (seguiu a sugestão reduzida); estagnado; voltando de afastamento (quando o último treino
  * não subiu); sinal do último treino.
  */
-export function SignalChip({ signal, stagnant, returningPct }: { signal: Signal; stagnant?: boolean; returningPct?: number }) {
+export function SignalChip({ signal, stagnant, returningPct, planned }: { signal: Signal; stagnant?: boolean; returningPct?: number; planned?: boolean }) {
+  // Carga mais baixa de propósito (volta de pausa ou dia ruim) e seguida: não é queda
+  if (planned && signal === 'down') {
+    return <span className="inline-flex shrink-0 rounded-full bg-info/10 px-2 py-0.5 text-caption font-bold text-info-fg ring-1 ring-info/30">↺ Como planejado</span>
+  }
   if (stagnant) {
     return <span className="inline-flex shrink-0 rounded-full bg-warning/15 px-2 py-0.5 text-caption font-bold text-warning-fg ring-1 ring-warning/40">◆ Estagnado</span>
   }

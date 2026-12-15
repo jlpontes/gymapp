@@ -278,7 +278,9 @@ function Stepper({
   decimal?: boolean
   id?: string
 }) {
-  const bump = (d: number) => onChange(Math.max(0, Math.round(((value ?? base ?? 0) + d) * 100) / 100))
+  // Campo vazio: o 1º toque preenche a sugestão (o número do placeholder), sem pular um a mais
+  const bump = (d: number) =>
+    onChange(value == null && base != null ? base : Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100))
   const btn = `grid h-14 w-11 shrink-0 place-items-center rounded-control bg-surface-2/70 text-neutral-200 active:bg-surface-3 ${PRESS}`
   const stepText = unit ? `${num(step)} ${unit}` : `${num(step)} rep`
   return (

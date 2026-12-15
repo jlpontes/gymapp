@@ -69,6 +69,7 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
                   <TradRow
                     key={tag}
                     label={tag}
+                    who={`${tag}, rodada ${r + 1}`}
                     set={log.sets[r]}
                     def={log.def}
                     hint={prevText(prev, r)}
