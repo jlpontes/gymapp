@@ -34,8 +34,8 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   const monthKey = `m-${monthStart(now)}`
   const showWeek = now - thisWeek < 4 * DAY && !dismissed.includes(weekKey)
   const showMonth = now - monthStart(now) < 7 * DAY && !dismissed.includes(monthKey)
-  const week = useMemo(() => (showWeek ? weeklyReport(state.sessions, state.library) : null), [showWeek, state.sessions, state.library])
-  const month = useMemo(() => (showMonth ? monthlyReport(state.sessions, state.library) : null), [showMonth, state.sessions, state.library])
+  const week = useMemo(() => (showWeek ? weeklyReport(state.sessions, state.library, now, state.events) : null), [showWeek, state.sessions, state.library, now, state.events])
+  const month = useMemo(() => (showMonth ? monthlyReport(state.sessions, state.library, now, state.events) : null), [showMonth, state.sessions, state.library, now, state.events])
   const dismiss = (key: string) => update((d) => { d.meta.dismissedReports = [...(d.meta.dismissedReports ?? []).slice(-20), key] })
 
   // Check-in "como estou hoje?" antes de começar. Sem histórico não há carga para ajustar: começa direto.

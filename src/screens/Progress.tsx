@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { DayInsightsCard } from '../components/DayInsightsCard'
 import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { useNav } from '../nav'
@@ -251,6 +252,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
 
       <ReportCard title="Semana passada" report={week} />
       <ReportCard title="Mês passado" report={month} />
+      <DayInsightsCard />
     </div>
   )
 }
