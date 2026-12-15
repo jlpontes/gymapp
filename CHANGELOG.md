@@ -7,9 +7,10 @@ Formato: o que mudou para quem usa. "Formato dos dados" indica quando houve migr
 - Documentação para manutenção: `CLAUDE.md`, `docs/ARQUITETURA.md`, `docs/DADOS.md`, `docs/DECISOES.md` e este histórico.
 - Rede de segurança: checagens (lint, tipos, testes, build, ponta a ponta) em todo PR e antes de cada publicação.
 - Backups reais das versões v1, v2, v3 e v4 guardados como exemplo; um teste garante que sempre importam.
+- Licença "Todos os direitos reservados" (`LICENSE`) e versões com tags a partir de `v4.0.0`.
 - Testes de ponta a ponta no iPhone simulado: treino completo (Cluster parcial, supersérie, Myo-Reps), recarregar no meio, importar backups e migrar dados antigos.
 
-## v4 — 15/12/2026 (`ddb354e`, README em `61acbe7`)
+## v4.0.0 — 15/12/2026 (`ddb354e`, README em `61acbe7`)
 
 Formato dos dados: **3** (biblioteca, corpo, jornada, versões das fichas).
 

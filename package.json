@@ -1,7 +1,7 @@
 {
   "name": "gymapp",
   "private": true,
-  "version": "0.0.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -31,5 +31,6 @@
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "UNLICENSED"
 }

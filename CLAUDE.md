@@ -47,6 +47,14 @@ E2E_WEBKIT=1 npm run e2e   # também no WebKit (motor do Safari), se estiver ins
 CI (`.github/workflows/ci.yml`): lint, tipos, testes, build e e2e (Chromium + WebKit) em todo PR
 e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 
+## Versões
+
+- Versão no formato `vMAIOR.MENOR.CORREÇÃO`, com tag git na `main` (a primeira foi `v4.0.0` = commit `61acbe7`).
+  MAIOR: muda o formato dos dados ou algo que exige ação dele no iPhone; MENOR: recurso novo; CORREÇÃO: conserto.
+- Para lançar (só depois do merge e com o ok dele): atualizar `version` no `package.json`, mover os itens de
+  "Não lançado" no `CHANGELOG.md` para a versão nova, e criar a tag anotada no commit da `main` que foi publicado.
+- Licença: todos os direitos reservados (`LICENSE`). Não acrescente dependência com licença que obrigue a abrir o código.
+
 ## Convenções
 
 - Stack: Vite 8, React 19, TypeScript 7, Tailwind 4, vite-plugin-pwa (`registerType: 'prompt'`), Dexie 4, immer, vitest, oxlint.
