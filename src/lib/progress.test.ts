@@ -4,7 +4,8 @@ import { exerciseHistory, findPrevLog, metGoal, nextWorkout, sessionVolume } fro
 import type { Session } from '../types'
 import { buildSession } from '../domain/session'
 import { suggestContext } from '../domain/suggest'
-const ctxOf = (sessions: Session[]) => suggestContext({ sessions, library: [], events: [], meta: {} }, Date.now())
+// "Agora" = 2 dias depois dos treinos de teste (startedAt 1000): sem isso, viraria volta de uma pausa de décadas.
+const ctxOf = (sessions: Session[]) => suggestContext({ sessions, library: [], events: [], meta: {} }, 2 * 86_400_000)
 
 
 function completeA(rir: number, actReps = 15): Session {
