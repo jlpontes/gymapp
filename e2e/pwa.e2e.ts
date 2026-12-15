@@ -105,7 +105,8 @@ test.beforeAll(async () => {
   origin = `http://127.0.0.1:${typeof addr === 'object' && addr ? addr.port : 0}/`
 })
 
-test.afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())))
+// no WebKit os testes são pulados e o servidor nem chega a ser criado
+test.afterAll(() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve())))
 
 test('versão nova não interrompe o treino: o aviso só aparece depois de finalizar', async ({ page }) => {
   const noErrors = failOnErrors(page)

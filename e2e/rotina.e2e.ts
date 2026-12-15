@@ -3,6 +3,21 @@ import { failOnErrors, openApp } from './helpers.ts'
 
 const names = (page: Page) => page.locator('[data-drag-handle]').locator('xpath=../..').locator('span.truncate').allTextContents()
 
+/** Ordem das fichas já gravada no banco do app. */
+const savedOrder = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string[]>((resolve, reject) => {
+        const req = indexedDB.open('gymapp')
+        req.onerror = () => reject(req.error)
+        req.onsuccess = () => {
+          const get = req.result.transaction('kv', 'readonly').objectStore('kv').get('workouts')
+          get.onsuccess = () => { req.result.close(); resolve(((get.result?.value ?? []) as { name: string }[]).map((w) => w.name)) }
+          get.onerror = () => reject(get.error)
+        }
+      }),
+  )
+
 async function openFichas(page: Page) {
   await openApp(page)
   await page.getByRole('button', { name: 'Rotina' }).click()
@@ -23,6 +38,8 @@ test('arrastar a ficha C para o topo muda a ordem e o próximo treino', async ({
   await expect.poll(() => names(page)).toEqual(['Treino C — Costas, Ombros e Braços', 'Treino A — Ombros e Tronco', 'Treino B — Pernas e Braços'])
 
   // a ordem nova vale depois de recarregar e define o próximo treino
+  // (espera a gravação automática chegar ao banco: recarregar antes disso testaria o relógio, não o app)
+  await expect.poll(() => savedOrder(page)).toEqual(['Treino C — Costas, Ombros e Braços', 'Treino A — Ombros e Tronco', 'Treino B — Pernas e Braços'])
   await page.reload()
   await expect(page.getByText('Próximo treino')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Treino C — Costas, Ombros e Braços' })).toBeVisible()

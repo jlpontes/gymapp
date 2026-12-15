@@ -66,8 +66,30 @@ test('dados antigos do localStorage (app v1) migram ao abrir, com o treino em an
   noErrors()
 })
 
+/**
+ * O navegador de teste consegue guardar foto (Blob) no IndexedDB? A sessão anônima do WebKit do
+ * Playwright não consegue (o Safari em aba privada também não); o app instalado no iPhone consegue.
+ */
+const blobsInIndexedDb = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const req = indexedDB.open('teste-blob')
+        req.onupgradeneeded = () => req.result.createObjectStore('x')
+        req.onerror = () => resolve(false)
+        req.onsuccess = () => {
+          const tx = req.result.transaction('x', 'readwrite')
+          tx.objectStore('x').put(new Blob(['ok'], { type: 'text/plain' }), 'k')
+          tx.oncomplete = () => { req.result.close(); resolve(true) }
+          tx.onerror = () => { req.result.close(); resolve(false) }
+          tx.onabort = () => { req.result.close(); resolve(false) }
+        }
+      }),
+  )
+
 /** Põe fotos direto no banco do app (como se tivessem sido tiradas no iPhone). */
 async function seedPhotos(page: Page, photos: { id: string; date: number; pose: string; color: string }[]) {
+  test.skip(!(await blobsInIndexedDb(page)), 'este navegador de teste não guarda fotos no IndexedDB (WebKit anônimo); no iPhone instalado guarda')
   await page.evaluate(async (list) => {
     const rows = await Promise.all(
       list.map(async (p) => {
@@ -85,7 +107,8 @@ async function seedPhotos(page: Page, photos: { id: string; date: number; pose: 
         const tx = req.result.transaction('photos', 'readwrite')
         for (const r of rows) tx.objectStore('photos').put(r)
         tx.oncomplete = () => { req.result.close(); resolve() }
-        tx.onerror = () => reject(tx.error)
+        // o erro vem no pedido (tx.error ainda é null enquanto o evento de erro corre)
+        tx.onerror = (e) => reject((e.target as IDBRequest).error ?? tx.error)
       }
     })
   }, photos)
@@ -334,6 +357,8 @@ test.describe('aberto numa aba do Safari no iPhone', () => {
 })
 
 test('no app instalado (fora do iPhone ou na Tela de Início) não há aviso de Safari', async ({ page }) => {
+  // o projeto WebKit simula um iPhone: aqui ele finge estar aberto pelo ícone da Tela de Início
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }))
   await openApp(page)
   await page.getByRole('button', { name: 'Ajustes' }).click()
   await expect(page.getByText(/Você abriu pelo Safari/)).toHaveCount(0)
