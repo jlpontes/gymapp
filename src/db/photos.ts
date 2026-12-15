@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { db, type Photo } from './db'
+import { db, type GymDB, type Photo } from './db'
+import type { ZipPhoto } from '../lib/zip'
 
 export type Pose = Photo['pose']
 export const POSE_LABEL: Record<Pose, string> = { front: 'Frente', side: 'Lado', back: 'Costas' }
@@ -53,6 +54,65 @@ export async function sharePhotos(photos: Photo[]): Promise<boolean> {
     setTimeout(() => URL.revokeObjectURL(url), 5000)
   }
   return true
+}
+
+/** Id, data e tamanho de cada foto (para contar o que está fora do backup). */
+export interface PhotoInfo {
+  id: string
+  date: number
+  size: number
+}
+
+export async function listPhotoIndex(database: GymDB = db): Promise<PhotoInfo[]> {
+  const rows = await database.photos.toArray()
+  return rows.map((r) => ({ id: r.id, date: r.date, size: r.blob?.size ?? 0 }))
+}
+
+/** Todas as fotos com os bytes, para o backup completo. */
+export async function photosForBackup(database: GymDB = db): Promise<ZipPhoto[]> {
+  const rows = await database.photos.orderBy('date').toArray()
+  return Promise.all(
+    rows.map(async (r) => ({ id: r.id, date: r.date, pose: r.pose, w: r.w, h: r.h, type: r.blob.type || 'image/jpeg', bytes: new Uint8Array(await r.blob.arrayBuffer()) })),
+  )
+}
+
+/**
+ * Acrescenta as fotos de um backup. Nunca apaga nem substitui: foto com id que já existe fica como está
+ * (importar o mesmo arquivo duas vezes não duplica). Tudo numa transação: ou entram todas, ou nenhuma.
+ * Retorna quantas fotos novas entraram.
+ */
+export async function importPhotos(list: ZipPhoto[], database: GymDB = db): Promise<number> {
+  if (list.length === 0) return 0
+  let added = 0
+  await database.transaction('rw', database.photos, async () => {
+    const existing = new Set(await database.photos.toCollection().primaryKeys())
+    const fresh = [...new Map(list.map((p) => [p.id, p])).values()].filter((p) => !existing.has(p.id))
+    await database.photos.bulkAdd(
+      fresh.map((p) => ({ id: p.id, date: p.date, pose: p.pose, w: p.w, h: p.h, blob: new Blob([p.bytes as Uint8Array<ArrayBuffer>], { type: p.type }) })),
+    )
+    added = fresh.length
+  })
+  if (added) changed()
+  return added
+}
+
+/** Id e data das fotos, atualizado quando uma foto entra ou sai. */
+export function usePhotoIndex(): PhotoInfo[] | null {
+  const [list, setList] = useState<PhotoInfo[] | null>(null)
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      const rows = await listPhotoIndex().catch(() => [])
+      if (alive) setList(rows)
+    }
+    void load()
+    listeners.add(load)
+    return () => {
+      alive = false
+      listeners.delete(load)
+    }
+  }, [])
+  return list
 }
 
 export interface PhotoView extends Photo {
