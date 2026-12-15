@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { useNav } from '../nav'
@@ -15,7 +15,8 @@ import { dateLabel, duration } from '../lib/format'
 import { WorkoutPreview } from '../components/WorkoutPreview'
 import { BackupReminder, SafariBanner, UpdateBanner } from '../components/Banners'
 import { unlockAudio } from '../lib/device'
-import type { Workout } from '../types'
+import { CheckInSheet } from '../components/CheckInSheet'
+import type { DayCheckIn, Workout } from '../types'
 
 const DAY = 86_400_000
 
@@ -37,15 +38,26 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   const month = useMemo(() => (showMonth ? monthlyReport(state.sessions, state.library) : null), [showMonth, state.sessions, state.library])
   const dismiss = (key: string) => update((d) => { d.meta.dismissedReports = [...(d.meta.dismissedReports ?? []).slice(-20), key] })
 
-  const start = (w: Workout) => {
+  // Check-in "como estou hoje?" antes de começar. Sem histórico não há carga para ajustar: começa direto.
+  const [pending, setPending] = useState<Workout | null>(null)
+  const hasHistory = last != null
+
+  const begin = (w: Workout, checkin?: DayCheckIn) => {
     unlockAudio()
     // Contexto montado fora do update: o motor só lê o estado (sem rascunhos do immer).
-    const session = buildSession(w, suggestContext(state, Date.now()))
+    const session = buildSession(w, suggestContext(state, Date.now(), checkin))
+    setPending(null)
     update((d) => {
       d.active = session
       d.timer = null
     })
     window.scrollTo(0, 0)
+  }
+
+  const start = (w: Workout) => {
+    unlockAudio()
+    if (hasHistory) setPending(w)
+    else begin(w)
   }
 
   return (
@@ -57,14 +69,9 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
         </p>
       </div>
 
-      <div>
-        <SafariBanner />
-        <UpdateBanner onUpdate={onUpdate} />
-        <BackupReminder />
-      </div>
+      <SafariBanner />
 
-      {month && month.workouts > 0 && <ReportCard title="Seu mês" report={month} onDismiss={() => dismiss(monthKey)} />}
-      {!month?.workouts && week && week.workouts > 0 && <ReportCard title="Sua semana" report={week} onDismiss={() => dismiss(weekKey)} />}
+      {/* Encaixe do líder: <ReturnBanner /> (frente Motor) entra aqui, logo acima do próximo treino. */}
 
       {next && (
         <Card className="ring-emerald-500/40">
@@ -79,6 +86,15 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
         </Card>
       )}
 
+      {/* Secundários: continuam à vista, mas depois do treino. */}
+      <div>
+        <UpdateBanner onUpdate={onUpdate} />
+        <BackupReminder />
+      </div>
+
+      {month && month.workouts > 0 && <ReportCard title="Seu mês" report={month} onDismiss={() => dismiss(monthKey)} />}
+      {!month?.workouts && week && week.workouts > 0 && <ReportCard title="Sua semana" report={week} onDismiss={() => dismiss(weekKey)} />}
+
       <div className="space-y-2">
         <p className="text-sm font-semibold text-neutral-400">Ou escolha outro</p>
         {state.workouts
@@ -90,7 +106,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
               className="flex min-h-14 w-full items-center justify-between rounded-2xl bg-neutral-900 px-4 text-left font-semibold ring-1 ring-white/5 active:bg-neutral-800"
             >
               {w.name}
-              <span className="text-emerald-400">▶</span>
+              <span className="text-emerald-400" aria-hidden="true">▶</span>
             </button>
           ))}
       </div>
@@ -117,6 +133,8 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
           <Button className="mt-3 w-full" onClick={() => nav.go('routine')}>Ir para Rotina</Button>
         </Card>
       )}
+
+      {pending && <CheckInSheet onStart={(c) => begin(pending, c)} onClose={() => setPending(null)} />}
     </div>
   )
 }
