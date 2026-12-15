@@ -3,8 +3,8 @@ import { useStore } from '../store'
 import { useNav } from '../nav'
 import { Button, Field, Sheet } from './ui'
 import { MUSCLE_LABEL, MUSCLES, libraryEntry } from '../domain/muscles'
-import { upsertLibrary, usedIn } from '../domain/library'
-import { EQUIPMENT_LABEL } from '../lib/format'
+import { PATTERN_ANCHOR, PATTERN_LABEL, PATTERNS, exerciseProfile, upsertLibrary, usedIn } from '../domain/library'
+import { EQUIPMENT_LABEL, num, parseNum } from '../lib/format'
 import { newId } from '../data/seed'
 import type { Equipment, LibraryExercise, Muscle } from '../types'
 
@@ -50,6 +50,87 @@ export function MuscleFields({
   )
 }
 
+const pct = (r: number) => num(Math.round(r * 1000) / 10)
+
+/**
+ * Perfil para a carga inicial de um exercício novo (docs/CARGA-INICIAL.md): movimento, tipo e proporção.
+ * Fechado mostra o resumo numa linha; o que você não mexer fica "automático" (palpite pelo nome).
+ */
+export function StartLoadFields({ entry, onChange }: { entry: LibraryExercise; onChange: (p: Partial<LibraryExercise>) => void }) {
+  const [open, setOpen] = useState(false)
+  // Texto digitado na proporção (null = mostrar o valor atual)
+  const [ratioText, setRatioText] = useState<string | null>(null)
+  if (entry.equipment === 'bodyweight') return null
+  const p = exerciseProfile(entry)
+  const auto = p.auto.pattern && p.auto.ratio && p.auto.compound
+  const summary = `${PATTERN_LABEL[p.pattern]} · ${p.compound ? 'multiarticular' : 'isolado'} · ${p.ratio != null ? `${pct(p.ratio)}%` : 'sem proporção'}${auto ? ' · automático' : ''}`
+  const label = 'mb-1 block text-sm font-medium text-neutral-400'
+
+  return (
+    <div className="rounded-xl bg-neutral-900">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left">
+        <span className="min-w-0">
+          <span className="block font-semibold">Carga inicial</span>
+          <span className="block text-xs text-neutral-400">{summary}</span>
+        </span>
+        <span aria-hidden="true" className="text-neutral-500">{open ? '▴' : '▾'}</span>
+      </button>
+      {open && (
+        <div className="space-y-3 px-3 pb-3">
+          <p className="text-xs text-neutral-400">
+            Na primeira vez que você fizer este exercício, o app sugere a carga a partir de outros do mesmo movimento.
+          </p>
+          <div role="group" aria-labelledby={`mov-${entry.id}`}>
+            <span id={`mov-${entry.id}`} className={label}>Movimento</span>
+            <div className="flex flex-wrap gap-1.5">
+              {PATTERNS.map((m) => (
+                <button key={m} type="button" aria-pressed={p.pattern === m} className={chip(p.pattern === m)} onClick={() => onChange({ pattern: m })}>
+                  {PATTERN_LABEL[m]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div role="group" aria-labelledby={`tipo-${entry.id}`}>
+            <span id={`tipo-${entry.id}`} className={label}>Tipo</span>
+            <div className="flex gap-1.5">
+              {([true, false] as const).map((c) => (
+                <button key={String(c)} type="button" aria-pressed={p.compound === c} className={chip(p.compound === c)} onClick={() => onChange({ compound: c })}>
+                  {c ? 'Multiarticular' : 'Isolado'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Field
+            label="Proporção (%)"
+            hint={`${PATTERN_ANCHOR[p.pattern]} = 100%.${entry.equipment === 'dumbbell' ? ' Halter: carga de um halter.' : ''}`}
+          >
+            <input
+              className={input}
+              inputMode="decimal"
+              placeholder="não sei"
+              value={ratioText ?? (p.ratio != null ? pct(p.ratio) : '')}
+              onChange={(ev) => {
+                const v = parseNum(ev.target.value)
+                setRatioText(ev.target.value)
+                onChange({ ratio: v != null && v > 0 ? v / 100 : undefined })
+              }}
+              onBlur={() => setRatioText(null)}
+            />
+          </Field>
+          {!auto && (
+            <Button
+              className="w-full"
+              onClick={() => { setRatioText(null); onChange({ pattern: undefined, ratio: undefined, compound: undefined }) }}
+            >
+              Voltar ao automático
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function LibraryEditor({ entry, onClose }: { entry: LibraryExercise; onClose: () => void }) {
   const { state, update } = useStore()
   const nav = useNav()
@@ -72,14 +153,23 @@ export function LibraryEditor({ entry, onClose }: { entry: LibraryExercise; onCl
             {EQUIPMENTS.map((q) => <option key={q} value={q}>{EQUIPMENT_LABEL[q]}</option>)}
           </select>
         </Field>
-        <label className="flex items-center justify-between gap-3 rounded-xl bg-neutral-900 p-3">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={e.perSide}
+          onClick={() => set({ perSide: !e.perSide })}
+          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-neutral-900 p-3 text-left"
+        >
           <span>
             <span className="block font-semibold">Carga de um lado só</span>
             <span className="block text-xs text-neutral-500">Ex: 1 halter. O volume conta em dobro.</span>
           </span>
-          <input type="checkbox" className="h-6 w-6 accent-emerald-500" checked={e.perSide} onChange={(ev) => set({ perSide: ev.target.checked })} />
-        </label>
+          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${e.perSide ? 'bg-emerald-500' : 'bg-neutral-700'}`}>
+            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${e.perSide ? 'left-[22px]' : 'left-0.5'}`} />
+          </span>
+        </button>
         <MuscleFields muscle={e.muscle} secondary={e.secondary} onChange={(muscle, secondary) => set({ muscle, secondary })} />
+        <StartLoadFields entry={e} onChange={set} />
         {used.length > 0 && <p className="text-sm text-neutral-500">Usado em: {used.join(', ')}</p>}
         <Button
           variant="primary"
