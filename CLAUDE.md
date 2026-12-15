@@ -42,6 +42,8 @@ npm run lint      # oxlint
 npm run build     # tsc + vite build -> dist/
 npm run e2e       # ponta a ponta no build (Playwright, iPhone 440×956); rode depois do build
 E2E_WEBKIT=1 npm run e2e   # também no WebKit (motor do Safari), se estiver instalado
+npm run capturas  # depois do build: capturas de todas as telas com 12 semanas de exemplo + toques do Treino A
+E2E_PORT=4201 npm run e2e  # outra porta, para rodar em paralelo
 ```
 
 CI (`.github/workflows/ci.yml`): lint, tipos, testes, build e e2e (Chromium + WebKit) em todo PR
@@ -69,7 +71,13 @@ e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 - VoiceOver: botão só com ícone precisa de `aria-label`; o nome deve começar pelo texto visível; estado com
   `aria-pressed`/`role="switch"`; ícones e emojis decorativos com `aria-hidden`. Para ver o relatório sem falhar:
   `A11Y_REPORT=1 npx playwright test e2e/acessibilidade.e2e.ts`.
-- Cinzas de texto (`neutral-400/500/600`) foram clareados no `@theme` de `src/index.css` para contraste ≥ 4,5:1.
+- Cores, cantos e tamanhos de texto vêm dos tokens do `@theme` em `src/index.css` (`bg-surface`, `text-muted`,
+  `accent`, `warning`, `danger`, `rounded-card`, `text-caption`…). Use os tokens, não cores do Tailwind direto.
+  Os tamanhos de texto acompanham o Dynamic Type (`--font-scale`, 90–130%); larguras e alturas não.
+- Sugestão de carga: só em `src/domain/suggest.ts` (compõe `retorno.ts`, `startLoad.ts` e `dayState.ts`).
+  Nunca aplica sozinha e nunca rebaixa recorde. Regras em `docs/CARGA-RETORNO.md`, `docs/CARGA-INICIAL.md`, `docs/ESTADO-DO-DIA.md`.
+- Testes de ponta a ponta que dependem de datas devem fixar o relógio (`page.clock.install`): o motor de volta
+  de pausa muda as sugestões conforme os dias passam.
 - Nunca chame `Date.now()` durante o render: use `useNow()` (`src/lib/useNow.ts`).
 - Arquivos de componente exportam só componentes (lint `only-export-components`); hooks e funções vão para `lib/` ou `domain/`.
 - Reordenar listas: `SortableList` (`src/components/Sortable.tsx`) + `moveItem` (`src/lib/reorder.ts`).

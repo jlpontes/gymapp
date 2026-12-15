@@ -17,6 +17,43 @@ Formato: o que mudou para quem usa. "Formato dos dados" indica quando houve migr
 - Lint sem avisos; qualquer aviso novo bloqueia a publicação.
 - Testes de ponta a ponta no iPhone simulado: treino completo (Cluster parcial, supersérie, Myo-Reps), recarregar no meio, importar backups e migrar dados antigos.
 
+### Força-tarefa (dezembro de 2026)
+
+Formato dos dados: continua **3**. Só entraram campos opcionais (check-in do dia, lesão na Jornada, perfil do
+exercício, sugestão de carga, plano de retorno, último backup com fotos): backups antigos importam como antes.
+
+- **Myo-Reps guiado, um passo por vez:** ativação, pausa de 15 s no lugar do passo ("respire 3 a 5 vezes"),
+  "Mini 2 de 4 · Fiz 4" com "Fiz 3 / 2 / 1", parada automática quando a mini não sai, resumo "15 + 4 + 4 + 3"
+  que corrige com um toque e "Como funciona" com a explicação completa.
+- **Motor de sugestão de carga** (um botão, nunca aplicado sozinho, sempre com o porquê e o seu recorde):
+  - volta de pausa: percebe sozinho mais de 2 semanas sem treinar, sugere "Voltar com X kg?" com desconto
+    pelo tempo parado e sobe a cada treino bom até a carga de antes; aviso no Hoje e modo retorno manual;
+  - lesão na Jornada (parte do corpo, imobilização, liberação): só os exercícios que usam aquela parte
+    começam mais leves e com aviso;
+  - exercício novo ou trocado: "Começar com X kg?" a partir do que você levanta em exercícios do mesmo
+    movimento, com aviso quando a estimativa é fraca. Biblioteca ganhou movimento, tipo e proporção (editáveis);
+  - o recorde nunca é apagado nem rebaixado: aparece como referência e como meta ("faltam 4 kg").
+- **"Como você está hoje?"** antes do treino (com histórico): sono ruim, fome, cansaço, ressaca, cannabis, gripe,
+  estresse, calor, dor muscular, dor/lesão, Body Battery e campo livre. Ajustes pequenos com teto de −15%;
+  dia muito ruim vira "treino leve"; dias de risco não sugerem recorde. "Estou bem" começa com um toque.
+- **A primeira série manda:** se ela sair bem mais pesada ou mais leve que o previsto, o app sugere a carga das próximas.
+- **Menos toques no treino** (Treino A: 31 → 28, já contando o check-in): RIR junto com a última série,
+  "Salvar treino" no fim da lista quando tudo está feito, micropausas sem −15/+15, Cluster com "Corrigir"
+  para minibloco parcial, supersérie mais compacta, resumo final mais limpo.
+- **Progresso honesto:** toque em qualquer número para ver o que é e como é calculado; quem volta de pausa aparece
+  como "Voltando · X% do recorde" em vez de "Estagnado"; gráfico do exercício mostra pausas, lesões e o recorde;
+  relatórios mostram os dias parado; "O que afeta o seu treino" aprende com os seus check-ins.
+- **Hoje:** o próximo treino vem primeiro; backup e relatórios logo abaixo.
+- **Backup completo (com fotos)** em ZIP; importar aceita .json e .zip; o lembrete diz o que está em risco
+  ("6 treinos e 3 fotos ainda não estão em nenhum backup") e tem "Agora não". Ajustes mostra quantos treinos e
+  fotos este app guarda e avisa quando ele foi aberto pelo Safari em vez do ícone. Depois de restaurar,
+  "Último backup" mostra a data do arquivo. Excluir foto pede confirmação.
+- **Visual consistente:** cores, cantos e tamanhos centralizados; Histórico agrupado por mês; telas vazias explicam
+  o que fazer; transições discretas que respeitam "Reduzir movimento".
+- **iPhone:** o texto acompanha o Tamanho do Texto do iPhone (90% a 130%) sem desmontar o treino, com ajuste manual
+  em Ajustes; som do timer volta depois de usar o Atalhos ou bloquear a tela; tela acesa mais confiável.
+- Testado automaticamente: o app abre e treina sem internet; uma versão nova nunca interrompe o treino.
+
 ## v4.0.0 — 15/12/2026 (`ddb354e`, README em `61acbe7`)
 
 Formato dos dados: **3** (biblioteca, corpo, jornada, versões das fichas).

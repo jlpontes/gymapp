@@ -67,6 +67,19 @@ As telas só exibem e chamam `update`.
 5. **Recarregar no meio do treino** é seguro: `active` e `timer` são gravados a cada toque e o timer
    guarda o horário de término (`endAt`), não um contador.
 
+## Sugestão de carga
+
+Tudo passa por `suggestLoad(def, ctx)` em `src/domain/suggest.ts`, chamada por `buildLog`/`buildSession`
+(`src/domain/session.ts`) ao começar o treino ou trocar um exercício:
+
+1. com histórico e treino em dia → regra de progressão (meta batida → +incremento);
+2. com histórico mas voltando de pausa ou lesão → `retorno.ts` (desconto + rampa; partes do corpo em `bodyParts.ts`);
+3. sem histórico → `startLoad.ts` (proporção com exercícios do mesmo movimento; perfil em `library.ts`);
+4. por cima de tudo, se houve check-in → `dayState.ts` (pesos aprendidos em `dayInsights.ts`).
+
+O resultado vai em `ExerciseLog.suggestion` e aparece no `SuggestionChip` como botão. `breaks.ts` detecta pausas
+(também usado pelo Progresso). O recorde vem de `exercisePR` e nunca é alterado.
+
 ## Testes
 
 | Tipo | Onde | Cobre |

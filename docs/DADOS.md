@@ -76,7 +76,15 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
   (treinos do arquivo × do iPhone) → **Mesclar** (só acrescenta treinos, fichas e registros com id novo)
   ou **Substituir** (mantém o treino em andamento). As duas fazem cópia interna antes.
 - Um backup de formato **mais novo** que o app é recusado com aviso para atualizar o app.
-- **Fotos não entram** no JSON. Exporte em Progresso › Corpo › Fotos.
+- **Fotos não entram** no JSON. O **backup completo (com fotos)** é um ZIP com o mesmo `backup.json`
+  (importa sozinho), `fotos/manifesto.json` (`format` "gymapp-fotos", `version` 1: id, data, pose, tamanho) e as fotos.
+  Importar um ZIP só **acrescenta** fotos (por id; nunca apaga nem substitui) numa transação, antes dos dados.
+- `meta.lastBackupAt` quer dizer "tudo até esta data está num backup". Ao importar, passa a ser a data do arquivo
+  quando tudo o que o iPhone tinha até ela está no arquivo. `meta.lastPhotoBackupAt` é o mesmo para as fotos.
+- Campos opcionais acrescentados em dezembro de 2026 (formato continua 3): `Session.checkin`, `ExerciseLog.suggestion`,
+  `TimelineEvent.kind/bodyPart/immobilized/clearedAt`, `LibraryExercise.pattern/ratio/compound`,
+  `Meta.returnPlan`, `Meta.lastPhotoBackupAt`.
+- O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
 
 ## Cópias internas e quarentena
 

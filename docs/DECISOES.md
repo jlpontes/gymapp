@@ -14,7 +14,10 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Aviso de atualização nunca aparece durante o treino | Recarregar no meio da série atrapalha. Atualiza depois |
 | Timer pelo atalho `GymTimer` do app Atalhos | Um site não consegue vibrar o Garmin; o Timer do iPhone consegue, e o relógio repete |
 | Peso do Saúde por atalho + "Colar do Saúde" | Um app da Tela de Início não consegue ler o app Saúde |
-| Fotos fora do backup JSON | Fotos deixariam o JSON enorme. Há exportação à parte (ZIP está no plano) |
+| Fotos fora do backup JSON; backup completo (com fotos) em ZIP opcional | Fotos deixariam o JSON enorme. O ZIP leva o mesmo `backup.json` (importa sozinho) + as fotos |
+| Lembrete de backup com 6 treinos ou 14 dias fora de backup; "Agora não" esconde por 3 dias | Diz o que está em risco sem incomodar a cada treino |
+| Check-in "Como você está hoje?" antes de todo treino com histórico | Um toque ("Estou bem") e dá dados para o app aprender o que te afeta |
+| Body Battery digitado | O Garmin não envia o Body Battery ao app Saúde, e um app da Tela de Início não lê o Saúde |
 
 ## Hospedagem (decidido em 15/12/2026)
 
@@ -42,6 +45,13 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | Só séries válidas (marcadas) entram no registro | Série não feita não deve puxar média, recorde nem volume |
 | Sinal por exercício: compara carga primeiro, depois reps na carga máxima | Subir carga é progresso maior que subir reps |
 | Trocar exercício vale só para aquele treino | Máquina ocupada não deve mudar a ficha |
+| Um só motor de sugestão (`src/domain/suggest.ts`): histórico → volta de pausa → exercício novo → ajuste do dia | Uma resposta para "com quanto eu começo hoje?", sempre com o porquê |
+| Recorde nunca é apagado nem rebaixado por sugestão, pausa ou troca de ficha | O recorde é história; as sugestões partem dele e do histórico, não o substituem |
+| Volta de pausa: desconto por faixa sobre a carga normal de antes (nunca sobre o recorde); rampa em ≈ metade do tempo parado; lesão +10/+20 pontos só nos exercícios da parte afetada | Estudos de destreino e retreino (`docs/CARGA-RETORNO.md`); números em `RETURN_RULES`, a recalibrar com o seu backup (`docs/ANALISE-CARGAS.md`) |
+| Carga inicial de exercício novo: proporção com exercícios do mesmo movimento, descontos ×0,9 / ×0,85 / ×0,7, mira 2–3 reps de sobra, arredonda para baixo | Não existe tabela científica; ser conservador na primeira sessão evita falhar ou se machucar (`docs/CARGA-INICIAL.md`) |
+| Check-in do dia: ajustes pequenos com teto de −15%; dia muito ruim = treino leve; dia de risco nunca sugere recorde; a 1ª série vale mais que o check-in | Autorregulação por RIR/RPE e cautela onde a evidência é fraca (`docs/ESTADO-DO-DIA.md`) |
+| RIR pode ser marcado junto com o último toque do exercício; o bloco só avança depois do RIR | Um toque a menos e o RIR nunca some antes de ser anotado |
+| Estagnação recomeça depois de 14+ dias sem o exercício ou de lesão registrada; "voltando" dura até 8 sessões ou até igualar o recorde | Queda depois de pausa é esperada, não regressão |
 
 ## Técnica
 
@@ -59,4 +69,7 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | Um pacote JS só (~470 KB), sem dividir por tela | Medido em 15/12/2026 (CPU 4x mais lenta): dividir as telas secundárias tira 51 KB e ~16 ms de uma abertura de ~420 ms, dentro do ruído. O grosso é React + Dexie. Dividir criaria o risco de uma tela não abrir logo após uma atualização |
 | Histórico por exercício montado uma vez por lista de treinos (`entriesFor`, cache por referência) | Com 5 anos de dados (780 treinos), Jornada levava ~11 ms e relatórios ~19 ms; agora uma passada só serve todas as telas |
 | Relógio do treino isolado num componente | A tela de treino inteira redesenhava a cada segundo por causa do cronômetro |
+| Cores, cantos e tamanhos de texto em tokens (`@theme` de `src/index.css`) | Uma mudança de visual num lugar só; consistência entre telas |
+| Texto escala com o Dynamic Type via `--font-scale`, de 90% a 130%, só o texto (espaços e botões não) | As linhas do treino precisam caber em 440 pt |
+| Testes de ponta a ponta com service worker ligado (`e2e/pwa.e2e.ts`), só no Chromium | Garante abrir sem internet e atualização sem interromper o treino; o Playwright não controla service worker no WebKit |
 | Trabalho em branch + PR, merge pelo dono | Cada push na `main` publica no iPhone; o dono controla o que entra |
