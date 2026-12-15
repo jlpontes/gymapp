@@ -69,3 +69,7 @@ export const IconHome = (p: P) => (
 export const IconCamera = (p: P) => (
   <svg {...base(p)}><path d="M4 8h3l2-3h6l2 3h3v11H4Z" /><circle cx="12" cy="13" r="3.5" /></svg>
 )
+
+export const IconGrip = (p: P) => (
+  <svg {...base(p)}><path d="M4 8h16" /><path d="M4 12h16" /><path d="M4 16h16" /></svg>
+)

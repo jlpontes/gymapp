@@ -8,14 +8,10 @@ import { LibraryPicker } from '../components/LibraryPicker'
 import { MuscleFields } from '../components/LibraryPanel'
 import { libraryEntry } from '../domain/muscles'
 import { upsertLibrary } from '../domain/library'
+import { moveItem } from '../lib/reorder'
+import { SortableList } from '../components/Sortable'
 
-function move<T>(arr: T[], i: number, d: number) {
-  const j = i + d
-  if (j < 0 || j >= arr.length) return
-  ;[arr[i], arr[j]] = [arr[j], arr[i]]
-}
-
-const iconBtn = 'h-10 w-10 shrink-0 rounded-lg bg-neutral-800 text-base active:bg-neutral-700 disabled:opacity-30'
+const iconBtn = 'h-11 w-11 shrink-0 rounded-xl bg-neutral-800 text-base active:bg-neutral-700 disabled:opacity-30'
 
 export function Workouts() {
   const { state, update } = useStore()
@@ -26,16 +22,22 @@ export function Workouts() {
 
   return (
     <div className="space-y-3">
-      {state.workouts.map((w, i) => (
-        <Card key={w.id} className="flex items-center gap-2 !p-3">
-          <button className="min-w-0 flex-1 text-left" onClick={() => setEditingId(w.id)}>
-            <p className="truncate font-semibold">{w.name}</p>
-            <p className="text-sm text-neutral-500">{w.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercícios · editar</p>
-          </button>
-          <button className={iconBtn} disabled={i === 0} onClick={() => update((d) => move(d.workouts, i, -1))}>↑</button>
-          <button className={iconBtn} disabled={i === state.workouts.length - 1} onClick={() => update((d) => move(d.workouts, i, 1))}>↓</button>
-        </Card>
-      ))}
+      <SortableList
+        items={state.workouts}
+        getKey={(w) => w.id}
+        label={(w) => w.name}
+        onMove={(from, to) => update((d) => moveItem(d.workouts, from, to))}
+      >
+        {(w, _i, handle) => (
+          <Card className="flex items-center gap-1 !py-2 !pl-1 !pr-3">
+            {handle}
+            <button className="min-h-12 min-w-0 flex-1 text-left" onClick={() => setEditingId(w.id)}>
+              <span className="block truncate font-semibold">{w.name}</span>
+              <span className="block text-sm text-neutral-400">{w.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercícios · editar</span>
+            </button>
+          </Card>
+        )}
+      </SortableList>
       <Button
         variant="primary"
         className="w-full"
@@ -47,7 +49,7 @@ export function Workouts() {
       >
         + Novo treino
       </Button>
-      <p className="text-xs text-neutral-500">A ordem aqui define a sugestão de próximo treino.</p>
+      <p className="text-sm text-neutral-400">Arraste pela alça ☰ para mudar a ordem. A ordem define a sugestão de próximo treino.</p>
     </div>
   )
 }
@@ -71,8 +73,14 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
         className="h-12 w-full rounded-xl bg-neutral-900 px-3 text-xl font-bold ring-1 ring-white/10 outline-none focus:ring-emerald-500"
       />
 
-      {workout.blocks.map((b, bi) => (
-        <Card key={b.id} className={`space-y-3 ${b.exercises.length > 1 ? 'ring-amber-400/30' : ''}`}>
+      <SortableList
+        items={workout.blocks}
+        getKey={(b) => b.id}
+        label={(b) => b.exercises.map((e) => e.name || 'Sem nome').join(' + ')}
+        onMove={(from, to) => w((x) => moveItem(x.blocks, from, to))}
+      >
+      {(b, bi, handle) => (
+        <Card className={`space-y-3 ${b.exercises.length > 1 ? 'ring-amber-400/30' : ''}`}>
           {b.exercises.map((e, ei) => (
             <button key={e.id} onClick={() => setExEdit({ bi, ei })} className="block w-full rounded-xl bg-neutral-800/60 p-3 text-left active:bg-neutral-800">
               <p className="font-semibold">
@@ -83,13 +91,12 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             </button>
           ))}
           <div className="flex items-center gap-2">
+            {handle}
             <span className="text-sm text-neutral-400">Descanso</span>
-            <NumField value={b.rest} decimal={false} onChange={(v) => w((x) => { x.blocks[bi].rest = v ?? 0 })} className="!h-10 w-20 text-base" />
+            <NumField label="Descanso em segundos" value={b.rest} decimal={false} onChange={(v) => w((x) => { x.blocks[bi].rest = v ?? 0 })} className="!h-11 w-20 text-base" />
             <span className="text-sm text-neutral-400">s</span>
             <div className="flex-1" />
-            <button className={iconBtn} disabled={bi === 0} onClick={() => w((x) => move(x.blocks, bi, -1))}>↑</button>
-            <button className={iconBtn} disabled={bi === workout.blocks.length - 1} onClick={() => w((x) => move(x.blocks, bi, 1))}>↓</button>
-            <button className={`${iconBtn} text-red-400`} onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>✕</button>
+            <button className={`${iconBtn} text-red-400`} aria-label="Remover exercício da ficha" onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>✕</button>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">
             {b.exercises.length === 1 ? (
@@ -115,7 +122,8 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             </button>
           </div>
         </Card>
-      ))}
+      )}
+      </SortableList>
 
       <Button
         variant="primary"
