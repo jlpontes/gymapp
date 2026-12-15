@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { Button, Field, Sheet } from './ui'
+import { Button, Field, Segmented, Sheet } from './ui'
 import { prEvents } from '../domain/signals'
 import { finishedSessions } from '../lib/progress'
 import { usePhotos } from '../db/photos'
 import { dateLabel, num } from '../lib/format'
-import type { TimelineEvent } from '../types'
+import { BODY_PARTS, BODY_PART_LABEL, bodyPartInput, usesBodyPart } from '../domain/bodyParts'
+import { ReturnPlanSheet } from './ReturnBanner'
+import type { BodyPart, TimelineEvent } from '../types'
 
 type Item =
   | { kind: 'pr'; ts: number; text: string; exerciseId: string }
@@ -21,6 +23,12 @@ const monthLabel = (k: number) => {
   return s[0].toUpperCase() + s.slice(1)
 }
 
+/** Detalhe da lesão numa linha: parte do corpo, imobilização e liberação. */
+const injuryDetail = (ev: TimelineEvent) =>
+  [ev.bodyPart && BODY_PART_LABEL[ev.bodyPart], ev.immobilized && 'imobilizada', ev.clearedAt && `liberada em ${dateLabel(ev.clearedAt)}`]
+    .filter(Boolean)
+    .join(' · ')
+
 const DOT: Record<Item['kind'], string> = {
   pr: 'bg-emerald-500',
   routine: 'bg-amber-400',
@@ -31,11 +39,12 @@ const DOT: Record<Item['kind'], string> = {
 
 /** Progresso › Linha do tempo: recordes, fichas, peso médio, fotos e marcos. */
 export function TimelinePanel() {
-  const { state, update } = useStore()
+  const { state, update, checkpoint } = useStore()
   const nav = useNav()
   const photos = usePhotos()
   const [editing, setEditing] = useState<TimelineEvent | null>(null)
   const [expanded, setExpanded] = useState<number | null>(null)
+  const [planOpen, setPlanOpen] = useState(false)
 
   const months = useMemo(() => {
     const items: Item[] = []
@@ -77,9 +86,14 @@ export function TimelinePanel() {
 
   return (
     <div className="space-y-4">
-      <Button className="w-full" onClick={() => setEditing({ id: crypto.randomUUID(), date: Date.now(), title: '' })}>
-        + Marco (lesão, férias, viagem…)
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button onClick={() => setEditing({ id: crypto.randomUUID(), date: Date.now(), title: '' })}>+ Marco</Button>
+        <Button onClick={() => setEditing({ id: crypto.randomUUID(), date: Date.now(), title: '', kind: 'injury' })}>+ Lesão</Button>
+      </div>
+      <button onClick={() => setPlanOpen(true)} className="min-h-11 w-full rounded-xl px-1 text-left text-sm text-neutral-400">
+        Voltando de pausa ou lesão? <span className="font-semibold text-sky-300">{state.meta.returnPlan ? `Modo retorno: ${state.meta.returnPlan.weeks} semanas` : 'Modo retorno'}</span>
+      </button>
+      {planOpen && <ReturnPlanSheet onClose={() => setPlanOpen(false)} />}
 
       {months.length === 0 && <p className="px-1 text-sm text-neutral-500">Recordes, trocas de ficha, peso médio e fotos aparecem aqui mês a mês.</p>}
 
@@ -98,11 +112,16 @@ export function TimelinePanel() {
             <ol className="space-y-2 border-l border-white/10 pl-4">
               {[...others, ...(showAll ? prs : prs.slice(0, 4))].sort((a, b) => b.ts - a.ts).map((it, i) => (
                 <li key={i} className="relative">
-                  <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${DOT[it.kind]}`} />
+                  <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${it.kind === 'event' && it.ev.kind === 'injury' ? 'bg-rose-400' : DOT[it.kind]}`} />
                   {(() => {
                     const body = (
                       <>
-                        <span className="block text-sm">{it.kind === 'pr' ? <span aria-hidden>🏆 </span> : null}{it.text}</span>
+                        <span className="block text-sm">
+                          {it.kind === 'pr' ? <span aria-hidden>🏆 </span> : null}
+                          {it.kind === 'event' && it.ev.kind === 'injury' ? <span aria-hidden>🩹 </span> : null}
+                          {it.text}
+                        </span>
+                        {it.kind === 'event' && it.ev.kind === 'injury' && <span className="block text-xs text-rose-300">Lesão · {injuryDetail(it.ev)}</span>}
                         <span className="block text-xs text-neutral-500">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
                       </>
                     )
@@ -138,34 +157,115 @@ export function TimelinePanel() {
           exists={state.events.some((e) => e.id === editing.id)}
           onClose={() => setEditing(null)}
           onSave={(ev) => update((d) => { const i = d.events.findIndex((e) => e.id === ev.id); if (i === -1) d.events.push(ev); else d.events[i] = ev })}
-          onDelete={() => update((d) => { d.events = d.events.filter((e) => e.id !== editing.id) })}
+          onDelete={async () => { await checkpoint(`Antes de excluir “${editing.title}”`); update((d) => { d.events = d.events.filter((e) => e.id !== editing.id) }) }}
         />
       )}
     </div>
   )
 }
 
+const dateValue = (ts: number) => {
+  const d = new Date(ts)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+const parseDate = (v: string) => {
+  const [y, mo, da] = v.split('-').map(Number)
+  return new Date(y, mo - 1, da, 12).getTime()
+}
+
 function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEvent; exists: boolean; onClose: () => void; onSave: (e: TimelineEvent) => void; onDelete: () => void }) {
+  const { state } = useStore()
   const [e, setE] = useState(ev)
-  const d = new Date(e.date)
-  const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const injury = e.kind === 'injury'
   const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
+  // Exercícios das fichas que usam a parte lesionada (o motor reduz a carga e avisa nesses)
+  const affected = useMemo(() => {
+    if (!injury || !e.bodyPart) return []
+    const part = e.bodyPart
+    const names = new Map<string, string>()
+    for (const w of state.workouts)
+      for (const b of w.blocks)
+        for (const x of b.exercises)
+          if (x.type !== 'isometric' && x.equipment !== 'bodyweight' && usesBodyPart(bodyPartInput(x, state.library), part)) names.set(x.id, x.name)
+    return [...names.values()]
+  }, [injury, e.bodyPart, state.workouts, state.library])
+  const setKind = (k: 'event' | 'injury') =>
+    setE(k === 'injury' ? { ...e, kind: 'injury' } : { id: e.id, date: e.date, title: e.title, ...(e.note ? { note: e.note } : {}) })
+  const canSave = injury ? !!e.bodyPart : !!e.title.trim()
+  const save = () => {
+    const title = e.title.trim() || (injury && e.bodyPart ? `Lesão: ${BODY_PART_LABEL[e.bodyPart].toLowerCase()}` : '')
+    onSave({ ...e, title })
+    onClose()
+  }
   return (
-    <Sheet title={exists ? 'Marco' : 'Novo marco'} onClose={onClose}>
+    <Sheet title={exists ? (injury ? 'Lesão' : 'Marco') : injury ? 'Nova lesão' : 'Novo marco'} onClose={onClose}>
       <div className="space-y-4">
+        <Segmented options={[{ value: 'event', label: 'Marco' }, { value: 'injury', label: 'Lesão' }]} value={injury ? 'injury' : 'event'} onChange={setKind} />
         <Field label="O que aconteceu">
-          <input autoFocus className={input} value={e.title} placeholder="ex: dor no ombro, férias, voltei a treinar" onChange={(x) => setE({ ...e, title: x.target.value })} />
+          <input
+            autoFocus={!injury}
+            className={input}
+            value={e.title}
+            placeholder={injury ? 'ex: quebrei o dedo' : 'ex: férias, viagem, voltei a treinar'}
+            onChange={(x) => setE({ ...e, title: x.target.value })}
+          />
         </Field>
-        <Field label="Data">
-          <input type="date" className={input} value={value} onChange={(x) => { if (!x.target.value) return; const [y, mo, da] = x.target.value.split('-').map(Number); setE({ ...e, date: new Date(y, mo - 1, da, 12).getTime() }) }} />
+        <Field label={injury ? 'Data da lesão' : 'Data'}>
+          <input type="date" className={input} value={dateValue(e.date)} onChange={(x) => { if (x.target.value) setE({ ...e, date: parseDate(x.target.value) }) }} />
         </Field>
+        {injury && (
+          <>
+            <div>
+              <p className="mb-1 text-sm font-medium text-neutral-400">Parte do corpo</p>
+              <div className="grid grid-cols-3 gap-1.5">
+                {BODY_PARTS.map((p: BodyPart) => (
+                  <button
+                    key={p}
+                    aria-pressed={e.bodyPart === p}
+                    onClick={() => setE({ ...e, bodyPart: p })}
+                    className={`min-h-11 rounded-xl px-1 text-sm font-semibold ${e.bodyPart === p ? 'bg-rose-400 text-black' : 'bg-neutral-800 text-neutral-300'}`}
+                  >
+                    {BODY_PART_LABEL[p]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              role="switch"
+              aria-checked={!!e.immobilized}
+              onClick={() => setE({ ...e, immobilized: !e.immobilized || undefined })}
+              className="flex min-h-12 w-full items-center justify-between rounded-xl bg-neutral-800 px-3 text-left text-base"
+            >
+              <span>Imobilizado (gesso, tala)</span>
+              <span aria-hidden className={`flex h-7 w-12 items-center rounded-full p-0.5 ${e.immobilized ? 'justify-end bg-rose-400' : 'justify-start bg-neutral-600'}`}>
+                <span className="h-6 w-6 rounded-full bg-white" />
+              </span>
+            </button>
+            <Field label="Liberado para treinar em" hint="Pode deixar em branco e preencher depois.">
+              <input
+                type="date"
+                className={input}
+                value={e.clearedAt ? dateValue(e.clearedAt) : ''}
+                onChange={(x) => setE({ ...e, clearedAt: x.target.value ? parseDate(x.target.value) : undefined })}
+              />
+            </Field>
+            {e.bodyPart && (
+              <p className="text-sm text-neutral-400">
+                {affected.length
+                  ? <>Na volta, estes exercícios começam com carga menor e um aviso: {affected.join(', ')}.</>
+                  : 'Nenhum exercício das suas fichas usa essa parte.'}
+                {' '}Seus recordes não mudam.
+              </p>
+            )}
+          </>
+        )}
         <Field label="Nota">
           <input className={input} value={e.note ?? ''} onChange={(x) => setE({ ...e, note: x.target.value || undefined })} />
         </Field>
-        <Button variant="primary" className="w-full text-lg" disabled={!e.title.trim()} onClick={() => { onSave({ ...e, title: e.title.trim() }); onClose() }}>
+        <Button variant="primary" className="w-full text-lg" disabled={!canSave} onClick={save}>
           Salvar
         </Button>
-        {exists && <button className="w-full min-h-11 text-sm text-red-400" onClick={() => { onDelete(); onClose() }}>Excluir marco</button>}
+        {exists && <button className="w-full min-h-11 text-sm text-red-400" onClick={() => { onDelete(); onClose() }}>Excluir {injury ? 'lesão' : 'marco'}</button>}
       </div>
     </Sheet>
   )
