@@ -16,6 +16,7 @@ import { WorkoutPreview } from '../components/WorkoutPreview'
 import { BackupReminder, SafariBanner, UpdateBanner } from '../components/Banners'
 import { unlockAudio } from '../lib/device'
 import { CheckInSheet } from '../components/CheckInSheet'
+import { ReturnBanner } from '../components/ReturnBanner'
 import type { DayCheckIn, Workout } from '../types'
 
 const DAY = 86_400_000
@@ -71,7 +72,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
 
       <SafariBanner />
 
-      {/* Encaixe do líder: <ReturnBanner /> (frente Motor) entra aqui, logo acima do próximo treino. */}
+      <ReturnBanner />
 
       {next && (
         <Card className="ring-emerald-500/40">

@@ -1,7 +1,8 @@
-import type { Adversity, BodyPart, DayCheckIn, Exercise, ExerciseLog, LoadSuggestion, Muscle } from '../types'
+import type { Adversity, BodyPart, DayCheckIn, Exercise, ExerciseLog, LoadSuggestion } from '../types'
 import { e1rm, predictedReps } from '../lib/progress'
 import { num } from '../lib/format'
 import { guessMuscles } from './muscles'
+import { usesBodyPart } from './bodyParts'
 
 /**
  * Estado do dia ("como estou hoje?"): ajuste modesto das cargas sugeridas e avisos de segurança.
@@ -85,37 +86,13 @@ export function bodyBatteryWeight(bb: number | undefined): number {
 /** Pesos aprendidos com os seus dados (dayInsights.learnedWeights). Substituem os pesos iniciais. */
 export type LearnedWeights = Partial<Record<DayKey, number>>
 
-const UPPER: Muscle[] = ['chest', 'back', 'shoulders', 'biceps', 'triceps']
-
 /**
- * O exercício carrega esta parte do corpo? Heurística por grupo muscular e equipamento,
- * a mesma ideia da regra de lesão do motor de retorno (lesão na mão → exercícios de pegada).
+ * O exercício carrega esta parte do corpo? Usa o mesmo mapa da regra de lesão do motor de retorno
+ * (src/domain/bodyParts.ts), com os músculos adivinhados pelo nome.
  */
 export function loadsBodyPart(def: Pick<Exercise, 'id' | 'name' | 'equipment'>, part: BodyPart): boolean {
-  const [m, sec] = guessMuscles(def.id, def.name)
-  const all = [m, ...sec]
-  const has = (...ms: Muscle[]) => ms.some((x) => all.includes(x))
-  const upper = UPPER.includes(m)
-  switch (part) {
-    case 'hand':
-    case 'wrist':
-      // tudo que você segura: membros superiores e pesos livres (stiff, agachamento com barra)
-      return upper || def.equipment === 'dumbbell' || def.equipment === 'barbell'
-    case 'elbow':
-      return upper
-    case 'shoulder':
-      return has('chest', 'shoulders', 'back') || m === 'triceps'
-    case 'neck':
-      return has('shoulders', 'back')
-    case 'back':
-      return has('back', 'hamstrings', 'glutes', 'quads')
-    case 'hip':
-      return has('quads', 'hamstrings', 'glutes')
-    case 'knee':
-      return has('quads', 'hamstrings', 'calves')
-    case 'ankle':
-      return has('quads', 'calves')
-  }
+  const [muscle, secondary] = guessMuscles(def.id, def.name)
+  return usesBodyPart({ name: def.name, equipment: def.equipment, muscle, secondary }, part)
 }
 
 export interface DayPlan {

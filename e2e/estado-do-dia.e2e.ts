@@ -3,6 +3,10 @@ import { failOnErrors, fixture, openApp, readDb } from './helpers.ts'
 
 /** Restaura um backup com histórico e volta para o Hoje sem treino em andamento. */
 async function withHistory(page: Page) {
+  // Relógio fixo logo depois do último treino do exemplo (13/10/2026): sem isso, o motor
+  // de volta de afastamento veria meses parado e as sugestões viriam como "Voltar com".
+  await page.clock.install({ time: new Date('2026-10-15T09:00:00-03:00') })
+  await page.clock.resume()
   await openApp(page)
   await page.getByRole('button', { name: 'Ajustes' }).click()
   await page.locator('input[type=file]').setInputFiles(fixture('backup-formato3-app-v4.json'))
