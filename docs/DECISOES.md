@@ -16,6 +16,17 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Peso do Saúde por atalho + "Colar do Saúde" | Um app da Tela de Início não consegue ler o app Saúde |
 | Fotos fora do backup JSON | Fotos deixariam o JSON enorme. Há exportação à parte (ZIP está no plano) |
 
+## Hospedagem (decidido em 15/12/2026)
+
+| Decisão | Por quê |
+|---|---|
+| Repositório **público** + GitHub Pages em `https://jlpontes.github.io/gymapp/` | Custo zero e nenhuma migração. O código não tem nada pessoal (backups de exemplo são fictícios, e-mail dos commits é o noreply). Os dados nunca saem do iPhone |
+| Licença "Todos os direitos reservados" | Código visível só para consulta; ninguém pode usar ou copiar |
+| Alternativas descartadas: privado + Pages (~US$ 4/mês, o site continuaria público) e privado + Cloudflare (grátis, mas muda o endereço e exige migrar os dados à mão) | Não trazem ganho de privacidade para os dados, só para o código |
+| Não criar outros sites no GitHub Pages da conta sem pensar no GymApp | Todos dividem a origem `jlpontes.github.io` e o mesmo armazenamento do Safari |
+
+Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data vira a do dia da importação) e seguir o passo a passo de backup → instalar → importar → conferir, mantendo o app antigo por uma semana.
+
 ## Regras de progressão
 
 | Regra | Por quê |
