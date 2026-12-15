@@ -27,6 +27,19 @@ export const BODY_PART_SHORT: Record<BodyPart, string> = {
   ankle: 'tornozelo',
 }
 
+/** Com artigo, para frases ("exercícios que usam a mão"). */
+export const BODY_PART_ARTICLE: Record<BodyPart, string> = {
+  hand: 'a mão',
+  wrist: 'o punho',
+  elbow: 'o cotovelo',
+  shoulder: 'o ombro',
+  neck: 'o pescoço',
+  back: 'a coluna',
+  hip: 'o quadril',
+  knee: 'o joelho',
+  ankle: 'o tornozelo',
+}
+
 /** O que precisamos de um exercício para saber quais partes do corpo ele usa. */
 export interface BodyPartInput {
   name: string
