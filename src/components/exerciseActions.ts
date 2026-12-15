@@ -5,8 +5,18 @@ import { num } from '../lib/format'
 import { predictedReps, setReps } from '../lib/progress'
 import { buildLog } from '../domain/session'
 import { suggestContext } from '../domain/suggest'
-import { afterClusterBlock, afterMyo, afterSet, blockRest } from '../lib/flow'
+import { afterClusterBlock, afterSet, blockRest, MYO_PAUSE_LABEL, rirCanFinish } from '../lib/flow'
+import { completeActivation, doMini, editStep, endMyo, reopenMyo, setMyoLoad, undoLast, type MyoResult } from '../lib/myo'
 import { unlockAudio } from '../lib/device'
+
+/** Toque com resposta visual imediata (o Safari do iPhone ignora vibração). */
+export const PRESS = 'transition-transform duration-100 active:scale-[0.96]'
+
+/** Entrada suave de um passo novo (use em ref de elemento com key do passo). */
+export function enterFx(el: HTMLElement | null) {
+  if (!el?.animate || matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  el.animate([{ opacity: 0.2, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' })
+}
 
 export const repsFieldId = (bi: number, ei: number, si: number) => `reps-${bi}-${ei}-${si}`
 
@@ -53,15 +63,17 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     setTimeout(() => el?.classList.remove('ring-amber-400!', 'ring-2!'), 1200)
   }
 
-  const toggleTraditional = (si: number) => {
+  /** Marca/desmarca uma série tradicional. Devolve true se a série ficou feita. */
+  const toggleTraditional = (si: number): boolean => {
     unlockAudio()
     const s = log.sets[si]
-    if (s.done) return editSet(si, { done: false })
+    if (s.done) { editSet(si, { done: false }); return false }
     const reps = s.reps ?? predictedReps(prev, si)
-    if (reps == null) return needReps(si)
+    if (reps == null) { needReps(si); return false }
     editSet(si, { done: true, reps })
     const t = afterSet(block, ei)
     if (t) startTimer(t.seconds, t.label, t.kind)
+    return true
   }
 
   const tapMiniBlock = (si: number, mi: number) => {
@@ -92,27 +104,36 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     startTimer(t.seconds, t.label, t.kind)
   }
 
-  const toggleMyo = (si: number) => {
-    unlockAudio()
-    const s = log.sets[si]
-    if (s.done) return edit((l) => { l.sets[si].done = false; l.myoEnded = false })
-    // Ativação: reps reais ou as da última vez. Mini-séries: a meta (4) está visível no campo.
-    const reps = s.reps ?? (si === 0 ? predictedReps(prev, 0) : def.miniReps)
-    if (reps == null) return needReps(si)
-    edit((l) => {
-      l.sets[si].done = true
-      l.sets[si].doneAt = Date.now()
-      l.sets[si].reps = reps
-      l.sets[si].load = l.sets[0].load
+  /** Myo-Reps: grava o passo (registro inteiro, calculado em lib/myo.ts) e dispara o timer certo. */
+  const applyMyo = (r: MyoResult) => {
+    if (r.log === log) return
+    update((d) => {
+      const b = d.active?.blocks[bi]
+      if (b?.exercises[ei]) b.exercises[ei] = r.log
     })
-    const t = afterMyo(block, log, si)
-    startTimer(t.seconds, t.label, t.kind)
+    if (r.timer === 'micro') startTimer(def.microRest, MYO_PAUSE_LABEL, 'micro')
+    else if (r.timer === 'rest') {
+      const t = blockRest(block)
+      startTimer(t.seconds, t.label, t.kind)
+    }
   }
-
-  const endMyo = () => {
-    edit((l) => { l.myoEnded = true })
-    const t = blockRest(block)
-    startTimer(t.seconds, t.label, t.kind)
+  const myo = {
+    /** Ativação: reps digitadas ou as da última vez; sem nenhuma, abre o campo. */
+    activate: () => {
+      unlockAudio()
+      const reps = log.sets[0].reps ?? predictedReps(prev, 0)
+      if (reps == null) return needReps(0)
+      applyMyo(completeActivation(log, reps, Date.now()))
+    },
+    mini: (reps: number) => { unlockAudio(); applyMyo(doMini(log, reps, Date.now())) },
+    end: () => applyMyo(endMyo(log)),
+    reopen: () => applyMyo({ log: reopenMyo(log), timer: null }),
+    edit: (si: number, reps: number) => applyMyo({ log: editStep(log, si, reps), timer: null }),
+    undo: () => {
+      applyMyo({ log: undoLast(log), timer: null })
+      update((d) => { if (d.timer?.label === MYO_PAUSE_LABEL) d.timer = null })
+    },
+    load: (v: number | null) => applyMyo({ log: setMyoLoad(log, v), timer: null }),
   }
 
   const startIso = (si: number) => {
@@ -137,6 +158,15 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     })
 
   const setRir = (v: number) => edit((l) => { l.rir = l.rir === v ? null : v })
+
+  /** Toque no RIR: se só falta o último toque do exercício, conclui e anota de uma vez. */
+  const pickRir = (v: number) => {
+    if (!rirCanFinish(log)) return setRir(v)
+    const si = log.sets.length - 1
+    if (def.type === 'traditional' && !toggleTraditional(si)) return
+    if (def.type === 'cluster') tapMiniBlock(si, def.miniBlocks.length - 1)
+    edit((l) => { l.rir = v })
+  }
 
   /** Aplica a carga sugerida nas séries ainda não feitas. */
   const applySuggestion = () =>
@@ -163,7 +193,7 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     })
   }
 
-  return { edit, editSet, editLoad, toggleTraditional, tapMiniBlock, partialMiniBlock, toggleMyo, endMyo, startIso, toggleIso, saveNote, setRir, applySuggestion, swap }
+  return { edit, editSet, editLoad, toggleTraditional, tapMiniBlock, partialMiniBlock, myo, startIso, toggleIso, saveNote, setRir, pickRir, applySuggestion, swap }
 }
 
 export type ExerciseActions = ReturnType<typeof useExerciseActions>

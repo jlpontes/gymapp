@@ -71,49 +71,58 @@ test('capturas de todas as telas e toques do Treino A', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Hoje', exact: true }).click()
   await tap('Começar treino')
+  // check-in do dia (frente Estado do dia), quando existe: "Estou bem" é o mínimo realista
+  const ok = page.getByRole('button', { name: /^Estou bem/ })
+  if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await tap(/^Estou bem/)
   await expect(page.getByRole('heading', { name: /Treino A/ })).toBeVisible()
   await shot(page, 'treino-cluster')
   // aceita a sugestão se houver
   const up = page.getByRole('button', { name: /Subir para/ })
   if (await up.first().isVisible()) await tap(/Subir para/)
+  // Cluster: 9 miniblocos; o último vai junto com o RIR (um toque conclui e anota)
   for (const s of [1, 2, 3]) for (const b of [1, 2, 3]) {
+    if (s === 3 && b === 3) break
     await tap(new RegExp(`^Bloco ${b} da série ${s},`))
     if (s === 1 && b === 1) await shot(page, 'treino-micropausa')
     await waitRest()
   }
   await shot(page, 'treino-cluster-rir')
   await tap('2', { exact: true })
+  await waitRest()
   // supersérie
   await expect(page.getByText(/Supersérie/).first()).toBeVisible()
   await shot(page, 'treino-supersserie')
   for (let i = 0; i < 2; i++) if (await page.getByRole('button', { name: /Subir para/ }).first().isVisible()) await tap(/Subir para/)
-  for (let r = 0; r < 3; r++) {
+  for (let r = 0; r < 2; r++) {
     await tap('Concluir série')
     await waitRest()
     await tap('Concluir série')
     await waitRest()
   }
+  // última rodada: o RIR de cada um conclui a série (A1, depois A2)
+  await shot(page, 'treino-supersserie-rir')
   await tap('2', { exact: true, nth: 0 })
   await tap('2', { exact: true, nth: 1 })
-  // Myo-Reps
-  await expect(page.getByText('Myo-Reps').first()).toBeVisible()
+  await waitRest()
+  // Myo-Reps guiado
+  await expect(page.getByRole('region', { name: 'Ativação' })).toBeVisible()
   await shot(page, 'treino-myo-antes')
   if (await page.getByRole('button', { name: /Subir para/ }).first().isVisible()) await tap(/Subir para/)
-  await tap('Concluir série')
+  await tap(/^Concluir ativação/)
   await shot(page, 'treino-myo-micropausa')
   await waitRest()
   for (const m of [1, 2, 3, 4]) {
-    await tap(`Concluir mini-série ${m}`)
     if (m === 2) await shot(page, 'treino-myo-mini2')
+    await tap('Fiz 4', { exact: true })
     await waitRest()
   }
   await shot(page, 'treino-myo-fim')
   await tap('2', { exact: true })
-  await tap('Finalizar')
+  await expect(page.getByRole('button', { name: 'Salvar treino' })).toBeVisible()
   await shot(page, 'treino-finalizar')
-  await tap('Salvar')
+  await tap('Salvar treino')
   await shot(page, 'treino-resumo', true)
-  await tap('Concluir')
+  await tap('Concluir', { exact: true })
   writeFileSync(join(OUT, 'toques.json'), JSON.stringify({ treinoA: taps }, null, 2))
   console.log(`Toques no Treino A: ${taps}`)
 })

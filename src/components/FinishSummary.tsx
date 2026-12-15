@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { Button, Sheet } from './ui'
 import { SignalChip } from './SignalChip'
@@ -6,11 +6,15 @@ import { ClaudeButton } from './ClaudeButton'
 import { compare, entriesFor, entryOf, prEvents } from '../domain/signals'
 import { useVolume } from '../lib/useVolume'
 import { duration } from '../lib/format'
-import { TAGS } from '../domain/tags'
+import { TAG_LABEL, TAGS } from '../domain/tags'
 
-/** Resumo logo depois de salvar: o que evoluiu, etiquetas rápidas e nota do dia. */
+/**
+ * Resumo logo depois de salvar: o que evoluiu e nota do dia. As etiquetas (Ótimo, Técnica ruim, Dor)
+ * ficam atrás de um botão, para a tela não ficar carregada; "Analisar com Claude" vem por último.
+ */
 export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClose: () => void }) {
   const { state, update } = useStore()
+  const [tagging, setTagging] = useState(false)
   const volume = useVolume()
   const s = state.sessions.find((x) => x.id === sessionId)
 
@@ -51,31 +55,44 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         {prs > 0 ? `🏆 ${prs} recorde${prs > 1 ? 's' : ''}` : up > 0 ? `▲ ${up} exercício${up > 1 ? 's' : ''} evoluíram` : 'Treino registrado'}
       </p>
 
-      <div className="mt-3 space-y-2">
+      <ul className="mt-3 divide-y divide-white/5 rounded-xl bg-neutral-900">
         {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr }) => (
-          <div key={`${bi}-${ei}`} className="rounded-xl bg-neutral-900 p-3">
+          <li key={`${bi}-${ei}`} className="px-3 py-2.5">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 font-semibold">{pr && '🏆 '}{log.def.name}</p>
+              <p className="min-w-0 font-semibold leading-snug">{pr && <span aria-hidden>🏆 </span>}{log.def.name}</p>
               {c && <SignalChip signal={c.signal} />}
             </div>
-            {c && c.signal !== 'first' && <p className="text-xs text-neutral-500">{c.detail}</p>}
-            <div className="mt-2 flex gap-1.5">
-              {TAGS.map((t) => {
-                const on = log.tags?.includes(t.id)
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => toggleTag(bi, ei, t.id)}
-                    className={`h-8 rounded-full px-3 text-xs font-semibold ${on ? (t.id === 'otimo' ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black') : 'bg-neutral-800 text-neutral-400'}`}
-                  >
-                    {t.label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+            {c && c.signal !== 'first' && <p className="text-xs text-neutral-400">{c.detail}</p>}
+            {!tagging && !!log.tags?.length && (
+              <p className="mt-1 text-xs font-semibold text-amber-300">{log.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}</p>
+            )}
+            {tagging && (
+              <div className="mt-2 flex gap-1.5">
+                {TAGS.map((t) => {
+                  const on = !!log.tags?.includes(t.id)
+                  return (
+                    <button
+                      key={t.id}
+                      aria-pressed={on}
+                      onClick={() => toggleTag(bi, ei, t.id)}
+                      className={`min-h-11 rounded-full px-3 text-sm font-semibold ${on ? (t.id === 'otimo' ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black') : 'bg-neutral-800 text-neutral-300'}`}
+                    >
+                      {t.label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
+      <button
+        aria-expanded={tagging}
+        onClick={() => setTagging((v) => !v)}
+        className="mt-2 min-h-11 w-full rounded-xl text-sm font-semibold text-neutral-300 ring-1 ring-white/10 active:bg-white/5"
+      >
+        {tagging ? 'Pronto' : 'Etiquetar: ótimo, técnica ruim ou dor'}
+      </button>
 
       <textarea
         defaultValue={s.note ?? ''}
@@ -85,10 +102,11 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
           const v = e.target.value.trim()
           update((d) => { const x = d.sessions.find((x) => x.id === sessionId); if (x) x.note = v || undefined })
         }}
+        aria-label="Nota do dia"
         className="mt-4 w-full rounded-xl bg-neutral-900 p-3 text-base outline-none ring-1 ring-white/10 focus:ring-emerald-500"
       />
-      <ClaudeButton focus={s} className="mt-3" />
-      <Button variant="primary" className="mt-3 w-full text-lg" onClick={onClose}>Concluir</Button>
+      <Button variant="primary" className="mt-3 h-14 w-full text-lg" onClick={onClose}>Concluir</Button>
+      <ClaudeButton focus={s} className="mt-6" />
     </Sheet>
   )
 }

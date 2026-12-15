@@ -5,6 +5,7 @@ import { SupersetCard } from '../components/SupersetCard'
 import { Badge, Button, Card } from '../components/ui'
 import { IconCheck, IconChevron, IconClock } from '../components/icons'
 import { blockProgress, findPrevLog } from '../lib/progress'
+import { blockFinished } from '../lib/flow'
 import { useVolume } from '../lib/useVolume'
 import { clock } from '../lib/format'
 import { keepScreenOn } from '../lib/device'
@@ -30,20 +31,21 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
   const current = Math.min(session.current ?? 0, session.blocks.length - 1)
   const progress = session.blocks.map((b) => blockProgress(b.exercises))
   const allDone = progress.every((p) => p.done === p.total)
+  // Terminado = séries feitas + RIR anotado (o RIR não some antes de você escolher)
+  const finished = session.blocks.map(blockFinished)
 
   const setCurrent = (i: number) => {
     update((d) => { if (d.active) d.active.current = i })
     requestAnimationFrame(() => document.getElementById(`block-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
-  // Quando o bloco atual termina, abre o próximo pendente
-  const wasDone = useRef(progress[current]?.done === progress[current]?.total)
+  // Quando o bloco atual termina (com o RIR), abre o próximo pendente
+  const wasDone = useRef(!!finished[current])
   useEffect(() => {
-    const p = progress[current]
-    const isDone = p && p.done === p.total
+    const isDone = finished[current]
     if (isDone && !wasDone.current) {
-      const next = progress.findIndex((x, i) => i > current && x.done < x.total)
-      const fallback = progress.findIndex((x) => x.done < x.total)
+      const next = finished.findIndex((x, i) => i > current && !x)
+      const fallback = finished.findIndex((x) => !x)
       const target = next !== -1 ? next : fallback
       if (target !== -1) setTimeout(() => setCurrent(target), 600)
     }
@@ -148,7 +150,19 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-emerald-500 text-black' : 'ring-1 ring-white/15 text-transparent'}`}>
                 <IconCheck size={14} />
               </span>
-              <span className={`min-w-0 flex-1 truncate font-semibold ${done ? 'text-neutral-400' : ''}`}>{blockTitle(b)}</span>
+              {superset ? (
+                // Supersérie: um exercício por linha, para o nome não sumir em "… + …"
+                <span className={`min-w-0 flex-1 space-y-0.5 font-semibold ${done ? 'text-neutral-400' : ''}`}>
+                  {b.exercises.map((e, ei) => (
+                    <span key={ei} className="flex min-w-0 items-baseline gap-1.5">
+                      <span className="shrink-0 text-xs font-black text-amber-300">{letter}{ei + 1}</span>
+                      <span className="truncate">{e.def.name}</span>
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span className={`min-w-0 flex-1 truncate font-semibold ${done ? 'text-neutral-400' : ''}`}>{blockTitle(b)}</span>
+              )}
               <span className="text-sm tabular-nums text-neutral-500">{p.done}/{p.total}</span>
               <IconChevron size={16} className="text-neutral-600" />
             </button>
@@ -178,7 +192,17 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
         )
       })}
 
-      <button onClick={() => setConfirm('discard')} className="w-full py-3 text-sm text-neutral-500">
+      {finished.every(Boolean) && (
+        // Tudo feito: salvar direto daqui, sem subir até o topo nem confirmar
+        <Card className="space-y-3 text-center ring-emerald-500/40">
+          <p className="text-lg font-bold">Tudo feito <span aria-hidden>💪</span></p>
+          <Button variant="primary" className="h-14 w-full text-lg" onClick={finish}>
+            Salvar treino
+          </Button>
+        </Card>
+      )}
+
+      <button onClick={() => setConfirm('discard')} className="min-h-11 w-full py-3 text-sm text-neutral-500">
         Descartar treino
       </button>
 

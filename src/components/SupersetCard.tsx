@@ -1,7 +1,9 @@
 import type { BlockLog, ExerciseLog } from '../types'
 import { ExerciseHeader, RirPicker, TradRow } from './ExerciseCard'
 import { prevText, repsFieldId, useExerciseActions } from './exerciseActions'
-import { predictedReps } from '../lib/progress'
+import { metGoal, predictedReps } from '../lib/progress'
+import { SuggestionChip } from './SuggestionChip'
+import { Badge } from './ui'
 
 interface Props {
   block: BlockLog
@@ -9,6 +11,8 @@ interface Props {
   letter: string
   prevs: (ExerciseLog | null)[]
 }
+
+const hasChip = (l: ExerciseLog) => l.suggestion != null || l.suggestUp != null || metGoal(l)
 
 /** Supersérie organizada por rodada: A1 e A2 lado a lado, descanso só depois do A2. */
 export function SupersetCard({ block, bi, letter, prevs }: Props) {
@@ -24,11 +28,25 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
 
   return (
     <div className="space-y-3">
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         {pairs.map(([log, a, tag]) => (
-          <ExerciseHeader key={tag} log={log} tag={tag} actions={a} showType={false} />
+          <ExerciseHeader key={tag} log={log} tag={tag} actions={a} showType={false} chips={false} />
         ))}
       </div>
+
+      {/* Sugestões lado a lado (A1 | A2), para as rodadas não descerem */}
+      {pairs.some(([l]) => hasChip(l)) && (
+        <div className="grid grid-cols-2 gap-2">
+          {pairs.map(([log, a, tag]) => (
+            <div key={tag} className="min-w-0 space-y-1 text-sm">
+              {hasChip(log) && <span className="text-xs font-bold text-amber-300">{tag}</span>}
+              <SuggestionChip log={log} onApply={a.applySuggestion} />
+              {metGoal(log) && <Badge>✓ Meta batida</Badge>}
+            </div>
+          ))}
+        </div>
+      )}
+      {/* Encaixe da frente Estado do dia: <FirstSetHint log={l1} /> e <FirstSetHint log={l2} /> */}
 
       <div className="space-y-2">
         {Array.from({ length: rounds }).map((_, r) => {

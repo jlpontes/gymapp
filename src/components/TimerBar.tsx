@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { beep, finishAlarm, openShortcut } from '../lib/device'
 import { clock } from '../lib/format'
 import { afterSet } from '../lib/flow'
+import { myoPauseInPlace } from '../lib/myo'
 import { IconWatch } from './icons'
 
 /** Timer fixo no rodapé. Usa horário de término, então sobrevive a recarregar o app. */
@@ -54,7 +55,8 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   const spoken = timer ? `${timer.label}: ${clock(timer.total)}` : flash ? 'Tempo acabou. Bora!' : ''
   const live = <p className="sr-only" role="status" aria-live="polite">{spoken}</p>
 
-  if (!timer) {
+  // Pausa do Myo-Reps: o relógio aparece no lugar do passo, dentro do cartão do exercício
+  if (!timer || myoPauseInPlace(state)) {
     return flash ? (
       <>{live}<div aria-hidden className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-2xl bg-emerald-500 py-4 text-center text-2xl font-black text-black`}>
         BORA!
@@ -72,6 +74,8 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
         d.timer.total = Math.max(1, d.timer.total + delta)
       }
     })
+  // Micropausa (15 s): −15/+15 zeraria ou dobraria a pausa, então só "Pular"
+  const micro = timer.kind === 'micro'
   const showShortcut = settings.shortcutEnabled && timer.kind === 'rest' && timer.total >= settings.shortcutMinRest
 
   return (
@@ -84,12 +88,16 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
           <div className={`text-xs font-bold uppercase tracking-wider ${text}`}>{timer.label}</div>
           <div role="timer" aria-label={`${clock(remaining)} restantes`} className={`text-5xl font-black tabular-nums leading-none ${text}`}>{clock(remaining)}</div>
         </div>
-        <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
-          −15
-        </button>
-        <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
-          +15
-        </button>
+        {!micro && (
+          <>
+            <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
+              −15
+            </button>
+            <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
+              +15
+            </button>
+          </>
+        )}
         <button
           onClick={() => {
             handled.current = timer.endAt
@@ -102,7 +110,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
               }
             })
           }}
-          className="h-14 rounded-xl bg-neutral-700 px-3 font-bold active:bg-neutral-800"
+          className={`h-14 rounded-xl bg-neutral-700 font-bold active:bg-neutral-800 ${micro ? 'px-6' : 'px-3'}`}
         >
           Pular
         </button>

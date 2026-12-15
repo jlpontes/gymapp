@@ -5,8 +5,10 @@ import { SuggestionChip } from './SuggestionChip'
 import { Badge, CheckButton, NumField, Segmented, Sheet } from './ui'
 import { IconMinus, IconNote, IconPlay, IconPlus, IconSwap } from './icons'
 import { num, prescription, TYPE_LABEL } from '../lib/format'
-import { isLogComplete, metGoal, predictedReps } from '../lib/progress'
-import { prevText, repsFieldId, useExerciseActions, type ExerciseActions } from './exerciseActions'
+import { metGoal, predictedReps } from '../lib/progress'
+import { rirCanFinish, rirVisible } from '../lib/flow'
+import { PRESS, prevText, repsFieldId, useExerciseActions, type ExerciseActions } from './exerciseActions'
+import { MyoFlow } from './MyoFlow'
 
 const RIR_OPTIONS = [
   { value: 0, label: 'RIR 0' },
@@ -18,7 +20,7 @@ const RIR_OPTIONS = [
 type Actions = ExerciseActions
 
 /** Cabeçalho do exercício: nome, prescrição, selos e nota. */
-export function ExerciseHeader({ log, tag, actions, showType = true }: { log: ExerciseLog; tag?: string; actions: Actions; showType?: boolean }) {
+export function ExerciseHeader({ log, tag, actions, showType = true, chips = true }: { log: ExerciseLog; tag?: string; actions: Actions; showType?: boolean; chips?: boolean }) {
   const [editing, setEditing] = useState(false)
   const [swapping, setSwapping] = useState(false)
   const started = log.sets.some((s) => s.done)
@@ -29,7 +31,7 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
         {tag && <span className="mt-0.5 rounded-md bg-amber-400 px-1.5 text-sm font-black text-black">{tag}</span>}
         <h3 className={`flex-1 font-bold leading-tight ${showType ? 'text-lg' : 'text-base'}`}>
           {def.name}
-          {!showType && <span className="ml-2 text-sm font-medium text-neutral-400">{prescription(def)}</span>}
+          {!showType && <span className="ml-2 whitespace-nowrap text-sm font-medium text-neutral-400">{prescription(def)}</span>}
         </h3>
         {!started && (
           <button onClick={() => setSwapping(true)} className="-my-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-neutral-500" aria-label="Trocar exercício">
@@ -44,11 +46,11 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           <IconNote size={18} />
         </button>
       </div>
-      {(showType || log.suggestion != null || log.suggestUp != null || metGoal(log)) && (
+      {(showType || (chips && (log.suggestion != null || log.suggestUp != null || metGoal(log)))) && (
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-neutral-400">
           {showType && <span>{TYPE_LABEL[def.type]} · {prescription(def)}</span>}
-          <SuggestionChip log={log} onApply={actions.applySuggestion} />
-          {metGoal(log) && <Badge>✓ Meta batida</Badge>}
+          {chips && <SuggestionChip log={log} onApply={actions.applySuggestion} />}
+          {chips && metGoal(log) && <Badge>✓ Meta batida</Badge>}
         </div>
       )}
       {log.substitutedFrom && <p className="mt-1 text-xs text-neutral-500">No lugar de {log.substitutedFrom.name} (só hoje)</p>}
@@ -75,19 +77,23 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
   )
 }
 
-/** RIR: só aparece depois da última série (ou se já foi marcado). */
+/**
+ * RIR da última série. Aparece quando só falta o último toque do exercício: tocar no RIR
+ * conclui a série e anota o RIR de uma vez (um toque a menos). Depois continua editável.
+ */
 export function RirPicker({ log, prev, actions, tag }: { log: ExerciseLog; prev: ExerciseLog | null; actions: Actions; tag?: string }) {
-  if (log.def.type === 'isometric') return null
-  const lastDone = log.def.type === 'myo' ? isLogComplete(log) : !!log.sets[log.sets.length - 1]?.done
-  if (!lastDone && log.rir == null) return null
+  if (!rirVisible(log)) return null
+  const pending = rirCanFinish(log)
   return (
-    <div className="flex items-center gap-2">
-      <span className="w-14 shrink-0 text-xs leading-tight text-neutral-500">
-        {tag ? `${tag} ` : ''}RIR{prev?.rir != null ? <><br />ant {prev.rir === 3 ? '3+' : prev.rir}</> : null}
-      </span>
-      <div className="flex-1">
-        <Segmented compact options={RIR_OPTIONS} value={log.rir} onChange={actions.setRir} />
+    <div className={`space-y-1.5 rounded-xl ${pending ? 'bg-amber-400/[0.06] p-2 ring-1 ring-amber-400/40' : ''}`}>
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="font-semibold text-neutral-200">
+          {tag ? `${tag} · ` : ''}{pending ? 'Última série: ao terminar, toque no RIR' : 'RIR da última série'}
+        </span>
+        {prev?.rir != null && <span className="shrink-0 text-xs text-neutral-400">antes: {prev.rir === 3 ? '3+' : prev.rir}</span>}
       </div>
+      <Segmented options={RIR_OPTIONS} value={log.rir} onChange={actions.pickRir} />
+      {pending && <p className="text-xs text-neutral-400">RIR = quantas reps ainda sobravam. O toque conclui a série.</p>}
     </div>
   )
 }
@@ -162,13 +168,14 @@ interface Props {
 export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
   const a = useExerciseActions(bi, ei, block, log, prev)
   const { def } = log
-  const complete = isLogComplete(log)
   const [partial, setPartial] = useState<{ si: number; mi: number } | null>(null)
   const press = useLongPress()
+  const lastBlock = def.type === 'cluster' ? lastMarkedBlock(log) : null
 
   return (
     <div className="space-y-3">
       <ExerciseHeader log={log} actions={a} />
+      {/* Encaixe da frente Estado do dia: <FirstSetHint log={log} /> (dica depois da 1ª série) */}
 
       {def.type === 'traditional' && (
         <div className="space-y-2">
@@ -195,7 +202,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
           <div className="flex gap-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
             <span className="w-8 text-center">Série</span>
             <span className={`${def.increment > 0 ? 'w-[172px]' : 'w-[72px]'} text-center`}>kg</span>
-            <span className="flex-1 text-center">Blocos · segure p/ parcial</span>
+            <span className="flex-1 text-center">Blocos (reps)</span>
           </div>
           {log.sets.map((s, si) => (
             <div key={si} className="flex items-start gap-2">
@@ -212,7 +219,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
                       {...press(() => a.tapMiniBlock(si, mi), () => setPartial({ si, mi }))}
                       aria-label={`Bloco ${mi + 1} da série ${si + 1}, ${skipped ? 'pulado' : `${real ?? reps} reps`}`}
                       aria-pressed={!!done}
-                      className={`h-12 flex-1 select-none rounded-full text-lg font-black transition-colors [-webkit-touch-callout:none] ${
+                      className={`h-12 flex-1 select-none rounded-full text-lg font-black transition-[colors,transform] duration-100 active:scale-[0.94] [-webkit-touch-callout:none] ${
                         done
                           ? real != null ? 'border-2 border-amber-400 bg-amber-400 text-black' : 'border-2 border-emerald-500 bg-emerald-500 text-black'
                           : skipped
@@ -227,51 +234,22 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
               </div>
             </div>
           ))}
+          {lastBlock && (
+            <div className="flex items-center justify-end gap-2 text-sm text-neutral-400">
+              <span>Série {lastBlock.si + 1}, bloco {lastBlock.mi + 1}: saíram menos reps?</span>
+              <button
+                onClick={() => setPartial(lastBlock)}
+                aria-label={`Corrigir bloco ${lastBlock.mi + 1} da série ${lastBlock.si + 1}`}
+                className={`min-h-11 shrink-0 rounded-xl px-3 font-semibold text-amber-300 ring-1 ring-amber-400/40 ${PRESS}`}
+              >
+                Corrigir
+              </button>
+            </div>
+          )}
         </div>
       )}
 
-      {def.type === 'myo' && (
-        <div className="space-y-2">
-          <ColHeads cols={['', 'kg', 'Reps']} wide={def.increment > 0} />
-          <TradRow
-            label="Ativ."
-            set={log.sets[0]}
-            def={def}
-            hint={prevText(prev, 0)}
-            repsId={repsFieldId(bi, ei, 0)}
-            predicted={predictedReps(prev, 0)}
-            onLoad={(v) => a.edit((l) => l.sets.forEach((x) => (x.load = v)))}
-            onReps={(v) => a.editSet(0, { reps: v })}
-            onToggle={() => a.toggleMyo(0)}
-          />
-          <div className="flex gap-1.5 pl-10">
-            {log.sets.slice(1).map((s, k) => {
-              const si = k + 1
-              const disabled = log.myoEnded && !s.done
-              return (
-                <div key={si} className="flex flex-1 flex-col gap-1">
-                  <NumField label={`Mini ${si} reps`} value={s.reps} decimal={false} onChange={(v) => a.editSet(si, { reps: v })} placeholder={String(def.miniReps)} className="!h-11 w-full text-base" />
-                  <button
-                    disabled={disabled}
-                    aria-label={`Concluir mini-série ${si}`}
-                    aria-pressed={s.done}
-                    onClick={() => a.toggleMyo(si)}
-                    className={`h-11 rounded-xl text-lg font-black ${s.done ? 'bg-emerald-500 text-black' : 'bg-neutral-800 text-neutral-500'} disabled:opacity-30`}
-                  >
-                    ✓
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-          {log.sets[0].done && !log.myoEnded && !complete && (
-            <button onClick={a.endMyo} className="ml-10 h-11 rounded-xl border border-amber-400/40 px-3 text-sm font-semibold text-amber-300">
-              Encerrar Myo-Reps
-            </button>
-          )}
-          {log.myoEnded && !log.sets.every((s) => s.done) && <p className="pl-10 text-sm text-neutral-500">Myo-Reps encerrado.</p>}
-        </div>
-      )}
+      {def.type === 'myo' && <MyoFlow log={log} prev={prev} bi={bi} ei={ei} actions={a} />}
 
       {def.type === 'isometric' && (
         <div className="space-y-2">
@@ -295,7 +273,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
 
       {partial && (
         <Sheet title={`Série ${partial.si + 1} · bloco ${partial.mi + 1}`} onClose={() => setPartial(null)}>
-          <p className="mb-4 text-sm text-neutral-400">Quantas reps saíram neste minibloco? Menos que {def.miniBlocks[partial.mi]} encerra a série aqui.</p>
+          <p className="mb-4 text-sm text-neutral-300">Quantas reps saíram neste minibloco? Menos que {def.miniBlocks[partial.mi]} encerra a série aqui. Atalho: segure o bloco.</p>
           <div className="grid grid-cols-4 gap-2">
             {Array.from({ length: (def.miniBlocks[partial.mi] ?? 0) + 1 }, (_, r) => (
               <button key={r} onClick={() => { a.partialMiniBlock(partial.si, partial.mi, r); setPartial(null) }} className="h-14 rounded-xl bg-neutral-800 text-xl font-black active:bg-neutral-700">
@@ -307,6 +285,15 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
       )}
     </div>
   )
+}
+
+/** Último minibloco marcado (o que se corrige se saíram menos reps). */
+function lastMarkedBlock(log: ExerciseLog): { si: number; mi: number } | null {
+  for (let si = log.sets.length - 1; si >= 0; si--) {
+    const b = log.sets[si].blocks ?? []
+    for (let mi = b.length - 1; mi >= 0; mi--) if (b[mi]) return { si, mi }
+  }
+  return null
 }
 
 /** Toque normal e toque longo (iOS não tem clique direito). */
