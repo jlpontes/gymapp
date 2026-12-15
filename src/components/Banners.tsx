@@ -52,7 +52,7 @@ export function SafariBanner() {
         Compartilhar → Adicionar à Tela de Início e treine sempre pelo ícone.
       </p>
       <button
-        className="text-xs font-semibold text-neutral-400"
+        className="-mb-2 min-h-11 pr-4 text-sm font-semibold text-neutral-400"
         onClick={() => { sessionStorage.setItem('gymapp:safari-ok', '1'); setHidden(true) }}
       >
         Entendi
