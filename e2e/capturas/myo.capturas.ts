@@ -26,6 +26,8 @@ test('Myo-Reps passo a passo', async ({ page }) => {
   await expect(page.getByText('Backup restaurado.')).toBeVisible()
   await page.getByRole('button', { name: 'Voltar' }).click()
   await page.getByRole('button', { name: 'Começar treino' }).click()
+  const ok = page.getByRole('button', { name: /^Estou bem/ })
+  if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await ok.click()
   await page.getByRole('button', { name: /^3\/3:/ }).click()
   await expect(page.getByRole('region', { name: 'Ativação' })).toBeVisible()
   await shot(page, '1-ativacao')

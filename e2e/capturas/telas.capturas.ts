@@ -71,6 +71,9 @@ test('capturas de todas as telas e toques do Treino A', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Hoje', exact: true }).click()
   await tap('Começar treino')
+  // check-in do dia (frente Estado do dia), quando existe: "Estou bem" é o mínimo realista
+  const ok = page.getByRole('button', { name: /^Estou bem/ })
+  if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await tap(/^Estou bem/)
   await expect(page.getByRole('heading', { name: /Treino A/ })).toBeVisible()
   await shot(page, 'treino-cluster')
   // aceita a sugestão se houver
