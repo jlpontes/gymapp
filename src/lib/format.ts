@@ -53,3 +53,17 @@ export function prescription(ex: Exercise): string {
       return `${ex.sets}× ${ex.duration}s`
   }
 }
+
+/** Prescrição curta para listas (sem pausas). */
+export function shortPrescription(ex: Exercise): string {
+  switch (ex.type) {
+    case 'traditional':
+      return `${ex.sets} × ${ex.repMin}-${ex.repMax}`
+    case 'cluster':
+      return `${ex.sets} × (${ex.miniBlocks.join('+')})`
+    case 'myo':
+      return `${ex.repMin}-${ex.repMax} + ${ex.miniSets}×${ex.miniReps}`
+    case 'isometric':
+      return `${ex.sets} × ${ex.duration}s`
+  }
+}

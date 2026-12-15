@@ -1,7 +1,8 @@
 import { useStore } from '../store'
 import { Button, Card } from '../components/ui'
 import { buildSession, finishedSessions, nextWorkout, sessionVolume } from '../lib/progress'
-import { dateLabel, duration, prescription } from '../lib/format'
+import { dateLabel, duration } from '../lib/format'
+import { WorkoutPreview } from '../components/WorkoutPreview'
 import { unlockAudio } from '../lib/device'
 import type { Workout } from '../types'
 
@@ -29,14 +30,10 @@ export function Home() {
         <Card className="ring-emerald-500/40">
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">Próximo treino</p>
           <h2 className="mt-1 text-2xl font-bold">{next.name}</h2>
-          <ul className="mt-3 space-y-1 text-sm text-neutral-300">
-            {next.blocks.map((b) => (
-              <li key={b.id}>
-                {b.exercises.map((e) => `${e.name} (${prescription(e)})`).join(' + ')}
-              </li>
-            ))}
-          </ul>
-          <Button variant="primary" className="mt-4 w-full text-lg" onClick={() => start(next)}>
+          <div className="mt-4">
+            <WorkoutPreview workout={next} />
+          </div>
+          <Button variant="primary" className="mt-5 w-full text-lg" onClick={() => start(next)}>
             Começar treino
           </Button>
         </Card>
