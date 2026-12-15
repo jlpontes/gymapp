@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { Button, Card } from './ui'
 import { requestPersistence } from '../lib/storage'
-import { agoLabel, backupRisk, daysSince, readBackupFile, riskText, runImport, useBackupExport, type ImportMode, type IncomingBackup } from '../lib/backup'
+import { agoLabel, backupRisk, daysSince, isBrowserTab, readBackupFile, riskText, runImport, useBackupExport, type ImportMode, type IncomingBackup } from '../lib/backup'
 import { useNow } from '../lib/useNow'
 import { listSnapshots, readSnapshot } from '../db/repo'
 import { listPhotoIndex, usePhotoIndex } from '../db/photos'
@@ -16,7 +16,8 @@ function summary(s: AppState) {
   return `${done.length} treinos${last ? `, último em ${dateLabel(last.startedAt)}` : ''} · ${s.workouts.length} fichas`
 }
 
-const mb = (bytes: number) => `${(bytes / 1_048_576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
+const mb = (bytes: number) =>
+  bytes < 1_048_576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1_048_576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
 const fotos = (n: number) => `${n} foto${n === 1 ? '' : 's'}`
 
 interface Preview extends IncomingBackup {
@@ -38,6 +39,17 @@ export function BackupCard() {
   const now = useNow()
   const risk = backupRisk(state, photos, now)
   const photoCount = photos?.length ?? 0
+  const workouts = finishedSessions(state.sessions).length
+  const [tab] = useState(isBrowserTab)
+  // Backup sem nenhum treino: confirma antes (provavelmente é a cópia errada do app)
+  const [confirmEmpty, setConfirmEmpty] = useState<'json' | 'zip' | null>(null)
+  const guard = (kind: 'json' | 'zip', run: () => Promise<unknown>) => () => {
+    if (workouts === 0 && confirmEmpty !== kind) setConfirmEmpty(kind)
+    else {
+      setConfirmEmpty(null)
+      void run()
+    }
+  }
   const photoBytes = photos?.reduce((t, p) => t + p.size, 0) ?? 0
 
   useEffect(() => { void requestPersistence().then(setPersisted) }, [])
@@ -82,15 +94,42 @@ export function BackupCard() {
       <p className="text-sm text-neutral-400">
         Seus dados ficam só neste iPhone. Exporte e escolha “Salvar em Arquivos” → iCloud Drive.
       </p>
+      <p className="text-sm">
+        Neste app: <b>{workouts} {workouts === 1 ? 'treino' : 'treinos'}</b>
+        {photoCount > 0 && <> e <b>{fotos(photoCount)}</b></>}
+      </p>
+      {tab && (
+        <p role="note" className="rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200 ring-1 ring-amber-400/40">
+          <b>Você abriu pelo Safari.</b> Os dados do app na Tela de Início ficam separados: para fazer backup dos seus treinos,
+          abra pelo ícone.
+        </p>
+      )}
       <div className="space-y-0.5 text-sm">
         <p className={risk.days == null && finishedSessions(state.sessions).length ? 'text-amber-300' : 'text-neutral-300'}>
           Último backup: {agoLabel(risk.days)}
           {photoCount > 0 && <> · com fotos: {agoLabel(daysSince(state.meta.lastPhotoBackupAt, now))}</>}
         </p>
-        <p className={atRisk ? 'text-amber-300' : 'text-emerald-300'}>{riskText(risk)}</p>
+        {workouts + photoCount === 0 ? (
+          <p className="text-neutral-400">Ainda não há treinos nem fotos neste app.</p>
+        ) : (
+          <p className={atRisk ? 'text-amber-300' : 'text-emerald-300'}>{riskText(risk)}</p>
+        )}
       </div>
 
-      <Button variant="primary" className="w-full" onClick={exportJson}>Exportar backup (JSON)</Button>
+      {confirmEmpty && (
+        <div role="alert" className="space-y-2 rounded-xl bg-black p-3 text-sm ring-1 ring-amber-400/40">
+          <p className="font-semibold text-amber-300">Esta cópia do app não tem nenhum treino.</p>
+          <p className="text-neutral-300">
+            Se você treina pelo ícone da Tela de Início, abra o app por lá e faça o backup de lá: no iPhone, o Safari e o
+            ícone guardam dados separados.
+          </p>
+          <div className="flex gap-2">
+            <Button className="flex-1" onClick={() => setConfirmEmpty(null)}>Cancelar</Button>
+            <Button className="flex-1" onClick={guard(confirmEmpty, confirmEmpty === 'json' ? exportJson : exportFull)}>Exportar mesmo assim</Button>
+          </div>
+        </div>
+      )}
+      <Button variant="primary" className="w-full" onClick={guard('json', exportJson)}>Exportar backup (JSON)</Button>
       <p className="-mt-1 text-xs text-neutral-400">Rápido: treinos, fichas, medidas e marcos. Sem as fotos.</p>
 
       {photoCount > 0 && (
@@ -98,7 +137,7 @@ export function BackupCard() {
           {pending ? (
             <Button variant="primary" className="w-full" onClick={sharePending}>Salvar arquivo ({mb(pending.size)})</Button>
           ) : (
-            <Button className="w-full" disabled={busy} onClick={exportFull}>{busy ? 'Preparando o backup completo…' : 'Backup completo (com fotos)'}</Button>
+            <Button className="w-full" disabled={busy} onClick={guard('zip', exportFull)}>{busy ? 'Preparando o backup completo…' : 'Backup completo (com fotos)'}</Button>
           )}
           <p className="-mt-1 text-xs text-neutral-400">
             Arquivo .zip com os mesmos dados e as {fotos(photoCount)} de progresso (cerca de {mb(photoBytes)}). Use de vez em quando.
@@ -128,7 +167,7 @@ export function BackupCard() {
             <b>Neste iPhone:</b> {summary(state)}
             {incoming.kind === 'zip' && ` · ${fotos(photoCount)}`}
           </p>
-          {incoming.savedAt && <p className="text-xs text-neutral-400">Backup feito em {dateLabel(incoming.savedAt)}.</p>}
+          {incoming.savedAt && <p className="text-xs text-neutral-400">Backup feito em {dateLabel(incoming.savedAt)}</p>}
           {incoming.kind === 'zip' && (
             <p className="text-sm text-neutral-300">
               {incoming.newPhotos ? `${fotos(incoming.newPhotos)} ${incoming.newPhotos === 1 ? 'nova será acrescentada' : 'novas serão acrescentadas'}.` : 'Todas as fotos do arquivo já estão neste iPhone.'}
@@ -170,7 +209,7 @@ export function BackupCard() {
       </details>
 
       <p className="text-xs text-neutral-400">
-        {finishedSessions(state.sessions).length} treinos salvos{photoCount > 0 && ` · ${fotos(photoCount)}`} · armazenamento {persisted ? 'protegido' : 'padrão'}
+        Armazenamento {persisted ? 'protegido' : 'padrão'}
       </p>
     </Card>
   )

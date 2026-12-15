@@ -79,7 +79,8 @@ export function BackupReminder() {
       return 0
     }
   })
-  if (photos == null) return null
+  // sem treinos nesta cópia do app (ex.: aba do Safari), não há o que lembrar
+  if (photos == null || !state.sessions.some((s) => s.finishedAt)) return null
   const risk = backupRisk(state, photos, now)
   if (!risk.due || now < snoozedUntil) return null
   // fotos fora do backup: o lembrete oferece o backup completo (ZIP); senão, o JSON rápido

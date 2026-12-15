@@ -18,9 +18,11 @@ export const BACKUP_REMINDER_WORKOUTS = 6
 /** "Agora não" esconde o lembrete por estes dias. */
 export const BACKUP_SNOOZE_DAYS = 3
 
-/** Dias inteiros desde `ts` (null se nunca). */
+const startOfDay = (ts: number) => new Date(ts).setHours(0, 0, 0, 0)
+
+/** Dias de calendário desde `ts` (0 = hoje, 1 = ontem; null se nunca). */
 export function daysSince(ts: number | undefined, now: number) {
-  return ts ? Math.floor((now - ts) / DAY) : null
+  return ts ? Math.max(0, Math.round((startOfDay(now) - startOfDay(ts)) / DAY)) : null
 }
 
 /** "nunca", "hoje", "ontem", "há 5 dias". */
@@ -265,6 +267,23 @@ export async function shareOrDownload(file: File, afterTap = false): Promise<Sha
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 5000)
   return 'shared'
+}
+
+// ---------------------------------------------------------------- qual cópia do app
+
+/**
+ * No iPhone, o app aberto numa aba do Safari guarda dados separados do app da Tela de Início.
+ * Um backup feito pela aba não leva os treinos feitos pelo ícone (aconteceu: backup com 0 treinos).
+ */
+export function isBrowserTab(): boolean {
+  try {
+    const nav = navigator as Navigator & { standalone?: boolean }
+    const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1)
+    const standalone = nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches
+    return ios && !standalone
+  } catch {
+    return false
+  }
 }
 
 // ---------------------------------------------------------------- exportar

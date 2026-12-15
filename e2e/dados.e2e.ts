@@ -28,7 +28,7 @@ for (const name of BACKUPS) {
     // sobrevive a fechar e abrir o app
     await page.reload()
     await page.getByRole('button', { name: 'Ajustes' }).click()
-    await expect(page.getByText('5 treinos salvos')).toBeVisible()
+    await expect(page.getByText(/Neste app:\s*5 treinos/)).toBeVisible()
     const db = await readDb(page)
     expect(db.schema).toBe(3)
     expect(db.sessions).toHaveLength(5)
@@ -290,4 +290,51 @@ test('lembrete no Hoje diz o que está em risco, some com "Agora não" e com o b
   await download
   await expect(card).toHaveCount(0)
   noErrors()
+})
+
+test('backup com 0 treinos pede confirmação (provavelmente é a cópia errada do app)', async ({ page }) => {
+  const noErrors = failOnErrors(page)
+  await noShareSheet(page)
+  await openApp(page)
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(page.getByText(/Neste app:\s*0 treinos/)).toBeVisible()
+  let downloads = 0
+  page.on('download', () => downloads++)
+  await page.getByRole('button', { name: 'Exportar backup (JSON)' }).click()
+  await expect(page.getByText('Esta cópia do app não tem nenhum treino.')).toBeVisible()
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page.getByText('Esta cópia do app não tem nenhum treino.')).toHaveCount(0)
+  expect(downloads).toBe(0)
+  await page.getByRole('button', { name: 'Exportar backup (JSON)' }).click()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Exportar mesmo assim' }).click()
+  expect((await download).suggestedFilename()).toMatch(/^gymapp-backup-.*\.json$/)
+
+  // com treinos, exporta direto
+  await page.locator('input[type=file]').setInputFiles(fixture('backup-formato3-app-v4.json'))
+  await page.getByRole('button', { name: 'Mesclar (recomendado)' }).click()
+  await expect(page.getByText(/Neste app:\s*5 treinos/)).toBeVisible()
+  const direct = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Exportar backup (JSON)' }).click()
+  await direct
+  await expect(page.getByText('Esta cópia do app não tem nenhum treino.')).toHaveCount(0)
+  noErrors()
+})
+
+test.describe('aberto numa aba do Safari no iPhone', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1' })
+
+  test('Ajustes avisa que os dados do ícone da Tela de Início ficam separados', async ({ page }) => {
+    const noErrors = failOnErrors(page)
+    await openApp(page)
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    await expect(page.getByText(/Os dados do app na Tela de Início ficam separados: para fazer backup dos seus treinos, abra pelo ícone/)).toBeVisible()
+    noErrors()
+  })
+})
+
+test('no app instalado (fora do iPhone ou na Tela de Início) não há aviso de Safari', async ({ page }) => {
+  await openApp(page)
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await expect(page.getByText(/Você abriu pelo Safari/)).toHaveCount(0)
 })
