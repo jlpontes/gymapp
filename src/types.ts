@@ -78,6 +78,8 @@ export interface Session {
   workoutName: string
   startedAt: number
   finishedAt?: number
+  /** Modo foco: bloco aberto no momento */
+  current?: number
   blocks: BlockLog[]
 }
 

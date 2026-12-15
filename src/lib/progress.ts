@@ -153,3 +153,20 @@ export function isLogComplete(log: ExerciseLog): boolean {
   if (log.def.type === 'myo') return log.myoEnded || log.sets.every((s) => s.done)
   return log.sets.every((s) => s.done)
 }
+
+/** Progresso de um bloco: séries concluídas / total. */
+export function blockProgress(exercises: ExerciseLog[]): { done: number; total: number } {
+  let done = 0
+  let total = 0
+  for (const e of exercises) {
+    if (e.def.type === 'myo' && e.myoEnded) {
+      const n = e.sets.filter((s) => s.done).length
+      done += n
+      total += n
+      continue
+    }
+    total += e.sets.length
+    done += e.sets.filter((s) => s.done).length
+  }
+  return { done, total }
+}

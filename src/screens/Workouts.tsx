@@ -86,7 +86,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             <div className="flex-1" />
             <button className={iconBtn} disabled={bi === 0} onClick={() => w((x) => move(x.blocks, bi, -1))}>↑</button>
             <button className={iconBtn} disabled={bi === workout.blocks.length - 1} onClick={() => w((x) => move(x.blocks, bi, 1))}>↓</button>
-            <button className={`${iconBtn} text-red-400`} onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>🗑</button>
+            <button className={`${iconBtn} text-red-400`} onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>✕</button>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">
             {b.exercises.length === 1 ? (

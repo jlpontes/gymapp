@@ -1,0 +1,53 @@
+import type { SVGProps } from 'react'
+
+type P = SVGProps<SVGSVGElement> & { size?: number }
+
+const base = ({ size = 20, ...p }: P) => ({
+  width: size,
+  height: size,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+  ...p,
+})
+
+export const IconNote = (p: P) => (
+  <svg {...base(p)}><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+)
+export const IconClock = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+)
+export const IconCheck = (p: P) => (
+  <svg {...base({ strokeWidth: 3, ...p })}><path d="m5 12 5 5 9-10" /></svg>
+)
+export const IconPlay = (p: P) => (
+  <svg {...base(p)}><path d="M7 5v14l11-7Z" fill="currentColor" /></svg>
+)
+export const IconWatch = (p: P) => (
+  <svg {...base(p)}><rect x="6" y="6" width="12" height="12" rx="3" /><path d="M9 6 10 2h4l1 4M9 18l1 4h4l1-4M12 10v2l1.5 1" /></svg>
+)
+export const IconChevron = (p: P) => (
+  <svg {...base(p)}><path d="m9 6 6 6-6 6" /></svg>
+)
+export const IconDumbbell = (p: P) => (
+  <svg {...base(p)}><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" /></svg>
+)
+export const IconCalendar = (p: P) => (
+  <svg {...base(p)}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+)
+export const IconChart = (p: P) => (
+  <svg {...base(p)}><path d="M3 3v18h18" /><path d="m7 15 4-4 3 3 6-7" /></svg>
+)
+export const IconList = (p: P) => (
+  <svg {...base(p)}><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>
+)
+export const IconSettings = (p: P) => (
+  <svg {...base(p)}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+)
+export const IconWeight = (p: P) => (
+  <svg {...base(p)}><path d="M6 8h12l2 12H4Z" /><circle cx="12" cy="5" r="2" /></svg>
+)

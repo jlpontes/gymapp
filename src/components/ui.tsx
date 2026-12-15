@@ -1,5 +1,6 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { num, parseNum } from '../lib/format'
+import { IconCheck } from './icons'
 
 type Variant = 'primary' | 'ghost' | 'danger' | 'amber'
 
@@ -70,7 +71,7 @@ export function NumField({
         setText(t)
         onChange(parseNum(t))
       }}
-      className={`h-12 shrink-0 rounded-xl bg-neutral-800 text-center text-lg font-semibold text-white placeholder:text-neutral-600 outline-none focus:ring-2 focus:ring-emerald-500 ${className}`}
+      className={`h-12 shrink-0 rounded-xl bg-black text-center text-lg font-semibold text-white ring-1 ring-white/20 placeholder:text-neutral-600 outline-none focus:ring-2 focus:ring-emerald-500 ${className}`}
     />
   )
 }
@@ -84,7 +85,7 @@ export function CheckButton({ done, onClick, label }: { done: boolean; onClick: 
         done ? 'bg-emerald-500 text-black' : 'bg-neutral-800 text-neutral-500 active:bg-neutral-700'
       }`}
     >
-      ✓
+      <IconCheck size={22} />
     </button>
   )
 }
@@ -122,10 +123,12 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  compact = false,
 }: {
   options: { value: T; label: string }[]
   value: T | null
   onChange: (v: T) => void
+  compact?: boolean
 }) {
   return (
     <div className="flex gap-1.5">
@@ -133,7 +136,7 @@ export function Segmented<T extends string | number>({
         <button
           key={String(o.value)}
           onClick={() => onChange(o.value)}
-          className={`h-11 flex-1 rounded-xl text-sm font-bold ${
+          className={`${compact ? 'h-9' : 'h-11'} flex-1 rounded-xl text-sm font-bold ${
             value === o.value ? 'bg-amber-400 text-black' : 'bg-neutral-800 text-neutral-300'
           }`}
         >

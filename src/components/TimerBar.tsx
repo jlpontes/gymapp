@@ -3,9 +3,10 @@ import { useStore } from '../store'
 import { beep, finishAlarm, openShortcut } from '../lib/device'
 import { clock } from '../lib/format'
 import { afterSet } from '../lib/flow'
+import { IconWatch } from './icons'
 
 /** Timer fixo no rodapé. Usa horário de término, então sobrevive a recarregar o app. */
-export function TimerBar() {
+export function TimerBar({ focus = false }: { focus?: boolean }) {
   const { state, update, startTimer } = useStore()
   const { timer, settings } = state
   const [now, setNow] = useState(() => Date.now())
@@ -51,8 +52,8 @@ export function TimerBar() {
 
   if (!timer) {
     return flash ? (
-      <div className="pointer-events-none fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-40 rounded-2xl bg-emerald-500 py-4 text-center text-2xl font-black text-black">
-        BORA! 💪
+      <div className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-2xl bg-emerald-500 py-4 text-center text-2xl font-black text-black`}>
+        BORA!
       </div>
     ) : null
   }
@@ -70,7 +71,7 @@ export function TimerBar() {
   const showShortcut = settings.shortcutEnabled && timer.kind === 'rest' && timer.total >= settings.shortcutMinRest
 
   return (
-    <div className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+68px)] z-40 overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl ring-1 ring-white/10">
+    <div className={`fixed inset-x-2 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+8px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+68px)]'} z-40 overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl ring-1 ring-white/10`}>
       <div className={`h-1.5 ${color} transition-[width] duration-200`} style={{ width: `${pct * 100}%` }} />
       <div className="flex items-center gap-2 p-3">
         <div className="min-w-0 flex-1">
@@ -103,9 +104,9 @@ export function TimerBar() {
       {showShortcut && (
         <button
           onClick={() => openShortcut(settings.shortcutName, Math.ceil(remaining))}
-          className="w-full border-t border-white/5 py-2.5 text-sm font-semibold text-amber-300 active:bg-white/5"
+          className="flex w-full items-center justify-center gap-2 border-t border-white/5 py-2.5 text-sm font-semibold text-amber-300 active:bg-white/5"
         >
-          ⌚ Timer no relógio (Atalhos)
+          <IconWatch size={16} /> Timer no relógio (Atalhos)
         </button>
       )}
     </div>

@@ -22,7 +22,7 @@ export function Home() {
   return (
     <div className="space-y-5 pt-[calc(env(safe-area-inset-top)+16px)]">
       <h1 className="text-3xl font-black">
-        gym<span className="text-emerald-400">app</span>
+        Gym<span className="text-emerald-400">App</span>
       </h1>
 
       {next && (

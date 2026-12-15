@@ -1,4 +1,4 @@
-# gymapp
+# GymApp
 
 App pessoal (PWA) para registrar treinos de musculação com foco em progressão de carga:
 Tradicional, Cluster Set, Supersérie Antagonista, Myo-Reps e Isometria.

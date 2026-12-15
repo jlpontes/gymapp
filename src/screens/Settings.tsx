@@ -114,7 +114,7 @@ export function Settings() {
           </Button>
         )}
       </Card>
-      <p className="text-center text-xs text-neutral-600">gymapp v1</p>
+      <p className="text-center text-xs text-neutral-600">GymApp v2</p>
     </div>
   )
 }

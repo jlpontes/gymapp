@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import { Badge, Button, Card, Sheet } from '../components/ui'
 import { ClaudeButton } from '../components/ClaudeButton'
+import { IconClock, IconWeight } from '../components/icons'
 import { finishedSessions, metGoal, sessionVolume, setReps } from '../lib/progress'
 import { dateLabel, duration, num } from '../lib/format'
 
@@ -23,8 +24,9 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
               <p className="font-semibold">{s.workoutName}</p>
               <p className="shrink-0 text-sm text-neutral-500">{dateLabel(s.startedAt)}</p>
             </div>
-            <p className="mt-1 text-sm text-neutral-400">
-              ⏱ {duration(s.finishedAt! - s.startedAt)} · 🏋 {sessionVolume(s).toLocaleString('pt-BR')} kg
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-neutral-400">
+              <IconClock size={14} /> {duration(s.finishedAt! - s.startedAt)}
+              <IconWeight size={14} className="ml-2" /> {sessionVolume(s).toLocaleString('pt-BR')} kg
             </p>
           </Card>
         </button>

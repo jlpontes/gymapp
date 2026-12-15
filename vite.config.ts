@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-180.png'],
       manifest: {
-        name: 'gymapp',
-        short_name: 'gymapp',
+        name: 'GymApp',
+        short_name: 'GymApp',
         lang: 'pt-BR',
         display: 'standalone',
         orientation: 'portrait',
