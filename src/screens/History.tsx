@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { useStore } from '../store'
 import { Badge, Button, Card, Sheet } from '../components/ui'
 import { ClaudeButton } from '../components/ClaudeButton'
+import { SessionEditor } from '../components/SessionEditor'
 import { IconClock, IconWeight } from '../components/icons'
 import { finishedSessions, metGoal, sessionVolume, setReps } from '../lib/progress'
 import { dateLabel, duration, num } from '../lib/format'
 
 export function History({ openId, onOpen }: { openId: string | null; onOpen: (id: string | null) => void }) {
-  const { state, update } = useStore()
+  const { state, update, checkpoint } = useStore()
   const sessions = finishedSessions(state.sessions)
   const open = sessions.find((s) => s.id === openId)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   return (
     <div className="space-y-3 pt-[calc(env(safe-area-inset-top)+16px)]">
@@ -33,10 +35,21 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
       ))}
 
       {open && (
-        <Sheet title={open.workoutName} onClose={() => { onOpen(null); setConfirmDelete(false) }}>
+        <Sheet title={open.workoutName} onClose={() => { onOpen(null); setConfirmDelete(false); setEditing(false) }}>
           <p className="-mt-2 mb-4 text-sm text-neutral-400">
             {dateLabel(open.startedAt)} · {duration(open.finishedAt! - open.startedAt)} · {sessionVolume(open).toLocaleString('pt-BR')} kg
           </p>
+          <Button
+            className="mb-4 w-full"
+            variant={editing ? 'primary' : 'ghost'}
+            onClick={async () => {
+              if (!editing) await checkpoint(`Antes de editar o treino de ${dateLabel(open.startedAt)}`)
+              setEditing((v) => !v)
+            }}
+          >
+            {editing ? 'Concluir edição' : 'Editar treino'}
+          </Button>
+          {editing ? <SessionEditor sessionId={open.id} /> : (
           <div className="space-y-3">
             {open.blocks.flatMap((b) =>
               b.exercises.map((e) => (
@@ -55,6 +68,7 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
               )),
             )}
           </div>
+          )}
           <ClaudeButton focus={open} className="mt-5" />
           {!confirmDelete ? (
             <button className="mt-4 w-full py-2 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>Excluir treino</button>
@@ -63,7 +77,7 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
               variant="danger"
               className="mt-4 w-full"
               onClick={() => {
-                update((d) => { d.sessions = d.sessions.filter((x) => x.id !== open.id) })
+                void checkpoint(`Antes de excluir o treino de ${dateLabel(open.startedAt)}`).then(() => update((d) => { d.sessions = d.sessions.filter((x) => x.id !== open.id) }))
                 onOpen(null)
                 setConfirmDelete(false)
               }}

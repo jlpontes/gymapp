@@ -12,7 +12,7 @@ import type { BlockLog } from '../types'
 const blockTitle = (b: BlockLog) => b.exercises.map((e) => e.def.name).join(' + ')
 
 export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void }) {
-  const { state, update } = useStore()
+  const { state, update, checkpoint } = useStore()
   const session = state.active!
   const [now, setNow] = useState(() => Date.now())
   const [confirm, setConfirm] = useState<null | 'finish' | 'discard'>(null)
@@ -65,6 +65,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
       d.active = null
       d.timer = null
     })
+    setTimeout(() => void checkpoint(`Treino finalizado: ${session.workoutName}`), 300)
     onFinished(id)
   }
 

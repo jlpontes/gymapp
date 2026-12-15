@@ -44,6 +44,7 @@ export function NumField({
   className = '',
   decimal = true,
   label,
+  id,
 }: {
   value: number | null
   onChange: (v: number | null) => void
@@ -51,6 +52,7 @@ export function NumField({
   className?: string
   decimal?: boolean
   label?: string
+  id?: string
 }) {
   const [text, setText] = useState(value == null ? '' : num(value))
   useEffect(() => {
@@ -59,6 +61,7 @@ export function NumField({
   }, [value])
   return (
     <input
+      id={id}
       aria-label={label}
       type="text"
       inputMode={decimal ? 'decimal' : 'numeric'}

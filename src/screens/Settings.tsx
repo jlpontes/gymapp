@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '../store'
 import { Button, Card, Field, NumField } from '../components/ui'
-import { exportBackup, initialState, readBackup, requestPersistence } from '../lib/storage'
+import { initialState } from '../lib/storage'
+import { BackupCard, SnapshotsCard } from '../components/BackupCard'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -16,14 +17,9 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 }
 
 export function Settings() {
-  const { state, update, replace } = useStore()
+  const { state, update, checkpoint } = useStore()
   const s = state.settings
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [msg, setMsg] = useState('')
-  const [persisted, setPersisted] = useState<boolean | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
-
-  useEffect(() => { void requestPersistence().then(setPersisted) }, [])
 
   const setS = (patch: Partial<typeof s>) => update((d) => { d.settings = { ...d.settings, ...patch } })
 
@@ -31,36 +27,8 @@ export function Settings() {
     <div className="space-y-4 pb-10 pt-[calc(env(safe-area-inset-top)+16px)]">
       <h1 className="text-2xl font-black">Ajustes</h1>
 
-      <Card className="space-y-3">
-        <h2 className="font-bold">Backup</h2>
-        <p className="text-sm text-neutral-400">
-          Seus dados ficam só neste iPhone. Exporte de vez em quando e escolha “Salvar em Arquivos” → iCloud Drive.
-        </p>
-        <Button variant="primary" className="w-full" onClick={() => exportBackup(state)}>Exportar backup (JSON)</Button>
-        <Button className="w-full" onClick={() => fileRef.current?.click()}>Importar backup (JSON)</Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json,.json"
-          className="hidden"
-          onChange={async (e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (!f) return
-            try {
-              const next = await readBackup(f)
-              replace(next)
-              setMsg(`Backup importado: ${next.sessions.length} treinos no histórico.`)
-            } catch (err) {
-              setMsg(`Não deu para importar: ${(err as Error).message}`)
-            }
-          }}
-        />
-        {msg && <p className="text-sm text-amber-300">{msg}</p>}
-        <p className="text-xs text-neutral-500">
-          {state.sessions.length} treinos salvos · armazenamento {persisted ? 'protegido' : 'padrão'}
-        </p>
-      </Card>
+      <BackupCard />
+      <SnapshotsCard />
 
       <Card className="space-y-1">
         <h2 className="font-bold">Timer</h2>
@@ -109,12 +77,12 @@ export function Settings() {
         {!confirmReset ? (
           <Button className="w-full" onClick={() => setConfirmReset(true)}>Restaurar fichas</Button>
         ) : (
-          <Button variant="danger" className="w-full" onClick={() => { update((d) => { d.workouts = initialState().workouts }); setConfirmReset(false) }}>
+          <Button variant="danger" className="w-full" onClick={async () => { await checkpoint('Antes de restaurar as fichas'); update((d) => { d.workouts = initialState().workouts }); setConfirmReset(false) }}>
             Confirmar
           </Button>
         )}
       </Card>
-      <p className="text-center text-xs text-neutral-600">GymApp v2</p>
+      <p className="text-center text-xs text-neutral-600">GymApp v3</p>
     </div>
   )
 }

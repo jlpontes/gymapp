@@ -3,10 +3,11 @@ import { Button, Card } from '../components/ui'
 import { buildSession, finishedSessions, nextWorkout, sessionVolume } from '../lib/progress'
 import { dateLabel, duration } from '../lib/format'
 import { WorkoutPreview } from '../components/WorkoutPreview'
+import { BackupReminder, SafariBanner, UpdateBanner } from '../components/Banners'
 import { unlockAudio } from '../lib/device'
 import type { Workout } from '../types'
 
-export function Home() {
+export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   const { state, update } = useStore()
   const next = nextWorkout(state.workouts, state.sessions)
   const last = finishedSessions(state.sessions)[0]
@@ -25,6 +26,12 @@ export function Home() {
       <h1 className="text-3xl font-black">
         Gym<span className="text-emerald-400">App</span>
       </h1>
+
+      <div>
+        <SafariBanner />
+        <UpdateBanner onUpdate={onUpdate} />
+        <BackupReminder />
+      </div>
 
       {next && (
         <Card className="ring-emerald-500/40">

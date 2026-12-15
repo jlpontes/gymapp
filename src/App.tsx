@@ -7,6 +7,7 @@ import { Evolution } from './screens/Evolution'
 import { Workouts } from './screens/Workouts'
 import { Settings } from './screens/Settings'
 import { TimerBar } from './components/TimerBar'
+import { SaveErrorBanner, useAppUpdate } from './components/Banners'
 import { unlockAudio } from './lib/device'
 import { IconCalendar, IconChart, IconDumbbell, IconList, IconSettings } from './components/icons'
 import type { ComponentType } from 'react'
@@ -25,6 +26,7 @@ function Shell() {
   const { state } = useStore()
   const [tab, setTab] = useState<Tab>('train')
   const [openSession, setOpenSession] = useState<string | null>(null)
+  const onUpdate = useAppUpdate()
 
   // iOS só libera áudio depois de um toque
   useEffect(() => {
@@ -44,13 +46,14 @@ function Shell() {
         (state.active ? (
           <ActiveWorkout onFinished={(id) => { setOpenSession(id); go('history') }} />
         ) : (
-          <Home />
+          <Home onUpdate={onUpdate} />
         ))}
       {tab === 'history' && <History openId={openSession} onOpen={setOpenSession} />}
       {tab === 'evolution' && <Evolution />}
       {tab === 'workouts' && <Workouts />}
       {tab === 'settings' && <Settings />}
 
+      <SaveErrorBanner />
       <TimerBar focus={focus} />
 
       {!focus && (

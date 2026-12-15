@@ -61,8 +61,10 @@ export interface ExerciseLog {
   /** RIR da série mais pesada / última série válida */
   rir: number | null
   myoEnded?: boolean
-  /** Sessão anterior bateu a meta e a carga foi sugerida com incremento */
-  bumped?: boolean
+  /** Sessão anterior bateu a meta: carga sugerida (só aplicada se você tocar) */
+  suggestUp?: number
+  /** A sugestão de subir carga foi aplicada nesta sessão */
+  suggestApplied?: boolean
 }
 
 export interface BlockLog {
@@ -107,11 +109,19 @@ export interface Settings {
   autoShortcut: boolean
 }
 
+export interface Meta {
+  /** Último backup exportado (ms) */
+  lastBackupAt?: number
+}
+
+export const SCHEMA_VERSION = 2
+
 export interface AppState {
-  version: 1
+  version: typeof SCHEMA_VERSION
   workouts: Workout[]
   sessions: Session[]
   active: Session | null
   timer: TimerState | null
   settings: Settings
+  meta: Meta
 }

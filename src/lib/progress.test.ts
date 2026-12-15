@@ -39,21 +39,22 @@ describe('progressão', () => {
     expect(metGoal(s.blocks[2].exercises[0])).toBe(false)
   })
 
-  it('próxima sessão já vem com carga + incremento quando bateu a meta', () => {
+  it('meta batida sugere subir carga, mas mantém a carga anterior até você aceitar', () => {
     const prev = completeA(1)
     const next = buildSession(seedWorkouts()[0], [prev])
     const cl = next.blocks[0].exercises[0]
-    expect(cl.bumped).toBe(true)
-    expect(cl.sets.map((x) => x.load)).toEqual([26, 26, 26])
+    expect(cl.suggestUp).toBe(26)
+    expect(cl.sets.map((x) => x.load)).toEqual([24, 24, 24])
     const puxada = next.blocks[1].exercises[1]
-    expect(puxada.sets[0].load).toBe(24.5)
+    expect(puxada.sets[0].load).toBe(22)
+    expect(puxada.suggestUp).toBe(24.5)
     expect(findPrevLog([prev], 'ex-desenv-halter')?.sets[0].load).toBe(24)
   })
 
   it('sem meta batida mantém a carga', () => {
     const prev = completeA(0)
     const cl = buildSession(seedWorkouts()[0], [prev]).blocks[0].exercises[0]
-    expect(cl.bumped).toBe(false)
+    expect(cl.suggestUp).toBeUndefined()
     expect(cl.sets[0].load).toBe(24)
   })
 

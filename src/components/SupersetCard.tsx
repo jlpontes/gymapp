@@ -1,5 +1,6 @@
 import type { BlockLog, ExerciseLog } from '../types'
-import { ExerciseHeader, prevText, RirPicker, TradRow, useExerciseActions } from './ExerciseCard'
+import { ExerciseHeader, prevText, repsFieldId, RirPicker, TradRow, useExerciseActions } from './ExerciseCard'
+import { predictedReps } from '../lib/progress'
 
 interface Props {
   block: BlockLog
@@ -41,7 +42,7 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
                 Rodada {r + 1}
                 {r === 0 && <span className="ml-3 text-neutral-600">kg · reps</span>}
               </div>
-              {pairs.map(([log, a, tag, prev]) =>
+              {pairs.map(([log, a, tag, prev], ei) =>
                 log.sets[r] ? (
                   <TradRow
                     key={tag}
@@ -49,6 +50,8 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
                     set={log.sets[r]}
                     def={log.def}
                     hint={prevText(prev, r)}
+                    repsId={repsFieldId(bi, ei, r)}
+                    predicted={predictedReps(prev, r)}
                     onLoad={(v) => a.editLoad(r, v)}
                     onReps={(v) => a.editSet(r, { reps: v })}
                     onToggle={() => a.toggleTraditional(r)}

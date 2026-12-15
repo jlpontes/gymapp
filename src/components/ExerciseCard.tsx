@@ -4,7 +4,7 @@ import { useStore } from '../store'
 import { Badge, CheckButton, NumField, Segmented } from './ui'
 import { IconNote, IconPlay } from './icons'
 import { num, prescription, TYPE_LABEL } from '../lib/format'
-import { isLogComplete, metGoal, setReps } from '../lib/progress'
+import { isLogComplete, metGoal, predictedReps, setReps } from '../lib/progress'
 import { afterClusterBlock, afterMyo, afterSet, blockRest } from '../lib/flow'
 import { unlockAudio } from '../lib/device'
 
@@ -14,6 +14,8 @@ const RIR_OPTIONS = [
   { value: 2, label: '2' },
   { value: 3, label: '3+' },
 ]
+
+export const repsFieldId = (bi: number, ei: number, si: number) => `reps-${bi}-${ei}-${si}`
 
 export function prevText(prev: ExerciseLog | null, i: number): string {
   const s = prev?.sets[i]
@@ -45,11 +47,20 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
       }
     })
 
+  /** Sem reps digitadas e sem previsão: abre o campo em vez de inventar um número. */
+  const needReps = (si: number) => {
+    const el = document.getElementById(repsFieldId(bi, ei, si)) as HTMLInputElement | null
+    el?.focus()
+    el?.classList.add('ring-amber-400!', 'ring-2!')
+    setTimeout(() => el?.classList.remove('ring-amber-400!', 'ring-2!'), 1200)
+  }
+
   const toggleTraditional = (si: number) => {
     unlockAudio()
     const s = log.sets[si]
     if (s.done) return editSet(si, { done: false })
-    const reps = s.reps ?? prev?.sets[si]?.reps ?? def.repMax
+    const reps = s.reps ?? predictedReps(prev, si)
+    if (reps == null) return needReps(si)
     editSet(si, { done: true, reps })
     const t = afterSet(block, ei)
     if (t) startTimer(t.seconds, t.label, t.kind)
@@ -72,10 +83,12 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     unlockAudio()
     const s = log.sets[si]
     if (s.done) return edit((l) => { l.sets[si].done = false; l.myoEnded = false })
-    const target = si === 0 ? def.repMax : def.miniReps
+    // Ativação: reps reais ou as da última vez. Mini-séries: a meta (4) está visível no campo.
+    const reps = s.reps ?? (si === 0 ? predictedReps(prev, 0) : def.miniReps)
+    if (reps == null) return needReps(si)
     edit((l) => {
       l.sets[si].done = true
-      l.sets[si].reps = s.reps ?? target
+      l.sets[si].reps = reps
       l.sets[si].load = l.sets[0].load
     })
     const t = afterMyo(block, log, si)
@@ -111,7 +124,15 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
 
   const setRir = (v: number) => edit((l) => { l.rir = l.rir === v ? null : v })
 
-  return { edit, editSet, editLoad, toggleTraditional, tapMiniBlock, toggleMyo, endMyo, startIso, toggleIso, saveNote, setRir }
+  /** Aplica a carga sugerida nas séries ainda não feitas. */
+  const applySuggestion = () =>
+    edit((l) => {
+      if (l.suggestUp == null) return
+      for (const s of l.sets) if (!s.done) s.load = l.suggestUp
+      l.suggestApplied = true
+    })
+
+  return { edit, editSet, editLoad, toggleTraditional, tapMiniBlock, toggleMyo, endMyo, startIso, toggleIso, saveNote, setRir, applySuggestion }
 }
 
 type Actions = ReturnType<typeof useExerciseActions>
@@ -136,10 +157,18 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           <IconNote size={18} />
         </button>
       </div>
-      {(showType || log.bumped || metGoal(log)) && (
+      {(showType || log.suggestUp != null || metGoal(log)) && (
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-neutral-400">
           {showType && <span>{TYPE_LABEL[def.type]} · {prescription(def)}</span>}
-          {log.bumped && <Badge>▲ Subir carga +{num(def.increment)} kg</Badge>}
+          {log.suggestUp != null && !log.suggestApplied && (
+            <button
+              onClick={actions.applySuggestion}
+              className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold text-black active:bg-emerald-400"
+            >
+              ▲ Subir para {num(log.suggestUp)} kg?
+            </button>
+          )}
+          {log.suggestApplied && <Badge>▲ Carga +{num(def.increment)} kg</Badge>}
           {metGoal(log) && <Badge>✓ Meta batida</Badge>}
         </div>
       )}
@@ -186,8 +215,10 @@ export function LoadField({ value, onChange, hint }: { value: number | null; onC
 }
 
 export function TradRow({
-  label, set, def, hint, onLoad, onReps, onToggle,
+  label, set, def, hint, onLoad, onReps, onToggle, repsId, predicted,
 }: {
+  repsId?: string
+  predicted?: number | null
   label: string
   set: SetLog
   def: ExerciseLog['def']
@@ -200,7 +231,15 @@ export function TradRow({
     <div className="flex items-start gap-2">
       <span className="flex h-12 w-8 shrink-0 items-center justify-center text-sm font-bold text-neutral-400">{label}</span>
       <LoadField value={set.load} onChange={onLoad} hint={hint} />
-      <NumField label="Reps" value={set.reps} decimal={false} onChange={onReps} placeholder={`${def.repMin}-${def.repMax}`} className="w-16" />
+      <NumField
+        id={repsId}
+        label="Reps"
+        value={set.reps}
+        decimal={false}
+        onChange={onReps}
+        placeholder={predicted != null ? String(predicted) : `${def.repMin}-${def.repMax}`}
+        className="w-16"
+      />
       <div className="flex-1" />
       <CheckButton done={set.done} onClick={onToggle} />
     </div>
@@ -245,6 +284,8 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
               set={s}
               def={def}
               hint={prevText(prev, si)}
+              repsId={repsFieldId(bi, ei, si)}
+              predicted={predictedReps(prev, si)}
               onLoad={(v) => a.editLoad(si, v)}
               onReps={(v) => a.editSet(si, { reps: v })}
               onToggle={() => a.toggleTraditional(si)}
@@ -296,6 +337,8 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
             set={log.sets[0]}
             def={def}
             hint={prevText(prev, 0)}
+            repsId={repsFieldId(bi, ei, 0)}
+            predicted={predictedReps(prev, 0)}
             onLoad={(v) => a.edit((l) => l.sets.forEach((x) => (x.load = v)))}
             onReps={(v) => a.editSet(0, { reps: v })}
             onToggle={() => a.toggleMyo(0)}
