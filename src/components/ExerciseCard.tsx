@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { BlockLog, ExerciseLog, SetLog } from '../types'
 import { LibraryPicker } from './LibraryPicker'
 import { SuggestionChip } from './SuggestionChip'
+import { FirstSetHint } from './FirstSetHint'
 import { Badge, CheckButton, NumField, Segmented, Sheet } from './ui'
 import { IconMinus, IconNote, IconPlay, IconPlus, IconSwap } from './icons'
 import { num, prescription, TYPE_LABEL } from '../lib/format'
@@ -175,7 +176,7 @@ export function ExerciseCard({ block, log, bi, ei, prev }: Props) {
   return (
     <div className="space-y-3">
       <ExerciseHeader log={log} actions={a} />
-      {/* Encaixe da frente Estado do dia: <FirstSetHint log={log} /> (dica depois da 1ª série) */}
+      <FirstSetHint log={log} onApply={(load) => a.edit((l) => { for (const s of l.sets) if (!s.done) s.load = load })} />
 
       {def.type === 'traditional' && (
         <div className="space-y-2">

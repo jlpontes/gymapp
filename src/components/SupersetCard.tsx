@@ -1,4 +1,5 @@
 import type { BlockLog, ExerciseLog } from '../types'
+import { FirstSetHint } from './FirstSetHint'
 import { ExerciseHeader, RirPicker, TradRow } from './ExerciseCard'
 import { prevText, repsFieldId, useExerciseActions } from './exerciseActions'
 import { metGoal, predictedReps } from '../lib/progress'
@@ -46,7 +47,9 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
           ))}
         </div>
       )}
-      {/* Encaixe da frente Estado do dia: <FirstSetHint log={l1} /> e <FirstSetHint log={l2} /> */}
+      {pairs.map(([log, a, tag]) => (
+        <FirstSetHint key={tag} log={log} onApply={(load) => a.edit((l) => { for (const s of l.sets) if (!s.done) s.load = load })} />
+      ))}
 
       <div className="space-y-2">
         {Array.from({ length: rounds }).map((_, r) => {
