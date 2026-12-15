@@ -67,6 +67,14 @@ As telas só exibem e chamam `update`.
 5. **Recarregar no meio do treino** é seguro: `active` e `timer` são gravados a cada toque e o timer
    guarda o horário de término (`endAt`), não um contador.
 
+## Testes
+
+| Tipo | Onde | Cobre |
+|---|---|---|
+| Unidade | `src/**/*.test.ts` (vitest + fake-indexeddb) | progressão, sinais, painel, banco, migrações |
+| Backups antigos | `src/db/backups.test.ts` + `src/db/fixtures/` | todo backup já exportado continua importando |
+| Ponta a ponta | `e2e/*.e2e.ts` (Playwright, 440×956) | treino real, recarregar, importar, migrar do localStorage |
+
 ## Atualização do app
 
 `vite-plugin-pwa` com `registerType: 'prompt'`: o iPhone baixa a versão nova em segundo plano

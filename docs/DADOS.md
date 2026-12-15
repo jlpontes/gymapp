@@ -51,8 +51,10 @@ Quando um campo novo for obrigatório, mudar de significado ou de lugar:
 3. Se precisar de tabela ou índice novo, acrescente `this.version(3).stores({...})` em `src/db/db.ts`.
    **Nunca edite** `version(1)` ou `version(2)`.
 4. Ajuste `validateState` se houver algo novo que precise existir.
-5. Teste: um backup e um banco da versão anterior migram, e o resultado mantém todos os treinos.
-   Guarde um exemplo de backup da versão anterior nos testes e nunca o edite depois.
+5. Teste: exporte um backup pela versão **anterior** do app (ou gere com o código daquele commit) e salve como
+   `src/db/fixtures/backup-formatoN-app-vX.json`; acrescente o hash SHA-256 em `CONGELADOS` (`src/db/backups.test.ts`).
+   O teste roda todos os exemplos: migração sem perder treinos, séries e treino em andamento; mesclar; abrir do
+   armazenamento antigo. Ele falha se faltar exemplo de algum formato ou se um exemplo for editado.
 6. Não remova a cópia interna que `loadAll` faz antes de migrar.
 
 Campos **opcionais** novos (ex: `note?: string`) não precisam de versão nova: dados antigos continuam válidos.

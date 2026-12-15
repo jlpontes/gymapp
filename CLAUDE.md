@@ -18,7 +18,8 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
    - subir `SCHEMA_VERSION` em `src/types.ts`;
    - um passo novo em `src/db/migrate.ts` (`vNtoVN+1`), encadeado em `migrateData`;
    - se mudar tabelas/índices, um `db.version(n)` **novo** em `src/db/db.ts` (nunca editar versões antigas);
-   - um teste de migração com um exemplo de dados da versão anterior (exemplos antigos nunca são editados);
+   - um backup de exemplo novo em `src/db/fixtures/` (`backup-formatoN-app-vX.json`, exportado pela versão anterior)
+     e o hash dele em `src/db/backups.test.ts`. Os exemplos antigos **nunca** são editados: o teste confere o hash;
    - cópia interna antes de migrar (já feita por `loadAll`; não remova).
    Detalhes em `docs/DADOS.md`.
 3. **Pergunte antes de**: tornar o repositório privado, trocar hospedagem ou endereço do app
@@ -28,7 +29,7 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
 5. **Sem IA por enfeite.** "Analisar com Claude" só copia texto para colar (`src/lib/coach.ts`).
    Não chame API nenhuma, a menos que ele peça.
 6. **Antes de dizer que terminou**, rode e mostre o resultado de:
-   `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` (e `npm run e2e` quando existir).
+   `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` e `npm run e2e`.
 
 ## Comandos
 
@@ -39,7 +40,12 @@ npm test          # testes de lógica, banco e domínio (vitest + fake-indexeddb
 npx tsc -b        # checagem de tipos
 npm run lint      # oxlint
 npm run build     # tsc + vite build -> dist/
+npm run e2e       # ponta a ponta no build (Playwright, iPhone 440×956); rode depois do build
+E2E_WEBKIT=1 npm run e2e   # também no WebKit (motor do Safari), se estiver instalado
 ```
+
+CI (`.github/workflows/ci.yml`): lint, tipos, testes, build e e2e (Chromium + WebKit) em todo PR
+e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 
 ## Convenções
 
