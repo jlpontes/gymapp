@@ -1,0 +1,84 @@
+# Dados
+
+Os dados vivem **só no iPhone**, no IndexedDB do app instalado (banco `gymapp`).
+O Safari e o ícone da Tela de Início guardam dados separados. Apagar o ícone apaga os dados.
+A única cópia fora do aparelho é o **backup JSON** que você exporta (Ajustes › Backup).
+
+## Modelo (resumo de `src/types.ts`)
+
+```
+AppState
+├─ version          número do formato (SCHEMA_VERSION)
+├─ workouts[]       fichas: Workout → blocks[] → exercises[] (Exercise = prescrição)
+├─ sessions[]       treinos finalizados: Session → blocks[] (BlockLog) → exercises[] (ExerciseLog) → sets[] (SetLog)
+├─ active           treino em andamento (Session) ou null
+├─ timer            timer rodando (endAt, total, tipo) ou null
+├─ settings         som, atalho GymTimer, meta semanal, colar do Saúde
+├─ meta             último backup, nome/início da ficha atual, relatórios dispensados
+├─ library[]        biblioteca de exercícios (id estável, músculo, secundários, por lado)
+├─ body[]           peso e medidas
+├─ events[]         marcos da Jornada
+└─ routines[]       versões antigas das fichas (mesociclos)
+```
+
+Pontos importantes:
+- `ExerciseLog.def` é uma **cópia** da prescrição no dia. Mudar a ficha depois não altera o histórico.
+- `ExerciseLog.exerciseId` liga o registro à biblioteca. Renomear um exercício muda as fichas, não o histórico.
+- `SetLog.load` em halteres é a carga **de um halter**; o volume conta em dobro.
+- `SetLog.doneAt` é o horário da série (para medir descanso real).
+- Cluster: `blocks[]` (miniblocos feitos) e `blockReps[]` (reps reais quando diferem, ex: 3+3+1).
+- Myo-Reps: `sets[0]` é a ativação.
+
+## Versões do formato
+
+| Formato (`version`) | Versões do app | O que mudou | Passo de migração |
+|---|---|---|---|
+| 1 | v1, v2, v2.1 | `localStorage['gymapp:v1']`; `ExerciseLog.bumped` (carga já subida) | — |
+| 2 | P0 (v3) | IndexedDB; `bumped` → `suggestApplied`; bloco `meta` | `v1toV2` |
+| 3 | v4 | biblioteca, corpo, jornada, versões de fichas | `v2toV3` (monta a biblioteca a partir de fichas e histórico) |
+
+Versões do **banco** (Dexie, em `src/db/db.ts`), diferentes do formato acima:
+- `version(1)`: `kv`, `sessions`, `snapshots`, `quarantine`
+- `version(2)`: `photos`
+
+## Como migrar sem perder nada (checklist)
+
+Quando um campo novo for obrigatório, mudar de significado ou de lugar:
+
+1. Suba `SCHEMA_VERSION` em `src/types.ts` (ex: 3 → 4).
+2. Em `src/db/migrate.ts`, crie `v3toV4(s)` e chame em `migrateData`: `if (version < 4) state = v3toV4(state)`.
+   O passo deve ser **tolerante**: dados incompletos ganham valores padrão; nunca descarte registros.
+3. Se precisar de tabela ou índice novo, acrescente `this.version(3).stores({...})` em `src/db/db.ts`.
+   **Nunca edite** `version(1)` ou `version(2)`.
+4. Ajuste `validateState` se houver algo novo que precise existir.
+5. Teste: um backup e um banco da versão anterior migram, e o resultado mantém todos os treinos.
+   Guarde um exemplo de backup da versão anterior nos testes e nunca o edite depois.
+6. Não remova a cópia interna que `loadAll` faz antes de migrar.
+
+Campos **opcionais** novos (ex: `note?: string`) não precisam de versão nova: dados antigos continuam válidos.
+
+O que acontece no aparelho quando a versão nova abre:
+`loadAll` lê o banco → vê `schema` menor → guarda a cópia "Antes de atualizar os dados para a versão N"
+→ migra → regrava. Se a migração falhar, os dados vão para a quarentena e **nada é sobrescrito**.
+
+## Formato do backup
+
+Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`, mais:
+
+```json
+{ "version": 3, "format": "gymapp-backup", "exportedAt": "2026-12-15T20:00:00.000Z", "workouts": [...], "sessions": [...], ... }
+```
+
+- Backups do formato 1 não têm `format` e podem não ter `version` (tratado como 1).
+- Ao importar: `readBackup` → `migrateData` (qualquer formato conhecido vira o atual) → prévia
+  (treinos do arquivo × do iPhone) → **Mesclar** (só acrescenta treinos, fichas e registros com id novo)
+  ou **Substituir** (mantém o treino em andamento). As duas fazem cópia interna antes.
+- Um backup de formato **mais novo** que o app é recusado com aviso para atualizar o app.
+- **Fotos não entram** no JSON. Exporte em Progresso › Corpo › Fotos.
+
+## Cópias internas e quarentena
+
+- Até 10 cópias completas no próprio iPhone (Ajustes › Cópias automáticas). Servem para desfazer erros,
+  não substituem o backup: se o app for apagado, elas vão junto.
+- Quarentena: dados ilegíveis guardados exatamente como estavam. A tela de recuperação permite salvar
+  esse arquivo, restaurar de um backup ou começar do zero (a quarentena continua guardada).

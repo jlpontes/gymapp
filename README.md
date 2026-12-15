@@ -8,6 +8,14 @@ Tradicional, Cluster Set, Supersérie, Myo-Reps e Isometria.
 - Biblioteca de exercícios, página de cada exercício, painel de progresso, corpo (peso, medidas, fotos) e jornada.
 - Botão "Analisar com Claude" copia um resumo para colar no Claude.
 
+## Documentação
+
+- `CLAUDE.md` — regras e comandos para qualquer sessão futura
+- `docs/ARQUITETURA.md` — camadas, fluxo de dados, como uma série vira registro
+- `docs/DADOS.md` — modelo, versões, como migrar sem perder nada, formato do backup
+- `docs/DECISOES.md` — decisões de produto, progressão e técnica, com o porquê
+- `CHANGELOG.md` — histórico de versões
+
 ## Rodar
 
 ```bash

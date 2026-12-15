@@ -1,0 +1,48 @@
+# Decisões
+
+Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não da sessão.
+
+## Produto
+
+| Decisão | Por quê |
+|---|---|
+| App só para mim, só no iPhone, instalado na Tela de Início | Um único usuário e um único aparelho dispensam conta, login e servidor |
+| Dados só no aparelho (IndexedDB), sem nuvem | Privacidade total e custo zero. O preço é depender do backup manual |
+| Backup JSON manual, com lembrete a cada 14 dias | Único jeito de tirar os dados do iPhone sem serviço externo. 14 dias limita a perda a ~6 treinos |
+| "Analisar com Claude" só copia texto | Sem custo de API, sem chave guardada no app, sem dados saindo sozinhos. Integração direta só se eu pedir |
+| Sugestão de carga só aplica com toque | Quem decide a carga sou eu, no dia; o app só lembra |
+| Aviso de atualização nunca aparece durante o treino | Recarregar no meio da série atrapalha. Atualiza depois |
+| Timer pelo atalho `GymTimer` do app Atalhos | Um site não consegue vibrar o Garmin; o Timer do iPhone consegue, e o relógio repete |
+| Peso do Saúde por atalho + "Colar do Saúde" | Um app da Tela de Início não consegue ler o app Saúde |
+| Fotos fora do backup JSON | Fotos deixariam o JSON enorme. Há exportação à parte (ZIP está no plano) |
+
+## Regras de progressão
+
+| Regra | Por quê |
+|---|---|
+| Halteres: anoto a carga **de um halter**; o volume conta em dobro | É o número escrito no halter; o dobro deixa o volume comparável com barra e máquina |
+| Barra, polia, máquina e leg press: carga total | É o que aparece no pino ou na soma das anilhas |
+| Incrementos: +2 kg halteres e barra W, +2,5 kg polia e máquina, +5 kg leg press (ajustáveis por exercício) | São os menores saltos disponíveis na minha academia |
+| Tradicional: sobe quando todas as séries chegam ao topo da faixa | Progressão dupla: primeiro reps, depois carga |
+| Cluster: sobe quando todos os miniblocos são completos com RIR ≥ 1 | Cluster é de carga alta; RIR 0 indica que a carga ainda não está dominada |
+| Myo-Reps: sobe com 15 reps de ativação + 4 minis de 4 | Protocolo de Myo-Reps adotado |
+| Isometria (wall sit 40 s): sem sugestão de carga | Progride por tempo, não por carga |
+| RIR só depois da última série | É a série que importa e evita anotar a cada série |
+| Só séries válidas (marcadas) entram no registro | Série não feita não deve puxar média, recorde nem volume |
+| Sinal por exercício: compara carga primeiro, depois reps na carga máxima | Subir carga é progresso maior que subir reps |
+| Trocar exercício vale só para aquele treino | Máquina ocupada não deve mudar a ficha |
+
+## Técnica
+
+| Decisão | Por quê |
+|---|---|
+| PWA (site instalado), não app da App Store | Sem conta de desenvolvedor (US$ 99/ano), sem revisão da Apple, atualiza a cada push |
+| React + TypeScript + Vite + Tailwind | Comuns, bem documentados, fáceis de manter por qualquer sessão futura |
+| IndexedDB via Dexie (não localStorage) | localStorage tem limite pequeno e grava tudo de uma vez; IndexedDB tem transações e guarda fotos |
+| Gravação por diferença com immer | Grava só o que mudou, mais rápido e com menos risco de corromper |
+| Dados ilegíveis vão para quarentena, nunca sobrescritos | Um bug de leitura não pode virar perda de dados |
+| Até 10 cópias internas antes de ações destrutivas | Desfazer importação, restauração ou edição errada sem depender do backup |
+| Versões do banco só são acrescentadas | Editar uma versão antiga do Dexie quebra quem ainda está nela |
+| Chave antiga `gymapp:v1` do localStorage preservada | Se a migração tiver um bug, o original continua lá |
+| Commits só no nome do dono | O projeto é dele; o histórico deve refletir isso |
+| Trabalho em branch + PR, merge pelo dono | Cada push na `main` publica no iPhone; o dono controla o que entra |

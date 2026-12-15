@@ -1,0 +1,55 @@
+# GymApp — instruções para sessões do Claude
+
+App pessoal de musculação (PWA) de um único usuário, o dono do repositório (`jlpontes`).
+Ele **não programa**: você toma as decisões técnicas, explica tudo em **português simples**
+e pede confirmação antes de qualquer coisa que não dê para desfazer.
+
+- Aparelho: só iPhone 17 Pro Max, app instalado na Tela de Início a partir de https://jlpontes.github.io/gymapp/
+- Rotina: musculação 3x por semana, fichas A/B/C. Relógio Garmin Vivoactive 5 (vibra pelo atalho `GymTimer`).
+- Dados: **só no iPhone** (IndexedDB). Não existe servidor nem cópia na nuvem além do backup JSON que ele exporta.
+
+## Regras invioláveis
+
+1. **Commits só no nome dele**: `jlpontes <139810072+jlpontes@users.noreply.github.com>`.
+   Sem `Co-Authored-By`, sem linhas de sessão, sem menção ao Claude na mensagem do commit.
+   Configure antes do primeiro commit:
+   `git config user.name jlpontes && git config user.email 139810072+jlpontes@users.noreply.github.com`
+2. **Nunca perder dados.** Qualquer mudança no formato dos dados exige, juntos:
+   - subir `SCHEMA_VERSION` em `src/types.ts`;
+   - um passo novo em `src/db/migrate.ts` (`vNtoVN+1`), encadeado em `migrateData`;
+   - se mudar tabelas/índices, um `db.version(n)` **novo** em `src/db/db.ts` (nunca editar versões antigas);
+   - um teste de migração com um exemplo de dados da versão anterior (exemplos antigos nunca são editados);
+   - cópia interna antes de migrar (já feita por `loadAll`; não remova).
+   Detalhes em `docs/DADOS.md`.
+3. **Pergunte antes de**: tornar o repositório privado, trocar hospedagem ou endereço do app
+   (muda a origem e os dados do iPhone ficam para trás sem backup), apagar branches,
+   reescrever histórico (`force push`, `rebase` de algo publicado), adicionar qualquer serviço externo.
+4. **Trabalhe em branch e abra PR.** Ele aprova e faz o merge. Cada push na `main` publica o app.
+5. **Sem IA por enfeite.** "Analisar com Claude" só copia texto para colar (`src/lib/coach.ts`).
+   Não chame API nenhuma, a menos que ele peça.
+6. **Antes de dizer que terminou**, rode e mostre o resultado de:
+   `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` (e `npm run e2e` quando existir).
+
+## Comandos
+
+```bash
+npm ci            # instala exatamente o que está no package-lock
+npm run dev       # servidor local
+npm test          # testes de lógica, banco e domínio (vitest + fake-indexeddb)
+npx tsc -b        # checagem de tipos
+npm run lint      # oxlint
+npm run build     # tsc + vite build -> dist/
+```
+
+## Convenções
+
+- Stack: Vite 8, React 19, TypeScript 7, Tailwind 4, vite-plugin-pwa (`registerType: 'prompt'`), Dexie 4, immer, vitest, oxlint.
+- Camadas (ver `docs/ARQUITETURA.md`): `types.ts` → `db/` → `domain/` e `lib/` (funções puras) → `store.tsx` → `screens/` e `components/`.
+  Regra de negócio vai em `lib/` ou `domain/`, com teste; telas não calculam progressão.
+- Estado muda só via `update(draft => ...)` do store (immer). A gravação é automática e por diferença.
+- Antes de qualquer ação destrutiva para o usuário, chame `checkpoint('motivo')`.
+- Textos da interface e comentários em português. Nomes de código em inglês.
+- Alvos de toque com no mínimo 44 pt (`min-h-11`/`h-12`). O app é escuro e usado com uma mão, no meio da série.
+- O treino em andamento nunca pode ser interrompido: avisos de atualização só aparecem fora do treino.
+- Regras de progressão e decisões do dono estão em `docs/DECISOES.md`: não mude sem ele pedir.
+- Registre mudanças visíveis em `CHANGELOG.md`.
