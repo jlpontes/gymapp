@@ -1,14 +1,19 @@
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react'
 import { num, parseNum } from '../lib/format'
-import { IconCheck } from './icons'
+import { IconCheck, IconClose } from './icons'
+
+/*
+ * Peças comuns do visual. Cores, raios e tamanhos vêm dos tokens de src/index.css
+ * (bg-surface, text-muted, accent, rounded-card...). Mude lá para mudar em todas as telas.
+ */
 
 type Variant = 'primary' | 'ghost' | 'danger' | 'amber'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-emerald-500 text-black active:bg-emerald-400',
-  ghost: 'bg-neutral-800 text-white active:bg-neutral-700',
-  danger: 'bg-red-600/90 text-white active:bg-red-500',
-  amber: 'bg-amber-400 text-black active:bg-amber-300',
+  primary: 'bg-accent text-on-accent active:bg-accent-press',
+  ghost: 'bg-surface-2 text-fg active:bg-surface-3',
+  danger: 'bg-danger text-white active:bg-danger-press',
+  amber: 'bg-warning text-on-accent active:bg-warning-press',
 }
 
 export function Button({
@@ -19,22 +24,40 @@ export function Button({
   return (
     <button
       {...props}
-      className={`min-h-12 rounded-xl px-4 font-semibold transition-colors disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-12 rounded-control px-4 font-semibold transition-colors disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
     />
   )
 }
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-2xl bg-neutral-900 p-4 ring-1 ring-white/5 ${className}`}>{children}</section>
+type Tone = 'default' | 'accent' | 'warning' | 'danger' | 'info'
+
+const CARD_RING: Record<Tone, string> = {
+  default: 'ring-line',
+  accent: 'ring-accent/40',
+  warning: 'ring-warning/35',
+  danger: 'ring-danger/50',
+  info: 'ring-info/40',
 }
 
-export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'amber' | 'gray' }) {
-  const t = {
-    green: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/40',
-    amber: 'bg-amber-400/15 text-amber-300 ring-amber-400/40',
-    gray: 'bg-white/5 text-neutral-300 ring-white/10',
-  }[tone]
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${t}`}>{children}</span>
+/**
+ * Cartão. `tone` muda a cor da borda. Uma classe `ring-*` em `className` também vale
+ * (antes ela perdia para a borda padrão, conforme a ordem do CSS).
+ */
+export function Card({ children, className = '', tone = 'default' }: { children: ReactNode; className?: string; tone?: Tone }) {
+  const ring = /(^|\s)ring-(?!\d|inset)/.test(className) ? '' : CARD_RING[tone]
+  return <section className={`rounded-card bg-surface p-4 ring-1 ${ring} ${className}`}>{children}</section>
+}
+
+const BADGE: Record<'green' | 'amber' | 'gray' | 'red' | 'blue', string> = {
+  green: 'bg-accent/15 text-accent-fg ring-accent/40',
+  amber: 'bg-warning/15 text-warning-fg ring-warning/40',
+  gray: 'bg-white/5 text-neutral-300 ring-white/10',
+  red: 'bg-danger/15 text-danger-fg ring-danger/40',
+  blue: 'bg-info/15 text-info-fg ring-info/40',
+}
+
+export function Badge({ children, tone = 'green' }: { children: ReactNode; tone?: 'green' | 'amber' | 'gray' | 'red' | 'blue' }) {
+  return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-caption font-bold ring-1 ${BADGE[tone]}`}>{children}</span>
 }
 
 export function NumField({
@@ -70,6 +93,7 @@ export function NumField({
       type="text"
       inputMode={decimal ? 'decimal' : 'numeric'}
       enterKeyHint="done"
+      autoComplete="off"
       value={text}
       placeholder={placeholder}
       onFocus={(e) => e.currentTarget.select()}
@@ -78,7 +102,7 @@ export function NumField({
         setText(t)
         onChange(parseNum(t))
       }}
-      className={`h-12 shrink-0 rounded-xl bg-black text-center text-lg font-semibold text-white ring-1 ring-white/20 placeholder:text-neutral-600 outline-none focus:ring-2 focus:ring-emerald-500 ${className}`}
+      className={`h-12 min-w-0 shrink-0 rounded-control bg-field text-center text-lg font-semibold tabular-nums text-fg ring-1 ring-white/20 placeholder:text-faint outline-none focus:ring-2 focus:ring-accent ${className}`}
     />
   )
 }
@@ -88,8 +112,8 @@ export function CheckButton({ done, onClick, label }: { done: boolean; onClick: 
     <button
       aria-label={label ?? (done ? 'Desmarcar série' : 'Concluir série')}
       onClick={onClick}
-      className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-2xl font-black transition-colors ${
-        done ? 'bg-emerald-500 text-black' : 'bg-neutral-800 text-neutral-500 active:bg-neutral-700'
+      className={`grid h-12 w-12 shrink-0 place-items-center rounded-control text-2xl font-black transition-colors ${
+        done ? 'bg-accent text-on-accent' : 'bg-surface-2 text-subtle active:bg-surface-3'
       }`}
     >
       <IconCheck size={22} />
@@ -97,20 +121,30 @@ export function CheckButton({ done, onClick, label }: { done: boolean; onClick: 
   )
 }
 
+/**
+ * Folha que sobe de baixo. Respeita a Ilha Dinâmica (topo) e a barra de início (embaixo).
+ * Fecha tocando fora, no × ou com Esc (teclado externo).
+ */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/70" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-black/70 pt-[calc(env(safe-area-inset-top)+12px)]" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="mt-auto max-h-[92dvh] overflow-y-auto rounded-t-3xl bg-neutral-950 p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-white/10"
+        className="mx-auto mt-auto max-h-full w-full max-w-lg animate-sheet-in overflow-y-auto overscroll-contain rounded-t-sheet bg-sheet p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-line-strong"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation()
+            onClose()
+          }
+        }}
       >
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{title}</h2>
-          <button onClick={onClose} className="h-11 w-11 rounded-full bg-neutral-800 text-xl" aria-label="Fechar">
-            ×
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="min-w-0 text-title-3 font-bold">{title}</h2>
+          <button onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-2 text-muted active:bg-surface-3" aria-label="Fechar">
+            <IconClose size={20} />
           </button>
         </div>
         {children}
@@ -122,9 +156,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-neutral-400">{label}</span>
+      <span className="mb-1 block text-footnote font-medium text-muted">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-neutral-500">{hint}</span>}
+      {hint && <span className="mt-1 block text-caption text-subtle">{hint}</span>}
     </label>
   )
 }
@@ -147,13 +181,59 @@ export function Segmented<T extends string | number>({
           key={String(o.value)}
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-11 flex-1 rounded-xl text-sm font-bold ${
-            value === o.value ? 'bg-amber-400 text-black' : 'bg-neutral-800 text-neutral-300'
+          className={`h-11 min-w-0 flex-1 truncate rounded-control px-1 text-control font-bold transition-colors ${
+            value === o.value ? 'bg-warning text-on-accent' : 'bg-surface-2 text-neutral-300 active:bg-surface-3'
           }`}
         >
           {o.label}
         </button>
       ))}
+    </div>
+  )
+}
+
+/** Título pequeno de seção (MAIÚSCULAS), com ação opcional à direita. */
+export function SectionTitle({ children, action, tone = 'muted' }: { children: ReactNode; action?: ReactNode; tone?: 'muted' | 'accent' }) {
+  return (
+    <div className="mb-1.5 flex items-center justify-between gap-2 px-1">
+      <h2 className={`text-caption font-bold uppercase tracking-wider ${tone === 'accent' ? 'text-accent-fg' : 'text-subtle'}`}>{children}</h2>
+      {action}
+    </div>
+  )
+}
+
+/** Lista agrupada (estilo Ajustes do iPhone): linhas separadas por um fio, num cartão só. */
+export function ListGroup({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line ${className}`}>{children}</div>
+}
+
+/**
+ * Estado vazio que ensina: o que vai aparecer aqui e o que fazer agora.
+ * Ex: <EmptyState icon={IconCalendar} title="Nenhum treino ainda" action={<Button>Começar</Button>}>…</EmptyState>
+ */
+export function EmptyState({
+  icon: Icon,
+  title,
+  children,
+  action,
+  className = '',
+}: {
+  icon?: ComponentType<{ size?: number; className?: string }>
+  title: string
+  children?: ReactNode
+  action?: ReactNode
+  className?: string
+}) {
+  return (
+    <div className={`flex flex-col items-center gap-2 rounded-card border border-dashed border-line-strong px-5 py-6 text-center ${className}`}>
+      {Icon && (
+        <span className="mb-1 grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-accent-fg" aria-hidden>
+          <Icon size={24} />
+        </span>
+      )}
+      <p className="text-headline font-semibold">{title}</p>
+      {children && <div className="max-w-sm text-footnote text-muted">{children}</div>}
+      {action && <div className="mt-2 w-full">{action}</div>}
     </div>
   )
 }

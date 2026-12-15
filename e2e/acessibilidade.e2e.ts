@@ -79,3 +79,77 @@ test('todas as telas passam na revisão de acessibilidade', async ({ page }) => 
   await page.getByRole('button', { name: 'Salvar' }).click()
   await audit(page, 'Resumo do treino')
 })
+
+/** Nada pode sair pela lateral da tela (440 pt) nem quebrar a linha de uma série. */
+async function fitsWidth(page: Page, screen: string) {
+  await page.waitForTimeout(200)
+  const problems = await page.evaluate(() => {
+    const out: string[] = []
+    const vw = window.innerWidth
+    if (document.documentElement.scrollWidth > vw) out.push(`página com ${document.documentElement.scrollWidth}px de largura`)
+    for (const el of document.querySelectorAll<HTMLElement>('button, input, select, [role="button"]')) {
+      if (el.closest('.sr-only') || el.classList.contains('sr-only')) continue
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30)
+      if (r.left < -1 || r.right > vw + 1) out.push(`fora da tela: "${name}"`)
+      // texto maior que o próprio botão (sem reticências de propósito)
+      if (el.tagName === 'BUTTON' && getComputedStyle(el).textOverflow !== 'ellipsis' && el.scrollWidth > el.clientWidth + 2) out.push(`texto vaza do botão: "${name}"`)
+    }
+    // cada linha de série (onde está o campo de carga) continua numa linha só
+    for (const input of document.querySelectorAll<HTMLElement>('input[aria-label="Carga"]')) {
+      let row = input.parentElement
+      while (row && !(getComputedStyle(row).display === 'flex' && getComputedStyle(row).flexDirection === 'row' && row.getBoundingClientRect().width > 300)) row = row.parentElement
+      if (!row) continue
+      const top = row.getBoundingClientRect().top
+      for (const child of row.children) {
+        const r = child.getBoundingClientRect()
+        if (r.height > 0 && r.top - top > 40) out.push(`linha da série quebrou: "${(child.textContent ?? '').trim().slice(0, 20)}"`)
+      }
+    }
+    return [...new Set(out)]
+  })
+  expect(problems, `${screen}: layout com texto maior`).toEqual([])
+}
+
+for (const scale of ['1.15', '1.3']) {
+  test(`texto maior do iPhone (${Math.round(Number(scale) * 100)}%): telas e treino cabem na largura`, async ({ page }) => {
+    test.setTimeout(90_000)
+    // mesmo caminho do Dynamic Type: a escala vira --font-scale (ver src/lib/device.ts)
+    await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await openApp(page)
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--font-scale').trim())).toBe(scale)
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    await page.locator('input[type=file]').setInputFiles(fixture('backup-formato3-app-v4.json'))
+    await page.getByRole('button', { name: 'Substituir tudo pelo arquivo' }).click()
+    await expect(page.getByText('Backup restaurado.')).toBeVisible()
+    await fitsWidth(page, 'Ajustes')
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    if (await page.getByRole('button', { name: 'Descartar treino' }).isVisible()) {
+      await page.getByRole('button', { name: 'Descartar treino' }).click()
+      await page.getByRole('button', { name: 'Descartar', exact: true }).click()
+    }
+    await fitsWidth(page, 'Hoje')
+    for (const tab of ['Progresso', 'Histórico', 'Rotina']) {
+      await page.getByRole('button', { name: tab, exact: true }).click()
+      await fitsWidth(page, tab)
+    }
+    for (const seg of ['Exercícios', 'Corpo', 'Jornada']) {
+      await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+      await page.getByRole('button', { name: seg, exact: true }).click()
+      await fitsWidth(page, `Progresso · ${seg}`)
+    }
+    await page.getByRole('button', { name: 'Hoje', exact: true }).click()
+    await page.getByRole('button', { name: /Treino A — Ombros e Tronco/ }).click()
+    await fitsWidth(page, 'Treino · Cluster')
+    await page.getByRole('button', { name: /^Bloco 1 da série 1,/ }).click()
+    await fitsWidth(page, 'Treino · com timer')
+    await audit(page, `Treino com texto ${scale}`)
+    await skipTimer(page)
+    // cada bloco do treino (supersérie, Myo-Reps)
+    for (const b of [2, 3]) {
+      await page.getByRole('button', { name: new RegExp(`^${b}/3:`) }).click()
+      await fitsWidth(page, `Treino · bloco ${b}`)
+    }
+  })
+}

@@ -21,7 +21,7 @@ export function RecoveryScreen({ error, quarantineId, onRecovered }: { error: st
       <h1 className="text-2xl font-black">Seus dados precisam de atenção</h1>
       <Card className="space-y-2">
         <p>O GymApp não conseguiu ler os dados salvos. <b>Nada foi apagado</b>: uma cópia exata foi guardada no aparelho.</p>
-        <p className="text-sm text-neutral-500">Detalhe técnico: {error}</p>
+        <p className="text-footnote text-subtle">Detalhe técnico: {error}</p>
       </Card>
       <Button variant="primary" className="w-full" onClick={downloadRaw}>1. Salvar os dados originais (arquivo)</Button>
       <Button className="w-full" onClick={() => fileRef.current?.click()}>2. Restaurar de um backup</Button>
@@ -44,7 +44,7 @@ export function RecoveryScreen({ error, quarantineId, onRecovered }: { error: st
         }}
       />
       {!confirmFresh ? (
-        <button className="w-full py-3 text-sm text-neutral-400" onClick={() => setConfirmFresh(true)}>
+        <button className="w-full py-3 text-footnote text-muted" onClick={() => setConfirmFresh(true)}>
           Começar do zero
         </button>
       ) : (
@@ -60,8 +60,8 @@ export function RecoveryScreen({ error, quarantineId, onRecovered }: { error: st
           Confirmar: começar do zero (a cópia dos dados originais continua guardada)
         </Button>
       )}
-      {msg && <p className="text-sm text-amber-300">{msg}</p>}
-      <p className="text-xs text-neutral-600">Dica: mande o arquivo do passo 1 para o Claude no chat do projeto para tentar recuperar.</p>
+      {msg && <p className="text-footnote text-warning-fg">{msg}</p>}
+      <p className="text-caption text-faint">Dica: mande o arquivo do passo 1 para o Claude no chat do projeto para tentar recuperar.</p>
     </div>
   )
 }

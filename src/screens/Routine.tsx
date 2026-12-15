@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { Button, Card, Segmented, Sheet } from '../components/ui'
+import { Button, Card, EmptyState, ListGroup, SectionTitle, Segmented, Sheet } from '../components/ui'
+import { IconChevron, IconLayers } from '../components/icons'
 import { PageHeader } from '../components/PageHeader'
 import { LibraryPanel } from '../components/LibraryPanel'
 import { Workouts } from './Workouts'
@@ -75,16 +76,16 @@ function Versions() {
   return (
     <div className="space-y-4">
       <Card className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">Versão atual</p>
+        <p className="text-caption font-bold uppercase tracking-wider text-accent-fg">Versão atual</p>
         <p className="text-xl font-black">{currentName}</p>
-        <p className="text-sm text-neutral-400">
+        <p className="text-footnote text-muted">
           Desde {dateLabel(startedAt)} · {weeks} semana{weeks > 1 ? 's' : ''} · {sessionsIn(startedAt, Infinity)} treinos
         </p>
         {!creating ? (
           <Button className="mt-2 w-full" onClick={() => setCreating(true)}>Nova versão da ficha</Button>
         ) : (
           <div className="space-y-2 pt-2">
-            <p className="text-sm text-neutral-300">
+            <p className="text-footnote text-soft">
               A ficha atual fica guardada aqui. As fichas continuam iguais para você editar. Histórico e progresso dos exercícios não mudam.
             </p>
             <input
@@ -92,7 +93,7 @@ function Versions() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={`Ficha ${state.routines.length + 2}`}
-              className="h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500"
+              className="h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none focus:ring-2 focus:ring-accent"
             />
             <div className="flex gap-2">
               <Button className="flex-1" onClick={() => setCreating(false)}>Cancelar</Button>
@@ -103,41 +104,42 @@ function Versions() {
       </Card>
 
       {state.routines.length === 0 ? (
-        <p className="px-1 text-sm text-neutral-500">
-          Quando você trocar de ficha (a cada 6 a 12 semanas, por exemplo), crie uma nova versão. A anterior fica guardada e aparece na linha do tempo.
-        </p>
+        <EmptyState icon={IconLayers} title="Nenhuma versão anterior">
+          Quando trocar de ficha (a cada 6 a 12 semanas, por exemplo), toque em Nova versão da ficha. A atual fica guardada aqui e
+          aparece na linha do tempo; o histórico dos exercícios não muda.
+        </EmptyState>
       ) : (
         <section>
-          <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">Anteriores</h2>
-          <div className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/5">
+          <SectionTitle>Anteriores</SectionTitle>
+          <ListGroup>
             {[...state.routines].reverse().map((v) => (
               <button key={v.id} onClick={() => setViewing(v)} className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2.5 text-left active:bg-white/5">
                 <span>
                   <span className="block font-semibold">{v.name}</span>
-                  <span className="block text-xs text-neutral-500">{dateLabel(v.startedAt)} → {dateLabel(v.endedAt)} · {sessionsIn(v.startedAt, v.endedAt)} treinos</span>
+                  <span className="block text-caption text-subtle">{dateLabel(v.startedAt)} → {dateLabel(v.endedAt)} · {sessionsIn(v.startedAt, v.endedAt)} treinos</span>
                 </span>
-                <span className="text-sm text-neutral-500">ver</span>
+                <IconChevron size={18} className="shrink-0 text-faint" />
               </button>
             ))}
-          </div>
+          </ListGroup>
         </section>
       )}
 
       {viewing && (
         <Sheet title={viewing.name} onClose={() => setViewing(null)}>
-          <p className="-mt-2 mb-4 text-sm text-neutral-400">{dateLabel(viewing.startedAt)} → {dateLabel(viewing.endedAt)}</p>
+          <p className="-mt-2 mb-4 text-footnote text-muted">{dateLabel(viewing.startedAt)} → {dateLabel(viewing.endedAt)}</p>
           <div className="space-y-3">
             {viewing.workouts.map((w) => (
-              <div key={w.id} className="rounded-xl bg-neutral-900 p-3">
+              <div key={w.id} className="rounded-control bg-surface p-3">
                 <p className="mb-1 font-bold">{w.name}</p>
                 {w.blocks.flatMap((b) => b.exercises).map((e, i) => (
-                  <p key={i} className="text-sm text-neutral-300">{e.name} <span className="text-neutral-500">· {prescription(e)}</span></p>
+                  <p key={i} className="text-footnote text-soft">{e.name} <span className="text-subtle">· {prescription(e)}</span></p>
                 ))}
               </div>
             ))}
           </div>
           <Button className="mt-5 w-full" onClick={() => void restore(viewing)}>Voltar a usar esta ficha</Button>
-          <p className="mt-2 text-xs text-neutral-500">A ficha atual é guardada antes, como uma versão.</p>
+          <p className="mt-2 text-caption text-subtle">A ficha atual é guardada antes, como uma versão.</p>
         </Sheet>
       )}
     </div>

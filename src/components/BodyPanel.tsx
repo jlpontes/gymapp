@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
-import { Button, Card, Field, NumField, Sheet } from './ui'
+import { Button, Card, EmptyState, Field, ListGroup, NumField, SectionTitle, Sheet } from './ui'
+import { IconRuler, IconWeight } from './icons'
 import { TrendChart } from './TrendChart'
 import { movingAverage } from '../domain/trend'
 import { PhotosCard } from './Photos'
@@ -60,11 +61,11 @@ export function QuickWeight({ compact = false }: { compact?: boolean }) {
     <Card className="flex items-center gap-3 !py-3">
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{saved ? 'Peso salvo ✓' : 'Peso de hoje'}</p>
-        <p className="text-xs text-neutral-500">{today ? `Registrado: ${num(today.weight!)} kg` : 'Em jejum, de preferência. Opcional.'}</p>
+        <p className="text-caption text-subtle">{today ? `Registrado: ${num(today.weight!)} kg` : 'Em jejum, de preferência. Opcional.'}</p>
       </div>
       {state.settings.healthPaste && v == null && (
         <button
-          className="h-12 rounded-xl px-2 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/40"
+          className="h-12 rounded-control px-2 text-caption font-semibold text-info-fg ring-1 ring-info/40"
           onClick={async () => {
             const t = await navigator.clipboard.readText().catch(() => '')
             const m = t.match(/\d{2,3}(?:[.,]\d+)?/)
@@ -100,7 +101,7 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
             type="date"
             value={toInputDate(e.date)}
             onChange={(ev) => ev.target.value && set({ date: fromInputDate(ev.target.value) })}
-            className="h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none"
+            className="h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none"
           />
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -114,7 +115,7 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
           ))}
         </div>
         <Field label="Nota">
-          <input value={e.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} className="h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none" />
+          <input value={e.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} className="h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none" />
         </Field>
         <Button
           variant="primary"
@@ -131,7 +132,7 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
           Salvar
         </Button>
         {exists && (
-          <button className="w-full min-h-11 text-sm text-red-400" onClick={() => { update((d) => { d.body = d.body.filter((x) => x.id !== e.id) }); onClose() }}>
+          <button className="w-full min-h-11 text-footnote text-danger-fg" onClick={() => { update((d) => { d.body = d.body.filter((x) => x.id !== e.id) }); onClose() }}>
             Excluir registro
           </button>
         )}
@@ -171,8 +172,8 @@ export function BodyPanel() {
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="font-bold">Peso</h2>
           {lastAvg && (
-            <p className="text-sm text-neutral-400">
-              média 7d <b className="text-white">{num(lastAvg.v)} kg</b>
+            <p className="text-footnote text-muted">
+              média 7d <b className="text-fg">{num(lastAvg.v)} kg</b>
               {avg4w && <> · 4 sem {delta(lastAvg.v, avg4w.v)}</>}
             </p>
           )}
@@ -180,27 +181,34 @@ export function BodyPanel() {
         {recent.length ? (
           <>
             <TrendChart points={recent} avg={recentAvg} />
-            <p className="mt-1 text-xs text-neutral-500">Pontos: pesagens. Linha: média de 7 dias, que tira o sobe e desce de água e sal. Últimos 90 dias.</p>
+            <p className="mt-1 text-caption text-subtle">Pontos: pesagens. Linha: média de 7 dias, que tira o sobe e desce de água e sal. Últimos 90 dias.</p>
           </>
         ) : (
-          <p className="text-sm text-neutral-500">Registre o peso algumas vezes por semana. O gráfico mostra a média de 7 dias, que é o número que importa.</p>
+          <EmptyState icon={IconWeight} title="Sem pesagens nos últimos 90 dias" className="!border-0 !px-2 !py-3">
+            Digite o peso em Peso de hoje, acima, 2 ou 3 vezes por semana (em jejum). Depois de alguns dias aparece aqui a média de 7 dias,
+            que é o número que importa.
+          </EmptyState>
         )}
       </Card>
 
       <Card className="space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Medidas</h2>
-          <button className="-my-2 min-h-11 px-1 text-sm font-semibold text-emerald-400" onClick={() => setEditing({ id: crypto.randomUUID(), date: dayStart(Date.now()) })}>
+          <button className="-my-2 min-h-11 px-1 text-footnote font-semibold text-accent-fg" onClick={() => setEditing({ id: crypto.randomUUID(), date: dayStart(Date.now()) })}>
             + Registrar
           </button>
         </div>
-        {measureRows.length === 0 && <p className="text-sm text-neutral-500">Fita métrica a cada 2 a 4 semanas: cintura, peito, braço, coxa e quadril.</p>}
+        {measureRows.length === 0 && (
+          <EmptyState icon={IconRuler} title="Nenhuma medida ainda" className="!border-0 !px-2 !py-3">
+            Com uma fita métrica, a cada 2 a 4 semanas: cintura, peito, braço, coxa e quadril. Toque em + Registrar para anotar.
+          </EmptyState>
+        )}
         {measureRows.map((r) => (
-          <div key={r.key} className="flex items-baseline justify-between text-sm">
-            <span className="text-neutral-300">{r.label}</span>
+          <div key={r.key} className="flex items-baseline justify-between text-footnote">
+            <span className="text-soft">{r.label}</span>
             <span className="tabular-nums">
               <b>{num(r.last!)} cm</b>
-              <span className="ml-2 text-neutral-500">{delta(r.last, r.first)} desde o início</span>
+              <span className="ml-2 text-subtle">{delta(r.last, r.first)} desde o início</span>
             </span>
           </div>
         ))}
@@ -210,18 +218,18 @@ export function BodyPanel() {
 
       {entries.length > 0 && (
         <section>
-          <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">Registros</h2>
-          <div className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/5">
+          <SectionTitle>Registros</SectionTitle>
+          <ListGroup>
             {entries.slice(0, 60).map((e) => (
               <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2 text-left active:bg-white/5">
-                <span className="text-sm text-neutral-400">{dateLabel(e.date)}</span>
-                <span className="truncate text-sm">
+                <span className="shrink-0 text-footnote text-muted">{dateLabel(e.date)}</span>
+                <span className="min-w-0 truncate text-footnote">
                   {e.weight != null && <b>{num(e.weight)} kg</b>}
                   {MEASURES.filter((m) => e[m.key] != null).map((m) => ` · ${m.label.toLowerCase()} ${num(e[m.key]!)}`).join('')}
                 </span>
               </button>
             ))}
-          </div>
+          </ListGroup>
         </section>
       )}
 

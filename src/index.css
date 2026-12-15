@@ -1,18 +1,134 @@
 @import "tailwindcss";
 
+/*
+ * Tokens do visual (um lugar só). Use os nomes semânticos nas telas:
+ *   fundos: bg-bg, bg-surface (cartão), bg-surface-2 (botão neutro, campo), bg-surface-3 (pressionado), bg-sheet
+ *   texto:  text-fg, text-soft, text-muted, text-subtle, text-faint (todos com contraste ≥ 4,5:1 sobre o fundo)
+ *   cores:  accent (verde: ação principal, feito), warning (âmbar: descanso, atenção),
+ *           danger (vermelho: apagar, erro), info (azul: isometria, Saúde). "-fg" = versão para texto e ícone.
+ *   raios:  rounded-control (botão, campo), rounded-card (cartão), rounded-sheet (folha de baixo)
+ *   texto:  text-caption, text-footnote, text-control, text-body, text-headline, text-title-3, text-title-2, text-title, text-display
+ * Todos os tamanhos de texto acompanham o Tamanho do Texto do iPhone (--font-scale, ver src/lib/device.ts).
+ */
+
 /* Cinzas de texto secundário mais claros: contraste ≥ 4,5:1 sobre o fundo escuro (WCAG AA). */
 @theme {
   --color-neutral-400: #b3b3b3;
   --color-neutral-500: #9e9e9e;
   --color-neutral-600: #8c8c8c;
+
+  /* Tamanho do texto: a escala do Tailwind multiplicada pelo Tamanho do Texto do iPhone (0,9 a 1,3).
+     O espaçamento (rem) não muda: botões e campos ficam do mesmo tamanho e as linhas não quebram. */
+  --text-xs: calc(0.75rem * var(--font-scale, 1));
+  --text-sm: calc(0.875rem * var(--font-scale, 1));
+  --text-base: calc(1rem * var(--font-scale, 1));
+  --text-lg: calc(1.125rem * var(--font-scale, 1));
+  --text-xl: calc(1.25rem * var(--font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--font-scale, 1));
+  --text-4xl: calc(2.25rem * var(--font-scale, 1));
+  /* números grandes (timer) crescem menos: já são grandes e precisam caber na barra */
+  --text-5xl: calc(3rem * min(var(--font-scale, 1), 1.1));
+}
+
+/* Tokens semânticos. "static": sempre viram variáveis CSS, então gráficos SVG podem usar var(--color-accent). */
+@theme static {
+  --color-bg: #0a0a0a;
+  --color-surface: #171717;
+  --color-surface-2: #262626;
+  --color-surface-3: #404040;
+  --color-sheet: #0a0a0a;
+  --color-field: #000000;
+  --color-line: rgb(255 255 255 / 0.06);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  --color-fg: #ffffff;
+  --color-soft: #d4d4d4;
+  --color-muted: #b3b3b3;
+  --color-subtle: #9e9e9e;
+  --color-faint: #8c8c8c;
+
+  --color-accent: #10b981;
+  --color-accent-press: #34d399;
+  --color-accent-fg: #34d399;
+  --color-on-accent: #000000;
+  --color-success: #10b981;
+  --color-success-fg: #34d399;
+  --color-warning: #fbbf24;
+  --color-warning-press: #fcd34d;
+  --color-warning-fg: #fcd34d;
+  --color-danger: #dc2626;
+  --color-danger-press: #ef4444;
+  --color-danger-fg: #f87171;
+  --color-info: #38bdf8;
+  --color-info-fg: #7dd3fc;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-sheet: 1.5rem;
+
+  /* Escala de tipo (nomes do iOS). */
+  --text-caption: var(--text-xs);
+  --text-caption--line-height: calc(1 / 0.75);
+  --text-footnote: var(--text-sm);
+  --text-footnote--line-height: calc(1.25 / 0.875);
+  --text-body: var(--text-base);
+  --text-body--line-height: 1.5;
+  --text-headline: var(--text-lg);
+  --text-headline--line-height: calc(1.75 / 1.125);
+  --text-title-3: var(--text-xl);
+  --text-title-3--line-height: calc(1.75 / 1.25);
+  --text-title-2: var(--text-2xl);
+  --text-title-2--line-height: calc(2 / 1.5);
+  --text-title: calc(1.75rem * min(var(--font-scale, 1), 1.15));
+  --text-title--line-height: 1.25;
+  --text-display: var(--text-5xl);
+  /* rótulos de controles lado a lado (abas segmentadas): crescem até 115% para não cortar */
+  --text-control: calc(0.875rem * min(var(--font-scale, 1), 1.15));
+  --text-control--line-height: 1.25;
+  --text-display--line-height: 1;
+
+  /* Transições discretas (somem com "Reduzir movimento"). */
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes sheet-in {
+    from { transform: translateY(24px); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}
+
+:root {
+  --font-scale: 1;
+  color-scheme: dark;
 }
 
 html, body {
-  background: #0a0a0a;
-  color: #fff;
+  background: var(--color-bg);
+  color: var(--color-fg);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
-body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-size: var(--text-base);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-input, select { font-size: 16px; } /* evita zoom no iOS */
+/* Pelo menos 16 px: abaixo disso o iPhone dá zoom ao tocar no campo. Cresce com o Tamanho do Texto. */
+input, select, textarea { font-size: max(16px, var(--text-base)); }
+
+/* "Reduzir movimento" do iPhone: sem animações nem transições. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

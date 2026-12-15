@@ -73,3 +73,21 @@ export const IconCamera = (p: P) => (
 export const IconGrip = (p: P) => (
   <svg {...base(p)}><path d="M4 8h16" /><path d="M4 12h16" /><path d="M4 16h16" /></svg>
 )
+export const IconClose = (p: P) => (
+  <svg {...base(p)}><path d="M6 6l12 12M18 6 6 18" /></svg>
+)
+export const IconTrash = (p: P) => (
+  <svg {...base(p)}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+)
+export const IconRuler = (p: P) => (
+  <svg {...base(p)}><rect x="2" y="8" width="20" height="8" rx="2" /><path d="M6 8v3M10 8v4M14 8v3M18 8v4" /></svg>
+)
+export const IconLayers = (p: P) => (
+  <svg {...base(p)}><path d="m12 3 9 5-9 5-9-5Z" /><path d="m3 13 9 5 9-5" /></svg>
+)
+export const IconText = (p: P) => (
+  <svg {...base(p)}><path d="M3 19 8 6l5 13M4.8 15h6.4" /><path d="M14 19l3.5-8 3.5 8M15 17h5" /></svg>
+)
+export const IconInfo = (p: P) => (
+  <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+)
