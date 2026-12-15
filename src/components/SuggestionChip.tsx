@@ -45,7 +45,7 @@ export function SuggestionChip({ log, onApply }: { log: ExerciseLog; onApply: ()
         {label}
       </button>
       <span className="text-xs text-neutral-400">
-        {s.reason}
+        {pr ? s.reason.replace(/\.$/, '') : s.reason}
         {s.weak ? ' · estimativa fraca' : ''}
         {pr && <> · <span aria-hidden>🏆 </span>{pr}</>}
       </span>

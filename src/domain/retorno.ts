@@ -145,11 +145,10 @@ function frequencyBefore(hist: HistPoint[], ts: number): number {
 export const offLabel = (days: number) => (days < 21 ? `${days} dias` : `${Math.floor(days / 7)} semanas`)
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
-function injuryWarning(ev: TimelineEvent, now: number): string {
+function injuryWarning(ev: TimelineEvent, now: number, first: boolean): string {
   const part = BODY_PART_SHORT[ev.bodyPart!]
-  return ev.clearedAt && now < ev.clearedAt
-    ? `Lesão (${part}) ainda não liberada: só com ok médico.`
-    : `Lesão (${part}): comece leve e pare se doer.`
+  if (ev.clearedAt && now < ev.clearedAt) return `Lesão (${part}) ainda não liberada: só com ok médico.`
+  return first ? `Lesão (${part}): comece leve e pare se doer.` : `Lesão (${part}): pare se doer.`
 }
 
 /**
@@ -188,7 +187,7 @@ export function returnSuggestion(def: Exercise, ctx: SuggestContext): LoadSugges
     const what = injNow
       ? `Lesão (${BODY_PART_SHORT[injNow.bodyPart!]}${injNow.immobilized ? ', imobilizada' : ''}) + ${offLabel(offNow)}`
       : fullStop >= offNow ? `${offLabel(offNow)} parado` : `${offLabel(Math.floor((ctx.now - last.ts) / DAY))} sem este exercício`
-    if (injNow) warnings.push(injuryWarning(injNow, ctx.now))
+    if (injNow) warnings.push(injuryWarning(injNow, ctx.now, true))
     const light = offNow > R.fewerSetsAfterDays
     if (light) warnings.push('1ª semana: faça 1 série a menos.')
     return {
@@ -236,10 +235,10 @@ export function returnSuggestion(def: Exercise, ctx: SuggestContext): LoadSugges
     next = current + Math.max(inc, Math.floor(round2(step / inc)) * inc)
   } else next = current + inc
   next = round2(Math.min(next, ramp.reference))
-  if (ramp.inj) warnings.push(injuryWarning(ramp.inj, ctx.now))
+  if (ramp.inj) warnings.push(injuryWarning(ramp.inj, ctx.now, false))
   const reason =
     next >= ramp.reference ? `De volta aos ${num(ramp.reference)} kg de antes da pausa.`
-    : easy ? `Volta da pausa: rumo aos ${num(ramp.reference)} kg de antes (treino ${done + 1} de ~${Math.max(expected, done + 1)}).`
+    : easy ? `Volta: rumo aos ${num(ramp.reference)} kg de antes (treino ${done + 1} de ~${Math.max(expected, done + 1)}).`
     : `Bateu a meta: +${num(next - current)} kg rumo aos ${num(ramp.reference)} kg de antes.`
   return { load: next, source: 'return', reason, ...(warnings.length ? { warning: warnings.join(' ') } : {}) }
 }
