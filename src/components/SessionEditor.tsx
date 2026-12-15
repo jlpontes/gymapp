@@ -27,11 +27,11 @@ export function SessionEditor({ sessionId }: { sessionId: string }) {
     <div className="space-y-4">
       {session.blocks.map((b, bi) =>
         b.exercises.map((e, ei) => (
-          <div key={`${bi}-${ei}`} className="space-y-2 rounded-xl bg-neutral-900 p-3">
+          <div key={`${bi}-${ei}`} className="space-y-2 rounded-control bg-surface p-3">
             <p className="font-semibold">{e.def.name}</p>
             {e.sets.map((s, si) => (
               <div key={si} className="flex items-center gap-2">
-                <span className="w-10 shrink-0 text-xs font-bold text-neutral-400">
+                <span className="w-10 shrink-0 text-caption font-bold text-muted">
                   {e.def.type === 'myo' ? (si === 0 ? 'Ativ.' : `M${si}`) : `S${si + 1}`}
                 </span>
                 {e.def.type !== 'isometric' && (
@@ -45,6 +45,7 @@ export function SessionEditor({ sessionId }: { sessionId: string }) {
                     {e.def.miniBlocks.map((r, mi) => (
                       <button
                         key={mi}
+                        aria-pressed={!!s.blocks?.[mi]}
                         onClick={() =>
                           edit(bi, ei, (l) => {
                             const blocks = l.sets[si].blocks ?? l.def.miniBlocks.map(() => false)
@@ -53,7 +54,7 @@ export function SessionEditor({ sessionId }: { sessionId: string }) {
                             l.sets[si].done = blocks.every(Boolean)
                           })
                         }
-                        className={`h-11 flex-1 rounded-full text-sm font-bold ${s.blocks?.[mi] ? 'bg-emerald-500 text-black' : 'border border-dashed border-emerald-500/50 text-emerald-300'}`}
+                        className={`h-11 flex-1 rounded-full text-footnote font-bold ${s.blocks?.[mi] ? 'bg-accent text-on-accent' : 'border border-dashed border-accent/50 text-accent-fg'}`}
                       >
                         {r}
                       </button>

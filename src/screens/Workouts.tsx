@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { Button, Card, Field, NumField, Sheet } from '../components/ui'
+import { Button, Card, EmptyState, Field, NumField, Sheet } from '../components/ui'
+import { IconBack, IconDumbbell, IconTrash } from '../components/icons'
 import { blankExercise, DEFAULT_INCREMENT, newId } from '../data/seed'
 import { EQUIPMENT_LABEL, prescription, TYPE_LABEL } from '../lib/format'
 import type { Equipment, Exercise, ExerciseType, LibraryExercise, Workout } from '../types'
@@ -11,7 +12,7 @@ import { upsertLibrary } from '../domain/library'
 import { moveItem } from '../lib/reorder'
 import { SortableList } from '../components/Sortable'
 
-const iconBtn = 'h-11 w-11 shrink-0 rounded-xl bg-neutral-800 text-base active:bg-neutral-700 disabled:opacity-30'
+const iconBtn = 'h-11 w-11 shrink-0 rounded-control bg-surface-2 text-base active:bg-surface-3 disabled:opacity-30'
 
 export function Workouts() {
   const { state, update } = useStore()
@@ -22,6 +23,12 @@ export function Workouts() {
 
   return (
     <div className="space-y-3">
+      {state.workouts.length === 0 && (
+        <EmptyState icon={IconDumbbell} title="Nenhuma ficha ainda">
+          Crie um treino para cada dia (A, B, C…) e adicione os exercícios com séries, reps e descanso. O app sugere o próximo
+          treino seguindo esta ordem.
+        </EmptyState>
+      )}
       <SortableList
         items={state.workouts}
         getKey={(w) => w.id}
@@ -33,7 +40,7 @@ export function Workouts() {
             {handle}
             <button className="min-h-12 min-w-0 flex-1 text-left" onClick={() => setEditingId(w.id)}>
               <span className="block truncate font-semibold">{w.name}</span>
-              <span className="block text-sm text-neutral-400">{w.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercícios · editar</span>
+              <span className="block text-footnote text-muted">{w.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercícios · editar</span>
             </button>
           </Card>
         )}
@@ -49,7 +56,7 @@ export function Workouts() {
       >
         + Novo treino
       </Button>
-      <p className="text-sm text-neutral-400">Arraste pela alça ☰ para mudar a ordem. A ordem define a sugestão de próximo treino.</p>
+      <p className="text-footnote text-muted">Arraste pela alça ☰ para mudar a ordem. A ordem define a sugestão de próximo treino.</p>
     </div>
   )
 }
@@ -66,11 +73,13 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
 
   return (
     <div className="space-y-4 pb-32">
-      <button onClick={onBack} className="h-11 font-semibold text-emerald-400">‹ Fichas</button>
+      <button onClick={onBack} className="-ml-2 flex h-11 items-center gap-0.5 pr-3 font-semibold text-accent-fg">
+        <IconBack size={22} /> Fichas
+      </button>
       <input
         value={workout.name}
         onChange={(e) => w((x) => { x.name = e.target.value })}
-        className="h-12 w-full rounded-xl bg-neutral-900 px-3 text-xl font-bold ring-1 ring-white/10 outline-none focus:ring-emerald-500"
+        className="h-12 w-full rounded-control bg-surface px-3 text-xl font-bold ring-1 ring-line-strong outline-none focus:ring-accent"
       />
 
       <SortableList
@@ -80,28 +89,30 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
         onMove={(from, to) => w((x) => moveItem(x.blocks, from, to))}
       >
       {(b, bi, handle) => (
-        <Card className={`space-y-3 ${b.exercises.length > 1 ? 'ring-amber-400/30' : ''}`}>
+        <Card className={`space-y-3 ${b.exercises.length > 1 ? 'ring-warning/30' : ''}`}>
           {b.exercises.map((e, ei) => (
-            <button key={e.id} onClick={() => setExEdit({ bi, ei })} className="block w-full rounded-xl bg-neutral-800/60 p-3 text-left active:bg-neutral-800">
+            <button key={e.id} onClick={() => setExEdit({ bi, ei })} className="block w-full rounded-xl bg-surface-2/60 p-3 text-left active:bg-surface-2">
               <p className="font-semibold">
-                {b.exercises.length > 1 && <span className="mr-1.5 text-amber-400">{ei === 0 ? 'A1' : 'A2'}</span>}
+                {b.exercises.length > 1 && <span className="mr-1.5 text-warning">{ei === 0 ? 'A1' : 'A2'}</span>}
                 {e.name || 'Sem nome'}
               </p>
-              <p className="text-sm text-neutral-400">{TYPE_LABEL[e.type]} · {prescription(e)}</p>
+              <p className="text-footnote text-muted">{TYPE_LABEL[e.type]} · {prescription(e)}</p>
             </button>
           ))}
           <div className="flex items-center gap-2">
             {handle}
-            <span className="text-sm text-neutral-400">Descanso</span>
+            <span className="text-footnote text-muted">Descanso</span>
             <NumField label="Descanso em segundos" value={b.rest} decimal={false} onChange={(v) => w((x) => { x.blocks[bi].rest = v ?? 0 })} className="!h-11 w-20 text-base" />
-            <span className="text-sm text-neutral-400">s</span>
+            <span className="text-footnote text-muted">s</span>
             <div className="flex-1" />
-            <button className={`${iconBtn} text-red-400`} aria-label="Remover exercício da ficha" onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>✕</button>
+            <button className={`${iconBtn} text-danger-fg`} aria-label="Remover exercício da ficha" onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>
+              <IconTrash size={20} className="mx-auto" />
+            </button>
           </div>
-          <div className="flex flex-wrap gap-2 text-sm">
+          <div className="flex flex-wrap gap-2 text-footnote">
             {b.exercises.length === 1 ? (
               <button
-                className="min-h-11 rounded-lg bg-neutral-800 px-3 text-amber-300"
+                className="min-h-11 rounded-control bg-surface-2 px-3 text-warning-fg"
                 onClick={() => {
                   w((x) => { x.blocks[bi].exercises.push(blankExercise({ name: 'Novo exercício' })) })
                   setExEdit({ bi, ei: 1 })
@@ -110,12 +121,13 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
                 + Transformar em supersérie
               </button>
             ) : (
-              <button className="min-h-11 rounded-lg bg-neutral-800 px-3 text-neutral-300" onClick={() => w((x) => { x.blocks[bi].exercises.pop() })}>
+              <button className="min-h-11 rounded-control bg-surface-2 px-3 text-soft" onClick={() => w((x) => { x.blocks[bi].exercises.pop() })}>
                 Desfazer supersérie
               </button>
             )}
             <button
-              className={`min-h-11 rounded-lg px-3 ${b.warmup ? 'bg-sky-500/20 text-sky-300' : 'bg-neutral-800 text-neutral-400'}`}
+              aria-pressed={!!b.warmup}
+              className={`min-h-11 rounded-control px-3 ${b.warmup ? 'bg-info/20 text-info-fg' : 'bg-surface-2 text-muted'}`}
               onClick={() => w((x) => { x.blocks[bi].warmup = !x.blocks[bi].warmup })}
             >
               Aquecimento {b.warmup ? '✓' : ''}
@@ -137,7 +149,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
       </Button>
 
       {!confirmDelete ? (
-        <button className="w-full py-3 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>Excluir este treino</button>
+        <button className="min-h-11 w-full py-3 text-footnote text-danger-fg" onClick={() => setConfirmDelete(true)}>Excluir este treino</button>
       ) : (
         <Button variant="danger" className="w-full" onClick={() => { update((d) => { d.workouts = d.workouts.filter((x) => x.id !== workout.id) }); onBack() }}>
           Confirmar exclusão (o histórico é mantido)
@@ -164,7 +176,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
 
 const TYPES: ExerciseType[] = ['traditional', 'cluster', 'myo', 'isometric']
 const EQUIPMENTS = Object.keys(EQUIPMENT_LABEL) as Equipment[]
-const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
+const input = 'h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none focus:ring-2 focus:ring-accent'
 
 function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onClose: () => void; onSave: (e: Exercise, lib: LibraryExercise) => void }) {
   const { state } = useStore()
@@ -192,7 +204,7 @@ function ExerciseEditor({ exercise, onClose, onSave }: { exercise: Exercise; onC
         <Field label="Tipo de série">
           <div className="grid grid-cols-2 gap-2">
             {TYPES.map((t) => (
-              <button key={t} onClick={() => set({ type: t })} className={`h-11 rounded-xl text-sm font-bold ${ex.type === t ? 'bg-emerald-500 text-black' : 'bg-neutral-800'}`}>
+              <button key={t} aria-pressed={ex.type === t} onClick={() => set({ type: t })} className={`h-11 rounded-control text-footnote font-bold ${ex.type === t ? 'bg-accent text-on-accent' : 'bg-surface-2 active:bg-surface-3'}`}>
                 {TYPE_LABEL[t]}
               </button>
             ))}
