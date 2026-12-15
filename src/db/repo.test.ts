@@ -4,9 +4,13 @@ import { produce } from 'immer'
 import { GymDB } from './db'
 import { addSnapshot, listSnapshots, loadAll, mergeStates, persistDiff, readSnapshot } from './repo'
 import { migrateData } from './migrate'
-import { buildSession } from '../lib/progress'
 import { seedWorkouts } from '../data/seed'
 import { initialState } from '../lib/defaults'
+import { buildSession } from '../domain/session'
+import { suggestContext } from '../domain/suggest'
+import type { Session as _S } from '../types'
+const ctxOf = (sessions: _S[]) => suggestContext({ sessions, library: [], events: [], meta: {} }, Date.now())
+
 
 let db: GymDB
 let n = 0
@@ -16,7 +20,7 @@ beforeEach(() => {
 
 /** Estado no formato v1 (localStorage), com uma sessão finalizada. */
 function legacyV1() {
-  const s = buildSession(seedWorkouts()[0], [])
+  const s = buildSession(seedWorkouts()[0], ctxOf([]))
   s.finishedAt = s.startedAt + 1000
   const legacy = s.blocks[0].exercises[0] as unknown as Record<string, unknown>
   delete legacy.suggestUp

@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest'
 import { seedWorkouts } from '../data/seed'
-import { buildLog, buildSession, setReps } from '../lib/progress'
+import { setReps } from '../lib/progress'
 import { buildLibrary, upsertLibrary } from './library'
 import { compare, entriesFor, isStagnant, prEvents, recordsOf, sessionsSincePR } from './signals'
 import { consistency, setsPerMuscle, weekStart, weeklyCounts } from './analytics'
 import { restStats } from './rest'
 import type { Session } from '../types'
+import { buildLog, buildSession } from './session'
+import { suggestContext } from './suggest'
+import type { Session as _S } from '../types'
+const ctxOf = (sessions: _S[]) => suggestContext({ sessions, library: [], events: [], meta: {} }, Date.now())
+
 
 const DAY = 86_400_000
 const base = new Date(2026, 10, 2, 9).getTime() // segunda, 2/11/2026
 
 /** Treino A com a mesma carga/reps no tradicional (supino inclinado). */
 function sessionA(ts: number, load: number, reps: number): Session {
-  const s = buildSession(seedWorkouts()[0], [])
+  const s = buildSession(seedWorkouts()[0], ctxOf([]))
   s.startedAt = ts
   s.finishedAt = ts + 3600_000
   for (const b of s.blocks)
@@ -88,7 +93,7 @@ describe('biblioteca', () => {
   it('troca de exercício busca a carga do novo exercício', () => {
     const prev = sessionA(base, 20, 8)
     const def = { ...seedWorkouts()[0].blocks[0].exercises[0], id: SUPINO, type: 'traditional' as const }
-    const log = buildLog(def, [prev])
+    const log = buildLog(def, ctxOf([prev]))
     expect(log.sets[0].load).toBe(20)
   })
 

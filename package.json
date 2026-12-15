@@ -9,7 +9,8 @@
     "lint": "oxlint --deny-warnings",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "capturas": "playwright test -c playwright.capturas.config.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",

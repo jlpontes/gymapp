@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
  * Localmente roda no Chromium. No CI roda também no WebKit, o motor do Safari.
  */
 const iphone = { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
-const PORT = 4173
+const PORT = Number(process.env.E2E_PORT ?? 4173)
 
 export default defineConfig({
   testDir: 'e2e',

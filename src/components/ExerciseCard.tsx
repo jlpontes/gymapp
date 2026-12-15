@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { BlockLog, ExerciseLog, SetLog } from '../types'
 import { LibraryPicker } from './LibraryPicker'
+import { SuggestionChip } from './SuggestionChip'
 import { Badge, CheckButton, NumField, Segmented, Sheet } from './ui'
 import { IconMinus, IconNote, IconPlay, IconPlus, IconSwap } from './icons'
 import { num, prescription, TYPE_LABEL } from '../lib/format'
@@ -43,18 +44,10 @@ export function ExerciseHeader({ log, tag, actions, showType = true }: { log: Ex
           <IconNote size={18} />
         </button>
       </div>
-      {(showType || log.suggestUp != null || metGoal(log)) && (
+      {(showType || log.suggestion != null || log.suggestUp != null || metGoal(log)) && (
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-neutral-400">
           {showType && <span>{TYPE_LABEL[def.type]} · {prescription(def)}</span>}
-          {log.suggestUp != null && !log.suggestApplied && (
-            <button
-              onClick={actions.applySuggestion}
-              className="min-h-11 rounded-full bg-emerald-500 px-4 text-sm font-bold text-black active:bg-emerald-400"
-            >
-              ▲ Subir para {num(log.suggestUp)} kg?
-            </button>
-          )}
-          {log.suggestApplied && <Badge>▲ Carga +{num(def.increment)} kg</Badge>}
+          <SuggestionChip log={log} onApply={actions.applySuggestion} />
           {metGoal(log) && <Badge>✓ Meta batida</Badge>}
         </div>
       )}

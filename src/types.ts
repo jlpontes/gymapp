@@ -15,7 +15,19 @@ export interface LibraryExercise {
   /** Carga anotada é de um lado só (ex: 1 halter). O volume conta em dobro. */
   perSide: boolean
   archived?: boolean
+  /** Carga inicial: padrão de movimento (adivinhado pelo nome, editável). */
+  pattern?: MovementPattern
+  /** Carga inicial: proporção em relação ao exercício-âncora do padrão (mesma convenção de carga do app). */
+  ratio?: number
+  /** Carga inicial: multiarticular (true) ou isolado (false). */
+  compound?: boolean
 }
+
+/** Padrão de movimento, para estimar a carga de um exercício novo a partir de outro parecido. */
+export type MovementPattern = 'push' | 'pull' | 'knee' | 'hip' | 'calf' | 'core'
+
+/** Parte do corpo (lesão, dor do dia). */
+export type BodyPart = 'hand' | 'wrist' | 'elbow' | 'shoulder' | 'neck' | 'back' | 'hip' | 'knee' | 'ankle'
 
 export interface Exercise {
   id: string
@@ -89,6 +101,30 @@ export interface ExerciseLog {
   tags?: string[]
   /** Exercício da ficha que foi trocado por este só nesta sessão */
   substitutedFrom?: { id: string; name: string }
+  /** Sugestão de carga do motor (src/domain/suggest.ts). Só vale se você tocar. */
+  suggestion?: LoadSuggestion
+}
+
+/** De onde veio a sugestão de carga. */
+export type SuggestionSource = 'progress' | 'return' | 'start'
+
+/** "Com quanto eu começo este exercício hoje?" Sempre um botão, nunca aplicada sozinha. */
+export interface LoadSuggestion {
+  /** Carga sugerida (mesma convenção do exercício: 1 halter, ou total) */
+  load: number
+  source: SuggestionSource
+  /** Uma linha explicando o porquê (ex: "5 semanas parado: −20% sobre 26 kg") */
+  reason: string
+  /** Estimativa fraca (isolado → multiarticular, máquina): mostrar com cautela */
+  weak?: boolean
+  /** Ajuste do dia aplicado por cima (fração, ex: -0.05) */
+  dayFactor?: number
+  /** Dia de risco: não sugerir subir carga nem tentar recorde */
+  noPR?: boolean
+  /** Recorde do exercício, como referência ("seu recorde: 26 kg × 8") */
+  pr?: { load: number; reps: number }
+  /** Você tocou e aplicou */
+  applied?: boolean
 }
 
 export interface BlockLog {
@@ -108,7 +144,27 @@ export interface Session {
   current?: number
   /** Nota do dia */
   note?: string
+  /** Como você estava (check-in opcional antes do treino) */
+  checkin?: DayCheckIn
   blocks: BlockLog[]
+}
+
+/** Adversidades do dia. */
+export type Adversity =
+  | 'hungry' | 'headache' | 'tired' | 'poorSleep' | 'high' | 'hangover'
+  | 'sick' | 'stress' | 'heat' | 'sore' | 'pain' | 'other'
+
+/** Check-in "como estou hoje". Ausente = não respondeu; ok = "Estou bem". */
+export interface DayCheckIn {
+  at: number
+  ok?: boolean
+  items: Adversity[]
+  /** Body Battery do Garmin (0–100), digitado */
+  bodyBattery?: number
+  /** Dor/lesão de hoje: parte do corpo */
+  painPart?: BodyPart
+  /** Campo livre */
+  note?: string
 }
 
 export interface SetRef {
@@ -156,6 +212,14 @@ export interface TimelineEvent {
   date: number
   title: string
   note?: string
+  /** Tipo do marco. Ausente = marco comum. */
+  kind?: 'injury'
+  /** Lesão: parte do corpo */
+  bodyPart?: BodyPart
+  /** Lesão: houve imobilização (gesso, tala) */
+  immobilized?: boolean
+  /** Lesão: data de liberação para treinar */
+  clearedAt?: number
 }
 
 /** Versão arquivada das fichas (mesociclo). */
@@ -175,6 +239,8 @@ export interface Meta {
   routineStartedAt?: number
   /** Relatórios já dispensados (chave da semana/mês) */
   dismissedReports?: string[]
+  /** Modo retorno manual: voltar ao normal em N semanas a partir de startedAt */
+  returnPlan?: { startedAt: number; weeks: number }
 }
 
 export const SCHEMA_VERSION = 3

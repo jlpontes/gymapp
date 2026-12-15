@@ -7,7 +7,9 @@ import { ReportCard } from '../components/ReportCard'
 import { QuickWeight } from '../components/BodyPanel'
 import { inRange, monthStart, monthlyReport, weekStart, weeklyReport } from '../domain/analytics'
 import { Button, Card } from '../components/ui'
-import { buildSession, finishedSessions, nextWorkout } from '../lib/progress'
+import { finishedSessions, nextWorkout } from '../lib/progress'
+import { buildSession } from '../domain/session'
+import { suggestContext } from '../domain/suggest'
 import { useVolume } from '../lib/useVolume'
 import { dateLabel, duration } from '../lib/format'
 import { WorkoutPreview } from '../components/WorkoutPreview'
@@ -37,8 +39,10 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
 
   const start = (w: Workout) => {
     unlockAudio()
+    // Contexto montado fora do update: o motor só lê o estado (sem rascunhos do immer).
+    const session = buildSession(w, suggestContext(state, Date.now()))
     update((d) => {
-      d.active = buildSession(w, d.sessions)
+      d.active = session
       d.timer = null
     })
     window.scrollTo(0, 0)

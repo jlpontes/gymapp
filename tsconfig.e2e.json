@@ -19,5 +19,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["playwright.config.ts", "e2e"]
+  "include": ["playwright.config.ts", "playwright.capturas.config.ts", "e2e"],
+  "exclude": ["e2e/amostra/gerar.ts"]
 }

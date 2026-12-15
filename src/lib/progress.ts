@@ -62,45 +62,6 @@ export function findPrevLog(sessions: Session[], exerciseId: string, excludeId?:
   return null
 }
 
-function lastLoad(log: ExerciseLog): number | null {
-  const loads = log.sets.filter((s) => s.done && s.load != null).map((s) => s.load as number)
-  return loads.length ? Math.max(...loads) : null
-}
-
-/** Registro novo de um exercício, com as cargas da última vez e a sugestão de subir. */
-export function buildLog(def: Exercise, sessions: Session[], excludeId?: string): ExerciseLog {
-  const sets = emptySets(def)
-  const prev = findPrevLog(sessions, def.id, excludeId)
-  let suggestUp: number | undefined
-  if (prev && def.type !== 'isometric') {
-    const top = lastLoad(prev)
-    sets.forEach((s, i) => {
-      s.load = def.type === 'myo' ? top : (prev.sets[i]?.load ?? top)
-    })
-    if (metGoal(prev) && def.increment > 0 && top != null) suggestUp = top + def.increment
-  }
-  return { exerciseId: def.id, def: structuredClone(def), sets, rir: null, suggestUp }
-}
-
-/**
- * Cria a sessão com as cargas da última vez. Se a meta foi batida, a carga NÃO sobe sozinha:
- * fica uma sugestão (suggestUp) que você aplica com um toque.
- */
-export function buildSession(workout: Workout, sessions: Session[]): Session {
-  return {
-    id: crypto.randomUUID(),
-    workoutId: workout.id,
-    workoutName: workout.name,
-    startedAt: Date.now(),
-    blocks: workout.blocks.map((b) => ({
-      blockId: b.id,
-      rest: b.rest,
-      warmup: b.warmup,
-      exercises: b.exercises.map((def) => buildLog(def, sessions)),
-    })),
-  }
-}
-
 /** Reps previstas para uma série: as da última vez, se existirem. */
 export function predictedReps(prev: ExerciseLog | null, si: number): number | null {
   const s = prev?.sets[si]

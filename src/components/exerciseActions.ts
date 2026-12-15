@@ -2,7 +2,9 @@ import type { BlockLog, ExerciseLog, LibraryExercise, SetLog } from '../types'
 import { DEFAULT_INCREMENT } from '../data/seed'
 import { useStore } from '../store'
 import { num } from '../lib/format'
-import { buildLog, predictedReps, setReps } from '../lib/progress'
+import { predictedReps, setReps } from '../lib/progress'
+import { buildLog } from '../domain/session'
+import { suggestContext } from '../domain/suggest'
 import { afterClusterBlock, afterMyo, afterSet, blockRest } from '../lib/flow'
 import { unlockAudio } from '../lib/device'
 
@@ -139,9 +141,11 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
   /** Aplica a carga sugerida nas séries ainda não feitas. */
   const applySuggestion = () =>
     edit((l) => {
-      if (l.suggestUp == null) return
-      for (const s of l.sets) if (!s.done) s.load = l.suggestUp
-      l.suggestApplied = true
+      const load = l.suggestion?.load ?? l.suggestUp
+      if (load == null) return
+      for (const s of l.sets) if (!s.done) s.load = load
+      if (l.suggestion) l.suggestion.applied = true
+      if (l.suggestion?.source === 'progress' || (!l.suggestion && l.suggestUp != null)) l.suggestApplied = true
     })
 
   /** Troca o exercício só neste treino (máquina ocupada, dor...). A ficha não muda. */
@@ -151,8 +155,7 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
     const sameEq = def.equipment === lib.equipment
     const next = buildLog(
       { ...def, id: lib.id, name: lib.name, equipment: lib.equipment, note: '', increment: sameEq ? def.increment : DEFAULT_INCREMENT[lib.equipment] },
-      state.sessions,
-      state.active?.id,
+      suggestContext(state, Date.now(), state.active?.checkin, state.active?.id),
     )
     if (lib.id !== orig.id) next.substitutedFrom = orig
     update((d) => {

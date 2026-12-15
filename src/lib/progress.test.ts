@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { seedWorkouts } from '../data/seed'
-import { buildSession, exerciseHistory, findPrevLog, metGoal, nextWorkout, sessionVolume } from './progress'
+import { exerciseHistory, findPrevLog, metGoal, nextWorkout, sessionVolume } from './progress'
 import type { Session } from '../types'
+import { buildSession } from '../domain/session'
+import { suggestContext } from '../domain/suggest'
+const ctxOf = (sessions: Session[]) => suggestContext({ sessions, library: [], events: [], meta: {} }, Date.now())
+
 
 function completeA(rir: number, actReps = 15): Session {
   const [a] = seedWorkouts()
-  const s = buildSession(a, [])
+  const s = buildSession(a, ctxOf([]))
   s.startedAt = 1000
   s.finishedAt = 2000
   const [cl, ss, myo] = s.blocks
@@ -41,7 +45,7 @@ describe('progressão', () => {
 
   it('meta batida sugere subir carga, mas mantém a carga anterior até você aceitar', () => {
     const prev = completeA(1)
-    const next = buildSession(seedWorkouts()[0], [prev])
+    const next = buildSession(seedWorkouts()[0], ctxOf([prev]))
     const cl = next.blocks[0].exercises[0]
     expect(cl.suggestUp).toBe(26)
     expect(cl.sets.map((x) => x.load)).toEqual([24, 24, 24])
@@ -53,7 +57,7 @@ describe('progressão', () => {
 
   it('sem meta batida mantém a carga', () => {
     const prev = completeA(0)
-    const cl = buildSession(seedWorkouts()[0], [prev]).blocks[0].exercises[0]
+    const cl = buildSession(seedWorkouts()[0], ctxOf([prev])).blocks[0].exercises[0]
     expect(cl.suggestUp).toBeUndefined()
     expect(cl.sets[0].load).toBe(24)
   })
