@@ -106,7 +106,7 @@ export interface ExerciseLog {
 }
 
 /** De onde veio a sugestão de carga. */
-export type SuggestionSource = 'progress' | 'return' | 'start'
+export type SuggestionSource = 'progress' | 'return' | 'start' | 'day'
 
 /** "Com quanto eu começo este exercício hoje?" Sempre um botão, nunca aplicada sozinha. */
 export interface LoadSuggestion {
@@ -121,6 +121,10 @@ export interface LoadSuggestion {
   dayFactor?: number
   /** Dia de risco: não sugerir subir carga nem tentar recorde */
   noPR?: boolean
+  /** Treino leve hoje: mesma carga com menos séries ou RIR mais alto */
+  light?: boolean
+  /** Aviso curto do dia (técnica, equilíbrio, não treinar com febre) */
+  warning?: string
   /** Recorde do exercício, como referência ("seu recorde: 26 kg × 8") */
   pr?: { load: number; reps: number }
   /** Você tocou e aplicou */

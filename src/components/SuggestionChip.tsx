@@ -19,13 +19,18 @@ export function SuggestionChip({ log, onApply }: { log: ExerciseLog; onApply: ()
     )
   }
   if (s.applied) return <Badge>✓ {num(s.load)} kg aplicado</Badge>
-  const label = s.source === 'progress' ? `▲ Subir para ${num(s.load)} kg?` : s.source === 'start' ? `Começar com ${num(s.load)} kg?` : `Voltar com ${num(s.load)} kg?`
+  const label =
+    s.source === 'progress' ? `▲ Subir para ${num(s.load)} kg?`
+    : s.source === 'start' ? `Começar com ${num(s.load)} kg?`
+    : s.source === 'return' ? `Voltar com ${num(s.load)} kg?`
+    : `Hoje: ${num(s.load)} kg?`
   return (
     <span className="flex w-full flex-col items-start gap-1">
       <button onClick={onApply} className="min-h-11 rounded-full bg-emerald-500 px-4 text-sm font-bold text-black active:bg-emerald-400">
         {label}
       </button>
       <span className="text-xs text-neutral-400">{s.reason}{s.weak ? ' · estimativa fraca' : ''}</span>
+      {s.warning && <span className="text-xs text-amber-300">{s.warning}</span>}
     </span>
   )
 }
