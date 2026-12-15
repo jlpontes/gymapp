@@ -1,0 +1,26 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      manifest: {
+        name: 'gymapp',
+        short_name: 'gymapp',
+        lang: 'pt-BR',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0a0a0a',
+        theme_color: '#0a0a0a',
+        start_url: './',
+        icons: [],
+      },
+    }),
+  ],
+})
