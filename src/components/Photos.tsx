@@ -21,6 +21,7 @@ export function PhotosCard() {
   const [pose, setPose] = useState<Pose>('front')
   const [busy, setBusy] = useState(false)
   const [viewing, setViewing] = useState<PhotoView | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [comparing, setComparing] = useState(false)
   const days = photos ? byDay(photos) : []
 
@@ -47,7 +48,7 @@ export function PhotosCard() {
       {photos && photos.length === 0 && (
         <p className="text-sm text-neutral-500">
           Uma foto de frente, lado e costas a cada 4 semanas, com a mesma luz e o mesmo lugar, mostra o que a balança não mostra.
-          As fotos ficam só neste iPhone.
+          As fotos ficam só neste iPhone; para guardá-las fora dele, use Ajustes › Backup › Backup completo.
         </p>
       )}
 
@@ -98,11 +99,18 @@ export function PhotosCard() {
       )}
 
       {viewing && (
-        <Sheet title={`${POSE_LABEL[viewing.pose]} · ${dateLabel(viewing.date)}`} onClose={() => setViewing(null)}>
+        <Sheet title={`${POSE_LABEL[viewing.pose]} · ${dateLabel(viewing.date)}`} onClose={() => { setViewing(null); setConfirmDelete(false) }}>
           <img src={viewing.url} alt="" className="mx-auto max-h-[65dvh] rounded-xl" />
-          <button className="mt-4 w-full min-h-11 text-sm text-red-400" onClick={() => { void deletePhoto(viewing.id); setViewing(null) }}>
-            Excluir foto
-          </button>
+          {/* As cópias automáticas não guardam fotos: excluir pede confirmação. */}
+          {confirmDelete ? (
+            <Button variant="danger" className="mt-4 w-full" onClick={() => { void deletePhoto(viewing.id); setViewing(null); setConfirmDelete(false) }}>
+              Confirmar: excluir esta foto
+            </Button>
+          ) : (
+            <button className="mt-4 w-full min-h-11 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>
+              Excluir foto
+            </button>
+          )}
         </Sheet>
       )}
 

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useStore } from '../store'
-import { BACKUP_REMINDER_DAYS, daysSince, useExportBackup } from '../lib/backup'
+import { agoLabel, BACKUP_SNOOZE_DAYS, backupRisk, riskText, useBackupExport } from '../lib/backup'
 import { useNow } from '../lib/useNow'
-import { finishedSessions } from '../lib/progress'
+import { usePhotoIndex } from '../db/photos'
 
 /** Aviso fixo quando uma gravação falha. */
 export function SaveErrorBanner() {
@@ -61,22 +61,54 @@ export function SafariBanner() {
   )
 }
 
+const SNOOZE_KEY = 'gymapp:backup-depois'
+
+/**
+ * Lembrete de backup no Hoje. Só aparece quando há algo fora do backup há 14 dias ou 6 treinos sem backup,
+ * nunca durante o treino, e "Agora não" esconde por 3 dias. Diz o que está em risco.
+ */
 export function BackupReminder() {
   const { state } = useStore()
-  const doExport = useExportBackup()
-  const days = daysSince(state.meta.lastBackupAt, useNow())
-  if (finishedSessions(state.sessions).length === 0) return null
-  if (days != null && days <= BACKUP_REMINDER_DAYS) return null
+  const photos = usePhotoIndex()
+  const now = useNow()
+  const { exportJson, exportFull, sharePending, pending, busy } = useBackupExport()
+  const [snoozedUntil, setSnoozedUntil] = useState(() => {
+    try {
+      return Number(localStorage.getItem(SNOOZE_KEY)) || 0
+    } catch {
+      return 0
+    }
+  })
+  // sem treinos nesta cópia do app (ex.: aba do Safari), não há o que lembrar
+  if (photos == null || !state.sessions.some((s) => s.finishedAt)) return null
+  const risk = backupRisk(state, photos, now)
+  if (!risk.due || now < snoozedUntil) return null
+  // fotos fora do backup: o lembrete oferece o backup completo (ZIP); senão, o JSON rápido
+  const full = risk.photos > 0
+  const snooze = () => {
+    const until = Date.now() + BACKUP_SNOOZE_DAYS * 86_400_000
+    try {
+      localStorage.setItem(SNOOZE_KEY, String(until))
+    } catch {
+      /* sem localStorage: esconde só agora */
+    }
+    setSnoozedUntil(until)
+  }
   return (
-    <button
-      onClick={doExport}
-      className="mb-3 flex w-full items-center justify-between gap-3 rounded-2xl bg-neutral-900 px-4 py-3 text-left text-sm ring-1 ring-amber-400/30"
-    >
-      <span>
-        <span className="block font-semibold text-amber-300">Hora do backup</span>
-        <span className="text-neutral-400">Último: {days == null ? 'nunca' : `há ${days} dias`}</span>
-      </span>
-      <span className="shrink-0 rounded-lg bg-amber-400 px-3 py-1.5 font-bold text-black">Salvar</span>
-    </button>
+    <section aria-label="Hora do backup" className="mb-3 rounded-2xl bg-neutral-900 px-4 pt-3 text-sm ring-1 ring-amber-400/30">
+      <p className="font-semibold text-amber-300">Hora do backup</p>
+      <p className="text-neutral-200">{riskText(risk)}</p>
+      <p className="text-neutral-400">Último backup: {agoLabel(risk.days)}</p>
+      <div className="flex items-center justify-end gap-2 py-2">
+        <button className="min-h-11 px-3 font-semibold text-neutral-400" onClick={snooze}>Agora não</button>
+        <button
+          className="min-h-11 rounded-lg bg-amber-400 px-4 font-bold text-black disabled:opacity-50"
+          disabled={busy}
+          onClick={() => void (pending ? sharePending() : full ? exportFull() : exportJson())}
+        >
+          {busy ? 'Preparando…' : pending ? 'Salvar arquivo' : full ? 'Salvar com fotos' : 'Salvar backup'}
+        </button>
+      </div>
+    </section>
   )
 }

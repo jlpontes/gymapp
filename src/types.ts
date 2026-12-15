@@ -238,6 +238,8 @@ export interface RoutineVersion {
 export interface Meta {
   /** Último backup exportado (ms) */
   lastBackupAt?: number
+  /** Último backup completo, com fotos (ZIP) (ms) */
+  lastPhotoBackupAt?: number
   /** Nome e início da versão atual das fichas */
   routineName?: string
   routineStartedAt?: number
