@@ -11,10 +11,10 @@ export function SaveErrorBanner() {
   return (
     <button
       onClick={retrySave}
-      className="fixed inset-x-0 top-0 z-[60] bg-red-600 px-4 pb-2 pt-[calc(env(safe-area-inset-top)+8px)] text-left text-sm font-semibold text-white"
+      className="fixed inset-x-0 top-0 z-[60] bg-danger px-4 pb-2 pt-[calc(env(safe-area-inset-top)+8px)] text-left text-footnote font-semibold text-white"
     >
       Não foi possível salvar as últimas alterações. Toque para tentar de novo. Não feche o app.
-      <span className="block text-xs font-normal opacity-80">{saveError}</span>
+      <span className="block text-caption font-normal opacity-80">{saveError}</span>
     </button>
   )
 }
@@ -25,10 +25,10 @@ export function UpdateBanner({ onUpdate }: { onUpdate: (() => void) | null }) {
   return (
     <button
       onClick={onUpdate}
-      className="mb-3 flex w-full items-center justify-between rounded-2xl bg-emerald-500/15 px-4 py-3 text-left text-sm font-semibold text-emerald-300 ring-1 ring-emerald-500/40"
+      className="mb-3 flex w-full items-center justify-between rounded-card bg-accent/15 px-4 py-3 text-left text-footnote font-semibold text-accent-fg ring-1 ring-accent/40"
     >
       Nova versão do GymApp disponível
-      <span className="rounded-lg bg-emerald-500 px-3 py-1.5 text-black">Atualizar</span>
+      <span className="rounded-lg bg-accent px-3 py-1.5 text-black">Atualizar</span>
     </button>
   )
 }
@@ -45,14 +45,14 @@ export function SafariBanner() {
   const [hidden, setHidden] = useState(() => sessionStorage.getItem('gymapp:safari-ok') === '1')
   if (hidden || !isIosSafariTab()) return null
   return (
-    <div className="mb-3 space-y-2 rounded-2xl bg-amber-400/10 p-4 text-sm ring-1 ring-amber-400/40">
-      <p className="font-bold text-amber-300">Você está no Safari, não no app instalado</p>
-      <p className="text-neutral-300">
+    <div className="mb-3 space-y-2 rounded-card bg-warning/10 p-4 text-footnote ring-1 ring-warning/40">
+      <p className="font-bold text-warning-fg">Você está no Safari, não no app instalado</p>
+      <p className="text-soft">
         No iPhone, o Safari guarda dados separados do ícone da tela inicial. Para não dividir seu histórico, toque em
         Compartilhar → Adicionar à Tela de Início e treine sempre pelo ícone.
       </p>
       <button
-        className="-mb-2 min-h-11 pr-4 text-sm font-semibold text-neutral-400"
+        className="-mb-2 min-h-11 pr-4 text-footnote font-semibold text-muted"
         onClick={() => { sessionStorage.setItem('gymapp:safari-ok', '1'); setHidden(true) }}
       >
         Entendi
@@ -95,14 +95,14 @@ export function BackupReminder() {
     setSnoozedUntil(until)
   }
   return (
-    <section aria-label="Hora do backup" className="mb-3 rounded-2xl bg-neutral-900 px-4 pt-3 text-sm ring-1 ring-amber-400/30">
-      <p className="font-semibold text-amber-300">Hora do backup</p>
+    <section aria-label="Hora do backup" className="mb-3 rounded-card bg-surface px-4 pt-3 text-footnote ring-1 ring-warning/30">
+      <p className="font-semibold text-warning-fg">Hora do backup</p>
       <p className="text-neutral-200">{riskText(risk)}</p>
-      <p className="text-neutral-400">Último backup: {agoLabel(risk.days)}</p>
+      <p className="text-muted">Último backup: {agoLabel(risk.days)}</p>
       <div className="flex items-center justify-end gap-2 py-2">
-        <button className="min-h-11 px-3 font-semibold text-neutral-400" onClick={snooze}>Agora não</button>
+        <button className="min-h-11 px-3 font-semibold text-muted" onClick={snooze}>Agora não</button>
         <button
-          className="min-h-11 rounded-lg bg-amber-400 px-4 font-bold text-black disabled:opacity-50"
+          className="min-h-11 rounded-lg bg-warning px-4 font-bold text-black disabled:opacity-50"
           disabled={busy}
           onClick={() => void (pending ? sharePending() : full ? exportFull() : exportJson())}
         >

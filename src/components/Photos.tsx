@@ -29,7 +29,7 @@ export function PhotosCard() {
     <Card className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="font-bold">Fotos</h2>
-        <button className="-my-2 flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-emerald-400" onClick={() => input.current?.click()}>
+        <button className="-my-2 flex min-h-11 items-center gap-1.5 px-1 text-footnote font-semibold text-accent-fg" onClick={() => input.current?.click()}>
           <IconCamera size={16} /> Adicionar
         </button>
         <input
@@ -46,7 +46,7 @@ export function PhotosCard() {
       </div>
 
       {photos && photos.length === 0 && (
-        <p className="text-sm text-neutral-500">
+        <p className="text-footnote text-subtle">
           Uma foto de frente, lado e costas a cada 4 semanas, com a mesma luz e o mesmo lugar, mostra o que a balança não mostra.
           As fotos ficam só neste iPhone; para guardá-las fora dele, use Ajustes › Backup › Backup completo.
         </p>
@@ -54,18 +54,18 @@ export function PhotosCard() {
 
       {days.slice(0, 3).map(([d, list]) => (
         <div key={d}>
-          <p className="mb-1 text-xs text-neutral-500">{dateLabel(d)}</p>
+          <p className="mb-1 text-caption text-subtle">{dateLabel(d)}</p>
           <div className="grid grid-cols-3 gap-1.5">
             {list.map((p) => (
-              <button key={p.id} onClick={() => setViewing(p)} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-neutral-800">
+              <button key={p.id} onClick={() => setViewing(p)} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface-2">
                 <img src={p.url} alt={POSE_LABEL[p.pose]} className="h-full w-full object-cover" />
-                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-xs font-semibold">{POSE_LABEL[p.pose]}</span>
+                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-caption font-semibold">{POSE_LABEL[p.pose]}</span>
               </button>
             ))}
           </div>
         </div>
       ))}
-      {days.length > 3 && <p className="text-xs text-neutral-500">+ {days.length - 3} datas anteriores (use Comparar).</p>}
+      {days.length > 3 && <p className="text-caption text-subtle">+ {days.length - 3} datas anteriores (use Comparar).</p>}
 
       {photos && photos.length > 0 && (
         <div className="flex gap-2">
@@ -76,7 +76,7 @@ export function PhotosCard() {
 
       {pending && (
         <Sheet title="Nova foto" onClose={() => { URL.revokeObjectURL(pending.url); setPending(null) }}>
-          <img src={pending.url} alt="" className="mx-auto mb-4 max-h-[45dvh] rounded-xl" />
+          <img src={pending.url} alt="" className="mx-auto mb-4 max-h-[45dvh] rounded-control" />
           <Segmented options={POSES} value={pose} onChange={setPose} />
           <Button
             variant="primary"
@@ -100,14 +100,14 @@ export function PhotosCard() {
 
       {viewing && (
         <Sheet title={`${POSE_LABEL[viewing.pose]} · ${dateLabel(viewing.date)}`} onClose={() => { setViewing(null); setConfirmDelete(false) }}>
-          <img src={viewing.url} alt="" className="mx-auto max-h-[65dvh] rounded-xl" />
+          <img src={viewing.url} alt="" className="mx-auto max-h-[65dvh] rounded-control" />
           {/* As cópias automáticas não guardam fotos: excluir pede confirmação. */}
           {confirmDelete ? (
             <Button variant="danger" className="mt-4 w-full" onClick={() => { void deletePhoto(viewing.id); setViewing(null); setConfirmDelete(false) }}>
               Confirmar: excluir esta foto
             </Button>
           ) : (
-            <button className="mt-4 w-full min-h-11 text-sm text-red-400" onClick={() => setConfirmDelete(true)}>
+            <button className="mt-4 w-full min-h-11 text-footnote text-danger-fg" onClick={() => setConfirmDelete(true)}>
               Excluir foto
             </button>
           )}
@@ -125,7 +125,7 @@ function Compare({ days, onClose }: { days: [number, PhotoView[]][]; onClose: ()
   const [pose, setPose] = useState<Pose>('front')
   const pick = (d: number) => days.find(([x]) => x === d)?.[1].find((p) => p.pose === pose)
   const select = (v: number, on: (n: number) => void) => (
-    <select value={v} onChange={(e) => on(Number(e.target.value))} className="h-11 w-full rounded-xl bg-neutral-800 px-2 text-base">
+    <select value={v} onChange={(e) => on(Number(e.target.value))} className="h-11 w-full rounded-control bg-surface-2 px-2 text-base">
       {days.map(([d]) => <option key={d} value={d}>{dateLabel(d)}</option>)}
     </select>
   )
@@ -138,8 +138,8 @@ function Compare({ days, onClose }: { days: [number, PhotoView[]][]; onClose: ()
           return (
             <div key={i} className="space-y-2">
               {select(v, on)}
-              <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-xl bg-neutral-900">
-                {p ? <img src={p.url} alt="" className="h-full w-full object-cover" /> : <span className="text-sm text-neutral-600">sem foto</span>}
+              <div className="grid aspect-[3/4] place-items-center overflow-hidden rounded-control bg-surface">
+                {p ? <img src={p.url} alt="" className="h-full w-full object-cover" /> : <span className="text-footnote text-faint">sem foto</span>}
               </div>
             </div>
           )

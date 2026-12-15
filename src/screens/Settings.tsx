@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { TextSizeSetting } from '../components/TextSizeSetting'
 import { useStore } from '../store'
 import { Button, Card, Field, NumField, Segmented } from '../components/ui'
 import { PageHeader } from '../components/PageHeader'
@@ -12,7 +13,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   return (
     <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-12 w-full items-center justify-between gap-3 text-left">
       <span>{label}</span>
-      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-neutral-700'}`}>
+      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-surface-3'}`}>
         <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
       </span>
     </button>
@@ -33,7 +34,7 @@ export function Settings() {
 
       <Card className="space-y-2">
         <h2 className="font-bold">Meta semanal</h2>
-        <p className="text-sm text-neutral-400">Quantos treinos por semana você planeja. Usado na consistência e no painel.</p>
+        <p className="text-footnote text-muted">Quantos treinos por semana você planeja. Usado na consistência e no painel.</p>
         <Segmented options={[2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))} value={s.weeklyGoal} onChange={(v) => setS({ weeklyGoal: v })} />
       </Card>
 
@@ -46,6 +47,10 @@ export function Settings() {
         <Button className="w-full" onClick={() => { unlockAudio(); beep(); setTimeout(finishAlarm, 400) }}>Testar som</Button>
       </Card>
 
+      <Card>
+        <TextSizeSetting />
+      </Card>
+
       <Card className="space-y-3">
         <h2 className="font-bold">Timer no relógio (Atalhos do iPhone)</h2>
         <Toggle label="Mostrar botão nos descansos longos" on={s.shortcutEnabled} onChange={(v) => setS({ shortcutEnabled: v })} />
@@ -56,7 +61,7 @@ export function Settings() {
                 <input
                   value={s.shortcutName}
                   onChange={(e) => setS({ shortcutName: e.target.value })}
-                  className="h-12 w-full rounded-xl bg-neutral-800 px-3 outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="h-12 w-full rounded-control bg-surface-2 px-3 outline-none focus:ring-2 focus:ring-accent"
                 />
               </Field>
               <Field label="A partir de (s)">
@@ -64,7 +69,7 @@ export function Settings() {
               </Field>
             </div>
             <Toggle label="Abrir o atalho automaticamente" on={s.autoShortcut} onChange={(v) => setS({ autoShortcut: v })} />
-            <details className="rounded-xl bg-neutral-800/60 p-3 text-sm text-neutral-300">
+            <details className="rounded-control bg-surface-2/60 p-3 text-footnote text-soft">
               <summary className="flex min-h-11 items-center font-semibold">Como criar o atalho “{s.shortcutName}”</summary>
               <ol className="mt-2 list-decimal space-y-1 pl-5">
                 <li>Abra o app <b>Atalhos</b> e toque em <b>+</b>.</li>
@@ -74,7 +79,7 @@ export function Settings() {
                 <li>Teste o botão abaixo. No Garmin, ative as notificações do app Relógio no Garmin Connect para vibrar no pulso.</li>
               </ol>
             </details>
-            <a href={shortcutUrl(s.shortcutName, 120)} className="block rounded-xl bg-neutral-800 py-3 text-center font-semibold text-amber-300">
+            <a href={shortcutUrl(s.shortcutName, 120)} className="block rounded-control bg-surface-2 py-3 text-center font-semibold text-warning-fg">
               Testar atalho (120s)
             </a>
           </>
@@ -84,9 +89,9 @@ export function Settings() {
       <Card className="space-y-3">
         <h2 className="font-bold">Peso do app Saúde</h2>
         <Toggle label="Mostrar “Colar do Saúde” no peso" on={!!s.healthPaste} onChange={(v) => setS({ healthPaste: v })} />
-        <details className="rounded-xl bg-neutral-800/60 p-3 text-sm text-neutral-300">
+        <details className="rounded-control bg-surface-2/60 p-3 text-footnote text-soft">
           <summary className="flex min-h-11 items-center font-semibold">Como criar o atalho “Peso para GymApp”</summary>
-          <p className="mt-2 text-neutral-400">Um app da Tela de Início não consegue ler o Saúde direto. O atalho copia o último peso e o GymApp cola com um toque.</p>
+          <p className="mt-2 text-muted">Um app da Tela de Início não consegue ler o Saúde direto. O atalho copia o último peso e o GymApp cola com um toque.</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>No app <b>Atalhos</b>, toque em <b>+</b>.</li>
             <li>Adicione <b>Encontrar Amostras de Saúde</b>: tipo <b>Peso</b>, ordenar por <b>Data de Início</b>, <b>Mais Recente Primeiro</b>, limite <b>1</b>.</li>
@@ -99,7 +104,7 @@ export function Settings() {
 
       <Card className="space-y-3">
         <h2 className="font-bold">Restaurar ficha original</h2>
-        <p className="text-sm text-neutral-400">Volta os treinos A, B e C ao padrão. O histórico é mantido.</p>
+        <p className="text-footnote text-muted">Volta os treinos A, B e C ao padrão. O histórico é mantido.</p>
         {!confirmReset ? (
           <Button className="w-full" onClick={() => setConfirmReset(true)}>Restaurar fichas</Button>
         ) : (
@@ -108,7 +113,7 @@ export function Settings() {
           </Button>
         )}
       </Card>
-      <p className="text-center text-xs text-neutral-600">GymApp v4 · dados só neste aparelho</p>
+      <p className="text-center text-caption text-faint">GymApp v4 · dados só neste aparelho</p>
     </div>
   )
 }

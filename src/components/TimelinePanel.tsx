@@ -30,9 +30,9 @@ const injuryDetail = (ev: TimelineEvent) =>
     .join(' · ')
 
 const DOT: Record<Item['kind'], string> = {
-  pr: 'bg-emerald-500',
-  routine: 'bg-amber-400',
-  event: 'bg-sky-400',
+  pr: 'bg-accent',
+  routine: 'bg-warning',
+  event: 'bg-info',
   photo: 'bg-fuchsia-400',
   first: 'bg-white',
 }
@@ -90,21 +90,21 @@ export function TimelinePanel() {
         <Button onClick={() => setEditing({ id: crypto.randomUUID(), date: Date.now(), title: '' })}>+ Marco</Button>
         <Button onClick={() => setEditing({ id: crypto.randomUUID(), date: Date.now(), title: '', kind: 'injury' })}>+ Lesão</Button>
       </div>
-      <button onClick={() => setPlanOpen(true)} className="min-h-11 w-full rounded-xl px-1 text-left text-sm text-neutral-400">
-        Voltando de pausa ou lesão? <span className="font-semibold text-sky-300">{state.meta.returnPlan ? `Modo retorno: ${state.meta.returnPlan.weeks} semanas` : 'Modo retorno'}</span>
+      <button onClick={() => setPlanOpen(true)} className="min-h-11 w-full rounded-control px-1 text-left text-footnote text-muted">
+        Voltando de pausa ou lesão? <span className="font-semibold text-info-fg">{state.meta.returnPlan ? `Modo retorno: ${state.meta.returnPlan.weeks} semanas` : 'Modo retorno'}</span>
       </button>
       {planOpen && <ReturnPlanSheet onClose={() => setPlanOpen(false)} />}
 
-      {months.length === 0 && <p className="px-1 text-sm text-neutral-500">Recordes, trocas de ficha, peso médio e fotos aparecem aqui mês a mês.</p>}
+      {months.length === 0 && <p className="px-1 text-footnote text-subtle">Recordes, trocas de ficha, peso médio e fotos aparecem aqui mês a mês.</p>}
 
       {months.map((m) => {
         const prs = m.items.filter((i) => i.kind === 'pr')
         const others = m.items.filter((i) => i.kind !== 'pr')
         const showAll = expanded === m.k
         return (
-          <section key={m.k} className="rounded-2xl bg-neutral-900 p-4 ring-1 ring-white/5">
+          <section key={m.k} className="rounded-card bg-surface p-4 ring-1 ring-line">
             <h2 className="font-bold">{monthLabel(m.k)}</h2>
-            <p className="mb-3 text-sm text-neutral-400">
+            <p className="mb-3 text-footnote text-muted">
               {m.workouts} treino{m.workouts === 1 ? '' : 's'}
               {m.weight != null && <> · peso médio {num(m.weight)} kg{m.weightDelta != null && <> ({m.weightDelta > 0 ? '+' : ''}{num(m.weightDelta)})</>}</>}
               {prs.length > 0 && <> · {prs.length} recorde{prs.length > 1 ? 's' : ''}</>}
@@ -116,13 +116,13 @@ export function TimelinePanel() {
                   {(() => {
                     const body = (
                       <>
-                        <span className="block text-sm">
+                        <span className="block text-footnote">
                           {it.kind === 'pr' ? <span aria-hidden>🏆 </span> : null}
                           {it.kind === 'event' && it.ev.kind === 'injury' ? <span aria-hidden>🩹 </span> : null}
                           {it.text}
                         </span>
-                        {it.kind === 'event' && it.ev.kind === 'injury' && <span className="block text-xs text-rose-300">Lesão · {injuryDetail(it.ev)}</span>}
-                        <span className="block text-xs text-neutral-500">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
+                        {it.kind === 'event' && it.ev.kind === 'injury' && <span className="block text-caption text-rose-300">Lesão · {injuryDetail(it.ev)}</span>}
+                        <span className="block text-caption text-subtle">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
                       </>
                     )
                     // Só recordes e marcos abrem algo; o resto é texto (o VoiceOver não anuncia como botão)
@@ -143,7 +143,7 @@ export function TimelinePanel() {
               ))}
             </ol>
             {prs.length > 4 && (
-              <button className="mt-1 min-h-11 text-sm font-semibold text-emerald-400" onClick={() => setExpanded(showAll ? null : m.k)}>
+              <button className="mt-1 min-h-11 text-footnote font-semibold text-accent-fg" onClick={() => setExpanded(showAll ? null : m.k)}>
                 {showAll ? 'Mostrar menos' : `Ver os ${prs.length} recordes`}
               </button>
             )}
@@ -177,7 +177,7 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
   const { state } = useStore()
   const [e, setE] = useState(ev)
   const injury = e.kind === 'injury'
-  const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
+  const input = 'h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none focus:ring-2 focus:ring-accent'
   // Exercícios das fichas que usam a parte lesionada (o motor reduz a carga e avisa nesses)
   const affected = useMemo(() => {
     if (!injury || !e.bodyPart) return []
@@ -216,14 +216,14 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
         {injury && (
           <>
             <div>
-              <p className="mb-1 text-sm font-medium text-neutral-400">Parte do corpo</p>
+              <p className="mb-1 text-footnote font-medium text-muted">Parte do corpo</p>
               <div className="grid grid-cols-3 gap-1.5">
                 {BODY_PARTS.map((p: BodyPart) => (
                   <button
                     key={p}
                     aria-pressed={e.bodyPart === p}
                     onClick={() => setE({ ...e, bodyPart: p })}
-                    className={`min-h-11 rounded-xl px-1 text-sm font-semibold ${e.bodyPart === p ? 'bg-rose-400 text-black' : 'bg-neutral-800 text-neutral-300'}`}
+                    className={`min-h-11 rounded-control px-1 text-footnote font-semibold ${e.bodyPart === p ? 'bg-rose-400 text-black' : 'bg-surface-2 text-soft'}`}
                   >
                     {BODY_PART_LABEL[p]}
                   </button>
@@ -234,7 +234,7 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
               role="switch"
               aria-checked={!!e.immobilized}
               onClick={() => setE({ ...e, immobilized: !e.immobilized || undefined })}
-              className="flex min-h-12 w-full items-center justify-between rounded-xl bg-neutral-800 px-3 text-left text-base"
+              className="flex min-h-12 w-full items-center justify-between rounded-control bg-surface-2 px-3 text-left text-base"
             >
               <span>Imobilizado (gesso, tala)</span>
               <span aria-hidden className={`flex h-7 w-12 items-center rounded-full p-0.5 ${e.immobilized ? 'justify-end bg-rose-400' : 'justify-start bg-neutral-600'}`}>
@@ -250,7 +250,7 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
               />
             </Field>
             {e.bodyPart && (
-              <p className="text-sm text-neutral-400">
+              <p className="text-footnote text-muted">
                 {affected.length
                   ? <>Na volta, estes exercícios começam com carga menor e um aviso: {affected.join(', ')}.</>
                   : 'Nenhum exercício das suas fichas usa essa parte.'}
@@ -265,7 +265,7 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
         <Button variant="primary" className="w-full text-lg" disabled={!canSave} onClick={save}>
           Salvar
         </Button>
-        {exists && <button className="w-full min-h-11 text-sm text-red-400" onClick={() => { onDelete(); onClose() }}>Excluir {injury ? 'lesão' : 'marco'}</button>}
+        {exists && <button className="w-full min-h-11 text-footnote text-danger-fg" onClick={() => { onDelete(); onClose() }}>Excluir {injury ? 'lesão' : 'marco'}</button>}
       </div>
     </Sheet>
   )

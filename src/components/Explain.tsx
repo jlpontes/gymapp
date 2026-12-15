@@ -69,7 +69,7 @@ export function InfoDot() {
   return (
     <span
       aria-hidden="true"
-      className="ml-1.5 inline-grid h-4 w-4 shrink-0 translate-y-[-1px] place-items-center rounded-full bg-white/10 align-middle text-[10px] font-bold italic text-neutral-300"
+      className="ml-1.5 inline-grid h-4 w-4 shrink-0 translate-y-[-1px] place-items-center rounded-full bg-white/10 align-middle text-[10px] font-bold italic text-soft"
     >
       i
     </span>
@@ -95,17 +95,17 @@ function ExplainSheet({ title, text, onClose }: { title: string; text: ExplainTe
         <div>{text.what}</div>
         {text.how && (
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500">Como é calculado</h3>
+            <h3 className="text-caption font-bold uppercase tracking-wider text-subtle">Como é calculado</h3>
             <div className="mt-0.5">{text.how}</div>
           </div>
         )}
         {text.period && (
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500">Período</h3>
+            <h3 className="text-caption font-bold uppercase tracking-wider text-subtle">Período</h3>
             <div className="mt-0.5">{text.period}</div>
           </div>
         )}
-        {text.note && <div className="rounded-xl bg-white/5 p-3 text-sm text-neutral-300">{text.note}</div>}
+        {text.note && <div className="rounded-control bg-white/5 p-3 text-footnote text-soft">{text.note}</div>}
       </div>
     </Sheet>
   )

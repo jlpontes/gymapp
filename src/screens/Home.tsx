@@ -64,9 +64,9 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   return (
     <div className="space-y-5 pb-6">
       <div>
-        <PageHeader title={<>Gym<span className="text-emerald-400">App</span></>} settings />
-        <p className="text-sm text-neutral-400">
-          Esta semana: <b className={weekCount >= state.settings.weeklyGoal ? 'text-emerald-400' : 'text-white'}>{weekCount}</b> de {state.settings.weeklyGoal} treinos
+        <PageHeader title={<>Gym<span className="text-accent-fg">App</span></>} settings />
+        <p className="text-footnote text-muted">
+          Esta semana: <b className={weekCount >= state.settings.weeklyGoal ? 'text-accent-fg' : 'text-white'}>{weekCount}</b> de {state.settings.weeklyGoal} treinos
         </p>
       </div>
 
@@ -75,8 +75,8 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
       <ReturnBanner />
 
       {next && (
-        <Card className="ring-emerald-500/40">
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-400">Próximo treino</p>
+        <Card className="ring-accent/40">
+          <p className="text-caption font-bold uppercase tracking-wider text-accent-fg">Próximo treino</p>
           <h2 className="mt-1 text-2xl font-bold">{next.name}</h2>
           <div className="mt-4">
             <WorkoutPreview workout={next} />
@@ -97,17 +97,17 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
       {!month?.workouts && week && week.workouts > 0 && <ReportCard title="Sua semana" report={week} onDismiss={() => dismiss(weekKey)} />}
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-neutral-400">Ou escolha outro</p>
+        <p className="text-footnote font-semibold text-muted">Ou escolha outro</p>
         {state.workouts
           .filter((w) => w.id !== next?.id)
           .map((w) => (
             <button
               key={w.id}
               onClick={() => start(w)}
-              className="flex min-h-14 w-full items-center justify-between rounded-2xl bg-neutral-900 px-4 text-left font-semibold ring-1 ring-white/5 active:bg-neutral-800"
+              className="flex min-h-14 w-full items-center justify-between rounded-card bg-surface px-4 text-left font-semibold ring-1 ring-line active:bg-surface-2"
             >
               {w.name}
-              <span className="text-emerald-400" aria-hidden="true">▶</span>
+              <span className="text-accent-fg" aria-hidden="true">▶</span>
             </button>
           ))}
       </div>
@@ -116,13 +116,13 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
 
       {last && (
         <button onClick={() => nav.openSession(last.id)} className="block w-full text-left">
-          <Card className="active:bg-neutral-800">
-            <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">Último treino</p>
+          <Card className="active:bg-surface-2">
+            <p className="text-caption font-bold uppercase tracking-wider text-subtle">Último treino</p>
             <p className="mt-1 font-semibold">{last.workoutName}</p>
-            <p className="text-sm text-neutral-400">
+            <p className="text-footnote text-muted">
               {dateLabel(last.startedAt)} · {duration((last.finishedAt ?? last.startedAt) - last.startedAt)} · {volume(last).toLocaleString('pt-BR')} kg
             </p>
-            {last.note && <p className="mt-1 text-sm text-amber-200/80">“{last.note}”</p>}
+            {last.note && <p className="mt-1 text-footnote text-warning-fg/80">“{last.note}”</p>}
           </Card>
         </button>
       )}
@@ -130,7 +130,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
       {state.workouts.length === 0 && (
         <Card>
           <p className="font-semibold">Nenhuma ficha ainda</p>
-          <p className="mt-1 text-sm text-neutral-400">Crie seus treinos em Rotina › Fichas. Cada exercício entra na biblioteca e guarda o histórico.</p>
+          <p className="mt-1 text-footnote text-muted">Crie seus treinos em Rotina › Fichas. Cada exercício entra na biblioteca e guarda o histórico.</p>
           <Button className="mt-3 w-full" onClick={() => nav.go('routine')}>Ir para Rotina</Button>
         </Card>
       )}

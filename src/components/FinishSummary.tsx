@@ -48,23 +48,23 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
 
   return (
     <Sheet title="Treino salvo ✓" onClose={onClose}>
-      <p className="-mt-2 text-sm text-neutral-400">
+      <p className="-mt-2 text-footnote text-muted">
         {s.workoutName} · {duration((s.finishedAt ?? s.startedAt) - s.startedAt)} · {sets} séries · {volume(s).toLocaleString('pt-BR')} kg
       </p>
       <p className="mt-3 text-lg font-bold">
         {prs > 0 ? `🏆 ${prs} recorde${prs > 1 ? 's' : ''}` : up > 0 ? `▲ ${up} exercício${up > 1 ? 's' : ''} evoluíram` : 'Treino registrado'}
       </p>
 
-      <ul className="mt-3 divide-y divide-white/5 rounded-xl bg-neutral-900">
+      <ul className="mt-3 divide-y divide-line rounded-control bg-surface">
         {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr }) => (
           <li key={`${bi}-${ei}`} className="px-3 py-2.5">
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 font-semibold leading-snug">{pr && <span aria-hidden>🏆 </span>}{log.def.name}</p>
               {c && <SignalChip signal={c.signal} />}
             </div>
-            {c && c.signal !== 'first' && <p className="text-xs text-neutral-400">{c.detail}</p>}
+            {c && c.signal !== 'first' && <p className="text-caption text-muted">{c.detail}</p>}
             {!tagging && !!log.tags?.length && (
-              <p className="mt-1 text-xs font-semibold text-amber-300">{log.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}</p>
+              <p className="mt-1 text-caption font-semibold text-warning-fg">{log.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}</p>
             )}
             {tagging && (
               <div className="mt-2 flex gap-1.5">
@@ -75,7 +75,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
                       key={t.id}
                       aria-pressed={on}
                       onClick={() => toggleTag(bi, ei, t.id)}
-                      className={`min-h-11 rounded-full px-3 text-sm font-semibold ${on ? (t.id === 'otimo' ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black') : 'bg-neutral-800 text-neutral-300'}`}
+                      className={`min-h-11 rounded-full px-3 text-footnote font-semibold ${on ? (t.id === 'otimo' ? 'bg-accent text-black' : 'bg-warning text-black') : 'bg-surface-2 text-soft'}`}
                     >
                       {t.label}
                     </button>
@@ -89,7 +89,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
       <button
         aria-expanded={tagging}
         onClick={() => setTagging((v) => !v)}
-        className="mt-2 min-h-11 w-full rounded-xl text-sm font-semibold text-neutral-300 ring-1 ring-white/10 active:bg-white/5"
+        className="mt-2 min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-white/5"
       >
         {tagging ? 'Pronto' : 'Etiquetar: ótimo, técnica ruim ou dor'}
       </button>
@@ -103,7 +103,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
           update((d) => { const x = d.sessions.find((x) => x.id === sessionId); if (x) x.note = v || undefined })
         }}
         aria-label="Nota do dia"
-        className="mt-4 w-full rounded-xl bg-neutral-900 p-3 text-base outline-none ring-1 ring-white/10 focus:ring-emerald-500"
+        className="mt-4 w-full rounded-control bg-surface p-3 text-base outline-none ring-1 ring-line-strong focus:ring-accent"
       />
       <Button variant="primary" className="mt-3 h-14 w-full text-lg" onClick={onClose}>Concluir</Button>
       <ClaudeButton focus={s} className="mt-6" />

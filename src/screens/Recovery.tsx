@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import type { AppState } from '../types'
 import { Button, Card } from '../components/ui'
 import { getQuarantine, writeAll } from '../db/repo'
-import { readBackup, shareFile } from '../lib/storage'
+import { shareFile } from '../lib/storage'
+import { readBackupFile } from '../lib/backup'
 import { initialState } from '../lib/defaults'
 
 /** Aparece quando os dados salvos não puderam ser lidos. Nada é sobrescrito sem você decidir. */
@@ -28,14 +29,14 @@ export function RecoveryScreen({ error, quarantineId, onRecovered }: { error: st
       <input
         ref={fileRef}
         type="file"
-        accept="application/json,.json"
+        accept="application/json,.json,application/zip,.zip"
         className="hidden"
         onChange={async (e) => {
           const f = e.target.files?.[0]
           e.target.value = ''
           if (!f) return
           try {
-            const state = await readBackup(f)
+            const state = (await readBackupFile(f)).state
             await writeAll(state)
             onRecovered(state)
           } catch (err) {

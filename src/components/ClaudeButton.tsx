@@ -20,9 +20,9 @@ export function ClaudeButton({ focus, className = '' }: { focus?: Session; class
         ✳ Analisar com Claude
       </Button>
       {copied && (
-        <p className="text-center text-sm text-neutral-400">
+        <p className="text-center text-footnote text-muted">
           Copiado! Abra o{' '}
-          <a href="https://claude.ai/new" target="_blank" rel="noreferrer" className="font-semibold text-amber-300 underline">
+          <a href="https://claude.ai/new" target="_blank" rel="noreferrer" className="font-semibold text-warning-fg underline">
             Claude
           </a>{' '}
           e cole na conversa.

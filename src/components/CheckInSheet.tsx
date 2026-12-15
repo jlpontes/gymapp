@@ -37,7 +37,7 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
 
   return (
     <Sheet title="Como você está hoje?" onClose={onClose}>
-      <p className="-mt-2 mb-4 text-sm text-neutral-400">Opcional. Toque no que vale para hoje e as cargas sugeridas se ajustam.</p>
+      <p className="-mt-2 mb-4 text-footnote text-muted">Opcional. Toque no que vale para hoje e as cargas sugeridas se ajustam.</p>
 
       <div className="grid grid-cols-2 gap-2">
         {ADVERSITY_ORDER.map((a) => {
@@ -47,8 +47,8 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
               key={a}
               aria-pressed={on}
               onClick={() => toggle(a)}
-              className={`min-h-12 rounded-xl px-3 text-left text-sm font-semibold leading-tight ${
-                on ? 'bg-amber-400 text-black' : 'bg-neutral-800 text-neutral-200 active:bg-neutral-700'
+              className={`min-h-12 rounded-control px-3 text-left text-footnote font-semibold leading-tight ${
+                on ? 'bg-warning text-black' : 'bg-surface-2 text-neutral-200 active:bg-surface-3'
               }`}
             >
               {ADVERSITY_INFO[a].label}
@@ -59,15 +59,15 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
 
       {items.includes('pain') && (
         <fieldset className="mt-4">
-          <legend className="mb-2 text-sm font-medium text-neutral-400">Onde dói?</legend>
+          <legend className="mb-2 text-footnote font-medium text-muted">Onde dói?</legend>
           <div className="grid grid-cols-3 gap-2">
             {BODY_PARTS.map((p) => (
               <button
                 key={p}
                 aria-pressed={painPart === p}
                 onClick={() => setPainPart(painPart === p ? undefined : p)}
-                className={`min-h-11 rounded-xl px-2 text-sm font-semibold ${
-                  painPart === p ? 'bg-amber-400 text-black' : 'bg-neutral-800 text-neutral-200 active:bg-neutral-700'
+                className={`min-h-11 rounded-control px-2 text-footnote font-semibold ${
+                  painPart === p ? 'bg-warning text-black' : 'bg-surface-2 text-neutral-200 active:bg-surface-3'
                 }`}
               >
                 {BODY_PART_LABEL[p]}
@@ -78,12 +78,12 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
       )}
 
       <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-3">
-        <label htmlFor="checkin-bb" className="text-sm font-medium text-neutral-300">
+        <label htmlFor="checkin-bb" className="text-footnote font-medium text-soft">
           Body Battery
-          <span className="block text-xs font-normal text-neutral-500">Garmin, 0–100</span>
+          <span className="block text-caption font-normal text-subtle">Garmin, 0–100</span>
         </label>
         <NumField id="checkin-bb" value={bodyBattery} onChange={setBodyBattery} decimal={false} placeholder="—" className="w-24 justify-self-start" />
-        <label htmlFor="checkin-note" className="text-sm font-medium text-neutral-300">Outra coisa</label>
+        <label htmlFor="checkin-note" className="text-footnote font-medium text-soft">Outra coisa</label>
         <input
           id="checkin-note"
           type="text"
@@ -91,33 +91,33 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
           onChange={(e) => setNote(e.target.value)}
           placeholder="opcional"
           enterKeyHint="done"
-          className="h-12 min-w-0 rounded-xl bg-black px-3 text-white ring-1 ring-white/20 outline-none placeholder:text-neutral-500 focus:ring-2 focus:ring-emerald-500"
+          className="h-12 min-w-0 rounded-control bg-black px-3 text-white ring-1 ring-white/20 outline-none placeholder:text-subtle focus:ring-2 focus:ring-accent"
         />
       </div>
 
-      <div className="sticky -bottom-5 -mx-5 mt-4 bg-neutral-950 px-5 pb-5 pt-3">
-        <p role="status" className="mb-2 min-h-5 text-sm">
+      <div className="sticky -bottom-5 -mx-5 mt-4 bg-sheet px-5 pb-5 pt-3">
+        <p role="status" className="mb-2 min-h-5 text-footnote">
           {empty ? (
-            <span className="text-neutral-400">Nada marcado: cargas de sempre.</span>
+            <span className="text-muted">Nada marcado: cargas de sempre.</span>
           ) : plan.light ? (
-            <span className="text-amber-300">Treino leve hoje: mesma carga, 1 série a menos, pare 2–3 reps antes da falha.</span>
+            <span className="text-warning-fg">Treino leve hoje: mesma carga, 1 série a menos, pare 2–3 reps antes da falha.</span>
           ) : plan.factor < 0 ? (
-            <span className="text-amber-300">Cargas sugeridas {pct(plan.factor)} hoje{plan.noPR ? ', sem tentar recorde' : ''}.</span>
+            <span className="text-warning-fg">Cargas sugeridas {pct(plan.factor)} hoje{plan.noPR ? ', sem tentar recorde' : ''}.</span>
           ) : plan.noPR ? (
-            <span className="text-amber-300">Sem subir carga nem tentar recorde hoje.</span>
+            <span className="text-warning-fg">Sem subir carga nem tentar recorde hoje.</span>
           ) : localPain ? null : (
-            <span className="text-neutral-400">Sem ajuste de carga.</span>
+            <span className="text-muted">Sem ajuste de carga.</span>
           )}
           {localPain && (
-            <span className="mt-1 block text-amber-300">
+            <span className="mt-1 block text-warning-fg">
               Exercícios que usam {BODY_PART_LABEL[painPart!].toLowerCase()}: carga menor, sem recorde.
             </span>
           )}
-          {plan.warning && <span className="mt-1 block text-neutral-300">{plan.warning}</span>}
+          {plan.warning && <span className="mt-1 block text-soft">{plan.warning}</span>}
         </p>
         <button
           onClick={start}
-          className="min-h-12 w-full rounded-xl bg-emerald-500 px-4 text-lg font-bold text-black active:bg-emerald-400"
+          className="min-h-12 w-full rounded-control bg-accent px-4 text-lg font-bold text-black active:bg-accent-press"
         >
           {empty ? 'Estou bem · começar' : adjusts ? 'Começar com ajuste' : 'Salvar e começar'}
         </button>

@@ -71,8 +71,8 @@ function Panel({ onExercises }: { onExercises: () => void }) {
   if (total === 0) {
     return (
       <Card>
-        <p className="text-neutral-300">O painel aparece depois do primeiro treino finalizado.</p>
-        <p className="mt-1 text-sm text-neutral-500">Ele mostra frequência, séries por músculo e quais exercícios estão evoluindo ou parados.</p>
+        <p className="text-soft">O painel aparece depois do primeiro treino finalizado.</p>
+        <p className="mt-1 text-footnote text-subtle">Ele mostra frequência, séries por músculo e quais exercícios estão evoluindo ou parados.</p>
       </Card>
     )
   }
@@ -95,7 +95,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
         >
           Treinos por semana
         </Explain>
-        <p className="mb-2 text-xs text-neutral-500">Últimas 12 semanas · meta {goal} · a última é esta semana{pausedWeeks > 0 && ` · ${pausedWeeks} parada${pausedWeeks > 1 ? 's' : ''}`}</p>
+        <p className="mb-2 text-caption text-subtle">Últimas 12 semanas · meta {goal} · a última é esta semana{pausedWeeks > 0 && ` · ${pausedWeeks} parada${pausedWeeks > 1 ? 's' : ''}`}</p>
         <Bars
           values={weeks.map((w) => w.count)}
           goal={goal}
@@ -106,17 +106,17 @@ function Panel({ onExercises }: { onExercises: () => void }) {
       </Card>
 
       <section aria-label="Frequência">
-        <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">Frequência · treinos feitos ÷ meta</h2>
+        <h2 className="mb-1.5 px-1 text-caption font-bold uppercase tracking-wider text-subtle">Frequência · treinos feitos ÷ meta</h2>
         <div className="grid grid-cols-3 gap-2">
           {freq.map((c) => {
             // abaixo da meta por causa de afastamento: cor neutra, não vermelha
-            const tone = c.pct >= 80 ? 'text-emerald-400' : c.pausedDays > 0 ? 'text-neutral-200' : c.pct >= 50 ? 'text-amber-300' : 'text-red-300'
+            const tone = c.pct >= 80 ? 'text-accent-fg' : c.pausedDays > 0 ? 'text-neutral-200' : c.pct >= 50 ? 'text-warning-fg' : 'text-danger-fg'
             return (
               <Explain
                 key={c.d}
                 icon={false}
                 title={`Frequência em ${c.d} dias`}
-                className="rounded-2xl bg-neutral-900 p-3 text-center ring-1 ring-white/5"
+                className="rounded-card bg-surface p-3 text-center ring-1 ring-line"
                 text={{
                   what: `${c.pct}% da meta: você fez ${c.done} de ${c.planned} treinos planejados.`,
                   how: `Treinos finalizados no período ÷ treinos planejados. Planejados = meta de ${goal} por semana × ${c.days} dias ÷ 7 ≈ ${c.planned}. O máximo mostrado é 100%.`,
@@ -127,14 +127,14 @@ function Panel({ onExercises }: { onExercises: () => void }) {
                 }}
               >
                 <span className={`block text-2xl font-black tabular-nums ${tone}`}>{c.pct}%</span>
-                <span className="block text-xs text-neutral-400">{c.clipped ? `desde ${fmt(c.from)}` : `${c.d} dias`}</span>
-                <span className="block text-xs text-neutral-500">{c.done} de {c.planned}<InfoDot /></span>
+                <span className="block text-caption text-muted">{c.clipped ? `desde ${fmt(c.from)}` : `${c.d} dias`}</span>
+                <span className="block text-caption text-subtle">{c.done} de {c.planned}<InfoDot /></span>
               </Explain>
             )
           })}
         </div>
         {breakInFreq && (
-          <p className="mt-1.5 px-1 text-xs text-neutral-400">Inclui {breakInFreq.days} dias sem treinar ({fmt(breakInFreq.from)}–{fmt(breakInFreq.to)}).</p>
+          <p className="mt-1.5 px-1 text-caption text-muted">Inclui {breakInFreq.days} dias sem treinar ({fmt(breakInFreq.from)}–{fmt(breakInFreq.to)}).</p>
         )}
       </section>
 
@@ -153,33 +153,33 @@ function Panel({ onExercises }: { onExercises: () => void }) {
           Séries por músculo
         </Explain>
         {muscles.length === 0 ? (
-          <p className="text-sm text-neutral-500">Sem séries nas últimas semanas.</p>
+          <p className="text-footnote text-subtle">Sem séries nas últimas semanas.</p>
         ) : (
-          <div className="flex items-center gap-2 text-xs text-neutral-500">
+          <div className="flex items-center gap-2 text-caption text-subtle">
             <span className="flex-1">Barra = esta semana (até hoje) · traço = média</span>
             <span className="w-10 shrink-0 text-right">Sem.</span>
             <span className="w-10 shrink-0 text-right">Média</span>
           </div>
         )}
         {muscles.map((k) => (
-          <div key={k} className="flex items-center gap-2 text-sm">
-            <span className="w-24 shrink-0 leading-tight text-neutral-300">{MUSCLE_LABEL[k]}</span>
+          <div key={k} className="flex items-center gap-2 text-footnote">
+            <span className="w-24 shrink-0 leading-tight text-soft">{MUSCLE_LABEL[k]}</span>
             <div className="relative h-4 flex-1 rounded bg-white/5" aria-hidden="true">
-              <div className="h-4 rounded bg-emerald-500/80" style={{ width: `${(muscleNow[k] / maxSets) * 100}%` }} />
-              <div className="absolute top-[-3px] h-[22px] w-0.5 bg-amber-300" style={{ left: `${(avg.avg[k] / maxSets) * 100}%` }} />
+              <div className="h-4 rounded bg-accent/80" style={{ width: `${(muscleNow[k] / maxSets) * 100}%` }} />
+              <div className="absolute top-[-3px] h-[22px] w-0.5 bg-warning-press" style={{ left: `${(avg.avg[k] / maxSets) * 100}%` }} />
             </div>
             <span className="w-10 shrink-0 text-right font-semibold tabular-nums">{tenth(muscleNow[k])}</span>
-            <span className="w-10 shrink-0 text-right tabular-nums text-neutral-400">{tenth(avg.avg[k])}</span>
+            <span className="w-10 shrink-0 text-right tabular-nums text-muted">{tenth(avg.avg[k])}</span>
           </div>
         ))}
       </Card>
 
       {returning.length > 0 && (
-        <Card className="space-y-1.5 ring-sky-400/20">
+        <Card className="space-y-1.5 ring-info/20">
           <Explain
             heading
             title="Voltando de afastamento"
-            className="-mt-2 font-bold text-sky-300"
+            className="-mt-2 font-bold text-info-fg"
             text={{
               what: 'Exercícios que você voltou a fazer depois de uma pausa e que ainda estão abaixo do recorde de antes. É normal nas primeiras semanas. Na aba Exercícios, cada um aparece com o selo ↺ Voltando e a porcentagem.',
               how: `A porcentagem de cada exercício compara o seu melhor 1RM estimado desde a volta com o melhor de antes da pausa; aqui aparece a média entre eles. Conta como pausa ficar ${BREAK_DAYS}+ dias sem o exercício ou uma lesão registrada na Jornada. Depois da volta, a contagem de "sem melhorar" recomeça do zero.`,
@@ -189,14 +189,14 @@ function Panel({ onExercises }: { onExercises: () => void }) {
           >
             Voltando de afastamento
           </Explain>
-          <p className="text-sm text-neutral-300">
+          <p className="text-footnote text-soft">
             {lastBreak && `Depois de ${lastBreak.days} dias sem treinar (${fmt(lastBreak.from)}–${fmt(lastBreak.to)}), `}
             {returning.length} exercício{returning.length > 1 ? 's estão' : ' está'} abaixo do recorde de antes: em média{' '}
-            <b className="text-sky-300">{Math.round(returning.reduce((a, s) => a + s.returning!.pct, 0) / returning.length)}%</b>. É normal nas primeiras semanas; os recordes continuam valendo.
+            <b className="text-info-fg">{Math.round(returning.reduce((a, s) => a + s.returning!.pct, 0) / returning.length)}%</b>. É normal nas primeiras semanas; os recordes continuam valendo.
           </p>
-          <button onClick={onExercises} className="flex min-h-11 w-full items-center justify-between rounded-xl bg-white/5 px-3 text-left text-sm font-semibold active:bg-white/10">
+          <button onClick={onExercises} className="flex min-h-11 w-full items-center justify-between rounded-control bg-white/5 px-3 text-left text-footnote font-semibold active:bg-white/10">
             <span>Ver cada exercício</span>
-            <span className="text-sky-300" aria-hidden="true">↺ %</span>
+            <span className="text-info-fg" aria-hidden="true">↺ %</span>
           </button>
         </Card>
       )}
@@ -208,7 +208,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
               <Explain
                 heading
                 title="Evoluindo no último treino"
-                className="font-bold text-emerald-300"
+                className="font-bold text-accent-fg"
                 text={{
                   what: 'Exercícios em que o último treino foi melhor que o anterior.',
                   how: 'Compara primeiro a maior carga; se for a mesma, compara as reps feitas com essa carga. À direita, o que mudou.',
@@ -218,9 +218,9 @@ function Panel({ onExercises }: { onExercises: () => void }) {
                 Evoluindo no último treino
               </Explain>
               {progressing.map((s) => (
-                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm active:bg-white/5">
+                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-footnote active:bg-white/5">
                   <span className="truncate">{s.name}</span>
-                  <span className="shrink-0 text-neutral-400">{s.detail}</span>
+                  <span className="shrink-0 text-muted">{s.detail}</span>
                 </button>
               ))}
             </div>
@@ -230,7 +230,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
               <Explain
                 heading
                 title={`Sem melhorar há ${STAGNATION_SESSIONS}+ sessões`}
-                className="font-bold text-amber-300"
+                className="font-bold text-warning-fg"
                 text={{
                   what: `Exercícios que ficaram ${STAGNATION_SESSIONS} sessões ou mais sem bater a melhor marca. Vale mudar algo: faixa de reps, variação ou uma semana mais leve.`,
                   how: `Conta as sessões desde a última vez que o 1RM estimado superou o melhor até então. Depois de um afastamento (${BREAK_DAYS}+ dias sem o exercício) ou de uma lesão registrada na Jornada, a contagem recomeça e a melhor marca passa a ser a melhor desde a volta.`,
@@ -240,9 +240,9 @@ function Panel({ onExercises }: { onExercises: () => void }) {
                 Sem melhorar há {STAGNATION_SESSIONS}+ sessões
               </Explain>
               {stagnant.map((s) => (
-                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm active:bg-white/5">
+                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-footnote active:bg-white/5">
                   <span className="truncate">{s.name}</span>
-                  <span className="shrink-0 text-neutral-400">{s.sincePR} sessões</span>
+                  <span className="shrink-0 text-muted">{s.sincePR} sessões</span>
                 </button>
               ))}
             </div>
@@ -271,7 +271,7 @@ function ExerciseList() {
     <div className="space-y-4">
       <Explain
         title="Como ler esta lista"
-        className="px-1 text-sm text-neutral-400"
+        className="px-1 text-footnote text-muted"
         text={{
           what: 'Cada exercício com o 1RM estimado do último treino e um selo com a situação.',
           how: (
@@ -289,15 +289,15 @@ function ExerciseList() {
       </Explain>
       {groups.map(({ m, items }) => (
         <section key={m}>
-          <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">{MUSCLE_LABEL[m]}</h2>
-          <div className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/5">
+          <h2 className="mb-1.5 px-1 text-caption font-bold uppercase tracking-wider text-subtle">{MUSCLE_LABEL[m]}</h2>
+          <div className="divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line">
             {items.map((e) => {
               const s = byId.get(e.id)
               return (
                 <button key={e.id} onClick={() => nav.openExercise(e.id)} className="flex min-h-14 w-full items-center gap-2 px-4 py-2.5 text-left active:bg-white/5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{e.name}</p>
-                    <p className="text-xs text-neutral-500">{s ? `1RM est. ${kg(s.e1rm)}` : 'sem registros'}</p>
+                    <p className="text-caption text-subtle">{s ? `1RM est. ${kg(s.e1rm)}` : 'sem registros'}</p>
                   </div>
                   {s && <SignalChip signal={s.signal} stagnant={s.stagnant} returningPct={s.returning?.pct} />}
                 </button>

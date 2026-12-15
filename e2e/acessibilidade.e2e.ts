@@ -146,6 +146,9 @@ for (const scale of ['1.15', '1.3']) {
     }
     await page.getByRole('button', { name: 'Hoje', exact: true }).click()
     await page.getByRole('button', { name: /Treino A — Ombros e Tronco/ }).click()
+    // com histórico, o check-in "Como você está hoje?" vem antes do treino
+    await fitsWidth(page, 'Check-in do dia')
+    await page.getByRole('button', { name: /^Estou bem/ }).click()
     await fitsWidth(page, 'Treino · Cluster')
     await page.getByRole('button', { name: /^Bloco 1 da série 1,/ }).click()
     await fitsWidth(page, 'Treino · com timer')

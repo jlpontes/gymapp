@@ -39,14 +39,14 @@ export function ReturnBanner() {
     : phase === 'plan' ? `Modo retorno ligado: cargas reduzidas subindo até o normal${endsAt ? ` em ${shortDate(endsAt)}` : ''}.`
     : null
   return (
-    <section aria-label="Volta do afastamento" className="mb-3 space-y-2 rounded-2xl bg-sky-400/10 p-4 text-sm ring-1 ring-sky-400/40">
-      <p className="font-bold text-sky-300">{phase === 'injury' ? 'Lesão recente' : 'Volta do afastamento'}</p>
+    <section aria-label="Volta do afastamento" className="mb-3 space-y-2 rounded-card bg-info/10 p-4 text-footnote ring-1 ring-info/40">
+      <p className="font-bold text-info-fg">{phase === 'injury' ? 'Lesão recente' : 'Volta do afastamento'}</p>
       {main && <p className="text-neutral-200">{main}</p>}
       {injuries.map((ev) => (
         <p key={ev.id} className="text-neutral-200">{injuryLine(ev, now)}</p>
       ))}
-      <p className="text-xs text-neutral-400">Seus recordes continuam guardados: são a meta da volta, não uma cobrança.</p>
-      <button onClick={() => setOpen(true)} className="-mb-2 min-h-11 pr-4 text-sm font-semibold text-sky-300">
+      <p className="text-caption text-muted">Seus recordes continuam guardados: são a meta da volta, não uma cobrança.</p>
+      <button onClick={() => setOpen(true)} className="-mb-2 min-h-11 pr-4 text-footnote font-semibold text-info-fg">
         {plan ? `Modo retorno: ${plan.weeks} semanas` : 'Modo retorno…'}
       </button>
       {open && <ReturnPlanSheet onClose={() => setOpen(false)} />}
@@ -63,17 +63,17 @@ export function ReturnPlanSheet({ onClose }: { onClose: () => void }) {
   const [weeks, setWeeks] = useState(plan?.weeks ?? 4)
   return (
     <Sheet title="Modo retorno" onClose={onClose}>
-      <div className="space-y-4 text-sm">
-        <p className="text-neutral-300">
+      <div className="space-y-4 text-footnote">
+        <p className="text-soft">
           Para quando você volta de pausa, lesão ou doença e quer subir aos poucos. As cargas sugeridas partem do que
           você fez por último e sobem a cada treino bom até a carga de antes, no prazo escolhido.
         </p>
-        <p className="text-neutral-400">
+        <p className="text-muted">
           Pausas de mais de 2 semanas já são percebidas sozinhas; use isto para escolher o prazo ou quando treinou leve
           sem parar de vez. Seus recordes não mudam.
         </p>
         <div>
-          <p className="mb-1 font-medium text-neutral-400">Voltar ao normal em</p>
+          <p className="mb-1 font-medium text-muted">Voltar ao normal em</p>
           <Segmented options={WEEK_OPTIONS} value={weeks} onChange={setWeeks} />
         </div>
         <Button

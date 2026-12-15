@@ -104,7 +104,7 @@ export function SortableList<T>({
               onPointerMove={move}
               onPointerUp={end}
               onPointerCancel={end}
-              className="grid h-12 w-12 cursor-grab touch-none select-none place-items-center rounded-xl text-neutral-400 active:bg-white/10"
+              className="grid h-12 w-12 cursor-grab touch-none select-none place-items-center rounded-control text-muted active:bg-white/10"
             >
               <IconGrip size={20} />
             </span>
@@ -118,7 +118,7 @@ export function SortableList<T>({
             ref={(el) => { refs.current[i] = el }}
             data-dragging={dragging || undefined}
             style={{ transform: offset ? `translateY(${offset}px)` : undefined }}
-            className={`relative ${dragging ? 'z-20 scale-[1.02] rounded-2xl shadow-2xl shadow-black ring-2 ring-emerald-500' : drag ? 'transition-transform duration-150' : ''}`}
+            className={`relative ${dragging ? 'z-20 scale-[1.02] rounded-card shadow-2xl shadow-black ring-2 ring-accent' : drag ? 'transition-transform duration-150' : ''}`}
           >
             {children(item, i, handle)}
           </div>

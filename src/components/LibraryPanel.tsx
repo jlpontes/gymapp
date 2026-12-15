@@ -9,9 +9,9 @@ import { newId } from '../data/seed'
 import type { Equipment, LibraryExercise, Muscle } from '../types'
 
 const EQUIPMENTS = Object.keys(EQUIPMENT_LABEL) as Equipment[]
-const input = 'h-12 w-full rounded-xl bg-neutral-800 px-3 text-base outline-none focus:ring-2 focus:ring-emerald-500'
+const input = 'h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none focus:ring-2 focus:ring-accent'
 const chip = (on: boolean, tone: 'green' | 'amber' = 'green') =>
-  `h-11 rounded-full px-3 text-sm font-semibold ${on ? (tone === 'green' ? 'bg-emerald-500 text-black' : 'bg-amber-400 text-black') : 'bg-neutral-800 text-neutral-300'}`
+  `h-11 rounded-full px-3 text-footnote font-semibold ${on ? (tone === 'green' ? 'bg-accent text-black' : 'bg-warning text-black') : 'bg-surface-2 text-soft'}`
 
 /** Músculo principal e secundários (chips). */
 export function MuscleFields({
@@ -64,20 +64,20 @@ export function StartLoadFields({ entry, onChange }: { entry: LibraryExercise; o
   const p = exerciseProfile(entry)
   const auto = p.auto.pattern && p.auto.ratio && p.auto.compound
   const summary = `${PATTERN_LABEL[p.pattern]} · ${p.compound ? 'multiarticular' : 'isolado'} · ${p.ratio != null ? `${pct(p.ratio)}%` : 'sem proporção'}${auto ? ' · automático' : ''}`
-  const label = 'mb-1 block text-sm font-medium text-neutral-400'
+  const label = 'mb-1 block text-footnote font-medium text-muted'
 
   return (
-    <div className="rounded-xl bg-neutral-900">
+    <div className="rounded-control bg-surface">
       <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left">
         <span className="min-w-0">
           <span className="block font-semibold">Carga inicial</span>
-          <span className="block text-xs text-neutral-400">{summary}</span>
+          <span className="block text-caption text-muted">{summary}</span>
         </span>
-        <span aria-hidden="true" className="text-neutral-500">{open ? '▴' : '▾'}</span>
+        <span aria-hidden="true" className="text-subtle">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="space-y-3 px-3 pb-3">
-          <p className="text-xs text-neutral-400">
+          <p className="text-caption text-muted">
             Na primeira vez que você fizer este exercício, o app sugere a carga a partir de outros do mesmo movimento.
           </p>
           <div role="group" aria-labelledby={`mov-${entry.id}`}>
@@ -158,19 +158,19 @@ export function LibraryEditor({ entry, onClose }: { entry: LibraryExercise; onCl
           role="switch"
           aria-checked={e.perSide}
           onClick={() => set({ perSide: !e.perSide })}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-neutral-900 p-3 text-left"
+          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-control bg-surface p-3 text-left"
         >
           <span>
             <span className="block font-semibold">Carga de um lado só</span>
-            <span className="block text-xs text-neutral-500">Ex: 1 halter. O volume conta em dobro.</span>
+            <span className="block text-caption text-subtle">Ex: 1 halter. O volume conta em dobro.</span>
           </span>
-          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${e.perSide ? 'bg-emerald-500' : 'bg-neutral-700'}`}>
+          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${e.perSide ? 'bg-accent' : 'bg-surface-3'}`}>
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${e.perSide ? 'left-[22px]' : 'left-0.5'}`} />
           </span>
         </button>
         <MuscleFields muscle={e.muscle} secondary={e.secondary} onChange={(muscle, secondary) => set({ muscle, secondary })} />
         <StartLoadFields entry={e} onChange={set} />
-        {used.length > 0 && <p className="text-sm text-neutral-500">Usado em: {used.join(', ')}</p>}
+        {used.length > 0 && <p className="text-footnote text-subtle">Usado em: {used.join(', ')}</p>}
         <Button
           variant="primary"
           className="w-full text-lg"
@@ -190,7 +190,7 @@ export function LibraryEditor({ entry, onClose }: { entry: LibraryExercise; onCl
             </Button>
           </div>
         )}
-        {!isNew && <p className="text-xs text-neutral-500">Arquivar esconde o exercício das listas sem apagar o histórico.</p>}
+        {!isNew && <p className="text-caption text-subtle">Arquivar esconde o exercício das listas sem apagar o histórico.</p>}
       </div>
     </Sheet>
   )
@@ -209,9 +209,9 @@ export function LibraryPanel() {
     <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2.5 text-left active:bg-white/5">
       <span className="min-w-0">
         <span className="block truncate font-semibold">{e.name}</span>
-        {e.secondary.length > 0 && <span className="block text-xs text-neutral-500">+ {e.secondary.map((m) => MUSCLE_LABEL[m]).join(', ')}</span>}
+        {e.secondary.length > 0 && <span className="block text-caption text-subtle">+ {e.secondary.map((m) => MUSCLE_LABEL[m]).join(', ')}</span>}
       </span>
-      <span className="shrink-0 text-xs text-neutral-500">{EQUIPMENT_LABEL[e.equipment]}{e.perSide ? ' · por lado' : ''}</span>
+      <span className="shrink-0 text-caption text-subtle">{EQUIPMENT_LABEL[e.equipment]}{e.perSide ? ' · por lado' : ''}</span>
     </button>
   )
 
@@ -222,16 +222,16 @@ export function LibraryPanel() {
       </Button>
       {groups.map(({ m, items }) => (
         <section key={m}>
-          <h2 className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">{MUSCLE_LABEL[m]}</h2>
-          <div className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-neutral-900 ring-1 ring-white/5">{items.map(row)}</div>
+          <h2 className="mb-1.5 px-1 text-caption font-bold uppercase tracking-wider text-subtle">{MUSCLE_LABEL[m]}</h2>
+          <div className="divide-y divide-line overflow-hidden rounded-card bg-surface ring-1 ring-line">{items.map(row)}</div>
         </section>
       ))}
       {archived.length > 0 && (
         <section>
-          <button onClick={() => setShowArchived((v) => !v)} className="mb-1.5 px-1 text-xs font-bold uppercase tracking-wider text-neutral-500">
+          <button onClick={() => setShowArchived((v) => !v)} className="mb-1.5 px-1 text-caption font-bold uppercase tracking-wider text-subtle">
             Arquivados ({archived.length}) {showArchived ? '▴' : '▾'}
           </button>
-          {showArchived && <div className="divide-y divide-white/5 overflow-hidden rounded-2xl bg-neutral-900 opacity-70 ring-1 ring-white/5">{archived.map(row)}</div>}
+          {showArchived && <div className="divide-y divide-line overflow-hidden rounded-card bg-surface opacity-70 ring-1 ring-line">{archived.map(row)}</div>}
         </section>
       )}
       {editing && <LibraryEditor entry={editing} onClose={() => setEditing(null)} />}

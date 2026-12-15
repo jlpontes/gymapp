@@ -2,7 +2,7 @@ import type { ExerciseLog, LoadSuggestion } from '../types'
 import { num } from '../lib/format'
 import { Badge } from './ui'
 
-const BUTTON = 'min-h-11 rounded-full bg-emerald-500 px-4 text-sm font-bold text-black active:bg-emerald-400'
+const BUTTON = 'min-h-11 rounded-full bg-accent px-4 text-footnote font-bold text-black active:bg-accent-press'
 
 /** Recorde como referência; na volta de uma pausa, como meta ("faltam 4 kg"), nunca como cobrança. */
 function prText(s: LoadSuggestion): string | null {
@@ -44,12 +44,12 @@ export function SuggestionChip({ log, onApply }: { log: ExerciseLog; onApply: ()
       <button onClick={onApply} className={BUTTON}>
         {label}
       </button>
-      <span className="text-xs text-neutral-400">
+      <span className="text-caption text-muted">
         {pr ? s.reason.replace(/\.$/, '') : s.reason}
         {s.weak ? ' · estimativa fraca' : ''}
         {pr && <> · <span aria-hidden>🏆 </span>{pr}</>}
       </span>
-      {s.warning && <span className="text-xs text-amber-300">{s.warning}</span>}
+      {s.warning && <span className="text-caption text-warning-fg">{s.warning}</span>}
     </span>
   )
 }

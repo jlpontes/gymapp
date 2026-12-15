@@ -89,18 +89,18 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
 
   return (
     <div className="space-y-3 pb-56">
-      <div className="sticky top-0 z-30 -mx-4 space-y-3 bg-neutral-950/95 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] backdrop-blur">
+      <div className="sticky top-0 z-30 -mx-4 space-y-3 bg-sheet/95 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] backdrop-blur">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-lg font-bold">{session.workoutName}</h1>
-            <p className="flex items-center gap-1 text-sm text-neutral-400 tabular-nums">
+            <p className="flex items-center gap-1 text-footnote text-muted tabular-nums">
               <IconClock size={14} /> <Elapsed since={session.startedAt} /> · {volume(session)} kg
             </p>
           </div>
           <button
             onClick={() => setConfirm('finish')}
-            className={`h-11 rounded-xl px-4 text-sm font-bold transition-colors ${
-              allDone ? 'bg-emerald-500 text-black' : 'text-neutral-400 ring-1 ring-white/15'
+            className={`h-11 rounded-control px-4 text-footnote font-bold transition-colors ${
+              allDone ? 'bg-accent text-black' : 'text-muted ring-1 ring-white/15'
             }`}
           >
             Finalizar
@@ -116,12 +116,12 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
                 onClick={() => setCurrent(i)}
                 aria-label={`${i + 1}/${session.blocks.length}: ${blockTitle(b)}${done ? ', concluído' : ''}`}
                 aria-current={i === current ? 'step' : undefined}
-                className={`flex h-11 flex-1 items-center justify-center gap-1 rounded-lg text-sm font-bold ${
+                className={`flex h-11 flex-1 items-center justify-center gap-1 rounded-lg text-footnote font-bold ${
                   i === current
-                    ? 'bg-amber-400 text-black'
+                    ? 'bg-warning text-black'
                     : done
-                      ? 'bg-emerald-500/20 text-emerald-300'
-                      : 'bg-neutral-900 text-neutral-500'
+                      ? 'bg-accent/20 text-accent-fg'
+                      : 'bg-surface text-subtle'
                 }`}
               >
                 {done && i !== current ? <IconCheck size={14} /> : null}
@@ -145,33 +145,33 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               id={`block-${bi}`}
               key={b.blockId}
               onClick={() => setCurrent(bi)}
-              className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 rounded-2xl bg-neutral-900 px-4 py-3 text-left ring-1 ring-white/5 active:bg-neutral-800"
+              className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 rounded-card bg-surface px-4 py-3 text-left ring-1 ring-line active:bg-surface-2"
             >
-              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-emerald-500 text-black' : 'ring-1 ring-white/15 text-transparent'}`}>
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-accent text-black' : 'ring-1 ring-white/15 text-transparent'}`}>
                 <IconCheck size={14} />
               </span>
               {superset ? (
                 // Supersérie: um exercício por linha, para o nome não sumir em "… + …"
-                <span className={`min-w-0 flex-1 space-y-0.5 font-semibold ${done ? 'text-neutral-400' : ''}`}>
+                <span className={`min-w-0 flex-1 space-y-0.5 font-semibold ${done ? 'text-muted' : ''}`}>
                   {b.exercises.map((e, ei) => (
                     <span key={ei} className="flex min-w-0 items-baseline gap-1.5">
-                      <span className="shrink-0 text-xs font-black text-amber-300">{letter}{ei + 1}</span>
+                      <span className="shrink-0 text-caption font-black text-warning-fg">{letter}{ei + 1}</span>
                       <span className="truncate">{e.def.name}</span>
                     </span>
                   ))}
                 </span>
               ) : (
-                <span className={`min-w-0 flex-1 truncate font-semibold ${done ? 'text-neutral-400' : ''}`}>{blockTitle(b)}</span>
+                <span className={`min-w-0 flex-1 truncate font-semibold ${done ? 'text-muted' : ''}`}>{blockTitle(b)}</span>
               )}
-              <span className="text-sm tabular-nums text-neutral-500">{p.done}/{p.total}</span>
-              <IconChevron size={16} className="text-neutral-600" />
+              <span className="text-footnote tabular-nums text-subtle">{p.done}/{p.total}</span>
+              <IconChevron size={16} className="text-faint" />
             </button>
           )
         }
 
         const roundBased = superset && b.exercises.length === 2 && b.exercises.every((e) => e.def.type === 'traditional')
         return (
-          <Card key={b.blockId} className={`${superset ? 'ring-amber-400/30' : ''}`}>
+          <Card key={b.blockId} className={`${superset ? 'ring-warning/30' : ''}`}>
             <div id={`block-${bi}`} className="scroll-mt-36" />
             {(superset || b.warmup) && (
               <div className="mb-3 flex gap-2">
@@ -194,7 +194,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
 
       {finished.every(Boolean) && (
         // Tudo feito: salvar direto daqui, sem subir até o topo nem confirmar
-        <Card className="space-y-3 text-center ring-emerald-500/40">
+        <Card className="space-y-3 text-center ring-accent/40">
           <p className="text-lg font-bold">Tudo feito <span aria-hidden>💪</span></p>
           <Button variant="primary" className="h-14 w-full text-lg" onClick={finish}>
             Salvar treino
@@ -202,7 +202,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
         </Card>
       )}
 
-      <button onClick={() => setConfirm('discard')} className="min-h-11 w-full py-3 text-sm text-neutral-500">
+      <button onClick={() => setConfirm('discard')} className="min-h-11 w-full py-3 text-footnote text-subtle">
         Descartar treino
       </button>
 

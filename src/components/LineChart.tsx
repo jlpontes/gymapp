@@ -66,11 +66,11 @@ export function LineChart({
       {ticks.map((t) => (
         <g key={t}>
           <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#262626" />
-          <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#737373">{Math.round(t)}</text>
+          <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-subtle)">{Math.round(t)}</text>
         </g>
       ))}
       {labelTs.map((ts, i) => (
-        <text key={i} x={x(ts)} y={H - 6} textAnchor={i === 0 && labelTs.length > 1 ? 'start' : i === labelTs.length - 1 && labelTs.length > 1 ? 'end' : 'middle'} fontSize="11" fill="#737373">
+        <text key={i} x={x(ts)} y={H - 6} textAnchor={i === 0 && labelTs.length > 1 ? 'start' : i === labelTs.length - 1 && labelTs.length > 1 ? 'end' : 'middle'} fontSize="11" fill="var(--color-subtle)">
           {fmtDate(ts)}
         </text>
       ))}
@@ -87,18 +87,18 @@ export function LineChart({
         </g>
       ))}
       {bridges.map(([a, b]) => (
-        <g key={a.ts} stroke="#737373" strokeWidth="1.5" strokeDasharray="1 4">
+        <g key={a.ts} stroke="var(--color-subtle)" strokeWidth="1.5" strokeDasharray="1 4">
           <line x1={x(a.ts)} y1={y(a.maxLoad)} x2={x(b.ts)} y2={y(b.maxLoad)} />
           <line x1={x(a.ts)} y1={y(a.e1rm)} x2={x(b.ts)} y2={y(b.e1rm)} />
         </g>
       ))}
-      <path d={path('e1rm')} fill="none" stroke="#fbbf24" strokeWidth="2" strokeDasharray="5 4" />
-      <path d={path('maxLoad')} fill="none" stroke="#10b981" strokeWidth="2.5" />
+      <path d={path('e1rm')} fill="none" stroke="var(--color-warning)" strokeWidth="2" strokeDasharray="5 4" />
+      <path d={path('maxLoad')} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" />
       {points.map((p) => (
-        <circle key={p.ts} cx={x(p.ts)} cy={y(p.maxLoad)} r="3.5" fill="#10b981" />
+        <circle key={p.ts} cx={x(p.ts)} cy={y(p.maxLoad)} r="3.5" fill="var(--color-accent)" />
       ))}
-      <text x={x(last.ts) + 8} y={yLoad} fontSize="12" fontWeight="700" fill="#34d399">{num(last.maxLoad)}</text>
-      <text x={x(last.ts) + 8} y={yRm} fontSize="12" fontWeight="700" fill="#fbbf24">{num(last.e1rm)}</text>
+      <text x={x(last.ts) + 8} y={yLoad} fontSize="12" fontWeight="700" fill="var(--color-accent-fg)">{num(last.maxLoad)}</text>
+      <text x={x(last.ts) + 8} y={yRm} fontSize="12" fontWeight="700" fill="var(--color-warning)">{num(last.e1rm)}</text>
     </svg>
   )
 }

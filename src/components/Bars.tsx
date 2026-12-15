@@ -53,8 +53,8 @@ export function Bars({
       })}
       {goal != null && (
         <>
-          <line x1={pad.l} x2={W - pad.r} y1={y(goal)} y2={y(goal)} stroke="#fbbf24" strokeDasharray="4 4" strokeWidth="1" />
-          <text x={W - pad.r} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="#fbbf24">meta {goal}</text>
+          <line x1={pad.l} x2={W - pad.r} y1={y(goal)} y2={y(goal)} stroke="var(--color-warning)" strokeDasharray="4 4" strokeWidth="1" />
+          <text x={W - pad.r} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="var(--color-warning)">meta {goal}</text>
         </>
       )}
       {values.map((v, i) => {
@@ -63,7 +63,7 @@ export function Bars({
         return (
           <g key={i}>
             {current && (
-              <rect x={pad.l + i * bw + bw * 0.18} y={y(ref)} width={bw * 0.64} height={base - y(ref)} rx="3" fill="none" stroke="#10b98199" strokeDasharray="3 3" />
+              <rect x={pad.l + i * bw + bw * 0.18} y={y(ref)} width={bw * 0.64} height={base - y(ref)} rx="3" fill="none" stroke="var(--color-accent)99" strokeDasharray="3 3" />
             )}
             <rect
               x={pad.l + i * bw + bw * 0.18}
@@ -71,13 +71,13 @@ export function Bars({
               width={bw * 0.64}
               height={Math.max(0, base - y(v))}
               rx="3"
-              fill={current ? '#10b981' : '#10b98199'}
+              fill={current ? 'var(--color-accent)' : 'var(--color-accent)99'}
             />
             {marks[i] !== 'paused' && (
               <text x={cx} y={y(v) - 3} textAnchor="middle" fontSize="10" fill="#a3a3a3">{v}</text>
             )}
             {labels[i] && (
-              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill={current ? '#34d399' : '#737373'}>{labels[i]}</text>
+              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill={current ? 'var(--color-accent-fg)' : 'var(--color-subtle)'}>{labels[i]}</text>
             )}
           </g>
         )

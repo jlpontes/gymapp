@@ -103,10 +103,10 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
   }, [entries, backs, injuries])
 
   const tile = (key: string, label: string, value: ReactNode, sub: ReactNode, text: ExplainText) => (
-    <Explain key={key} title={label} text={text} icon={false} className="rounded-2xl bg-neutral-900 p-3 ring-1 ring-white/5">
-      <span className="block text-xs text-neutral-400">{label}<InfoDot /></span>
+    <Explain key={key} title={label} text={text} icon={false} className="rounded-card bg-surface p-3 ring-1 ring-line">
+      <span className="block text-caption text-muted">{label}<InfoDot /></span>
       <span className="block text-lg font-bold tabular-nums">{value}</span>
-      {sub && <span className="block text-xs text-neutral-500">{sub}</span>}
+      {sub && <span className="block text-caption text-subtle">{sub}</span>}
     </Explain>
   )
   const loadKind = info?.perSide ? 'Carga de um halter (a que você anota).' : 'Carga total (a que você anota).'
@@ -115,7 +115,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
     <div className="space-y-4 pb-10">
       <PageHeader title={name} back={onBack} />
       {info && (
-        <p className="-mt-2 text-sm text-neutral-400">
+        <p className="-mt-2 text-footnote text-muted">
           {MUSCLE_LABEL[info.muscle]}
           {info.secondary.length > 0 && ` · ${info.secondary.map((m) => MUSCLE_LABEL[m]).join(', ')}`}
           {info.perSide && ' · carga por lado'}
@@ -124,8 +124,8 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
 
       {!last ? (
         <Card>
-          <p className="text-neutral-300">Ainda sem registros.</p>
-          <p className="mt-1 text-sm text-neutral-500">Depois do primeiro treino com este exercício, aparecem aqui a comparação, os recordes e o gráfico.</p>
+          <p className="text-soft">Ainda sem registros.</p>
+          <p className="mt-1 text-footnote text-subtle">Depois do primeiro treino com este exercício, aparecem aqui a comparação, os recordes e o gráfico.</p>
         </Card>
       ) : (
         <>
@@ -148,15 +148,15 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
             <div className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 text-[15px] tabular-nums">
               {prev && (
                 <>
-                  <span className="text-neutral-500">{short(prev.ts)}</span>
-                  <span className="text-neutral-300">{setsText(prev)}</span>
+                  <span className="text-subtle">{short(prev.ts)}</span>
+                  <span className="text-soft">{setsText(prev)}</span>
                 </>
               )}
-              <span className="text-neutral-500">{short(last.ts)}</span>
+              <span className="text-subtle">{short(last.ts)}</span>
               <span className="font-semibold">{setsText(last)}</span>
             </div>
             {cmp && (
-              <p className="text-sm text-neutral-400">
+              <p className="text-footnote text-muted">
                 {cmp.detail}
                 {lastIsBack && ` · primeiro treino depois de ${afterWhat(prog.comeback!)}`}
               </p>
@@ -164,11 +164,11 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
           </Card>
 
           {(!noLoad || advice) && (
-            <Card className="space-y-2 ring-amber-400/30">
+            <Card className="space-y-2 ring-warning/30">
               <Explain
                 heading
                 title="Próximo treino"
-                className="-mt-2 font-bold text-amber-300"
+                className="-mt-2 font-bold text-warning-fg"
                 text={{
                   what: 'Com quanto começar este exercício na próxima vez. É a mesma sugestão que aparece como botão durante o treino.',
                   how: def && !noLoad
@@ -181,20 +181,20 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               </Explain>
               {suggestion ? (
                 <div>
-                  <p className="text-2xl font-black tabular-nums">{kg(suggestion.load)}{suggestion.weak && <span className="ml-2 text-sm font-semibold text-neutral-400">estimativa</span>}</p>
-                  <p className="text-sm text-neutral-300">{suggestion.reason}</p>
-                  {suggestion.pr && <p className="text-sm text-neutral-400">Seu recorde: {num(suggestion.pr.load)} kg × {suggestion.pr.reps}</p>}
-                  {suggestion.warning && <p className="text-sm text-amber-200">{suggestion.warning}</p>}
+                  <p className="text-2xl font-black tabular-nums">{kg(suggestion.load)}{suggestion.weak && <span className="ml-2 text-footnote font-semibold text-muted">estimativa</span>}</p>
+                  <p className="text-footnote text-soft">{suggestion.reason}</p>
+                  {suggestion.pr && <p className="text-footnote text-muted">Seu recorde: {num(suggestion.pr.load)} kg × {suggestion.pr.reps}</p>}
+                  {suggestion.warning && <p className="text-footnote text-warning-fg">{suggestion.warning}</p>}
                 </div>
               ) : (
                 def && !noLoad && (
-                  <p className="text-sm text-neutral-300">
+                  <p className="text-footnote text-soft">
                     Sem mudança de carga: repita {kg(last.maxLoad)} até bater a meta ({goalText(def)}).
                   </p>
                 )
               )}
-              {advice && <p className="text-sm text-neutral-300">{advice}</p>}
-              <p className="text-xs text-neutral-500">Nada é alterado sozinho. Você decide no próximo treino.</p>
+              {advice && <p className="text-footnote text-soft">{advice}</p>}
+              <p className="text-caption text-subtle">Nada é alterado sozinho. Você decide no próximo treino.</p>
             </Card>
           )}
 
@@ -250,11 +250,11 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               >
                 Evolução
               </Explain>
-              <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-hidden="true">
-                <span className="font-semibold text-emerald-400">━ Carga máxima</span>
-                <span className="font-semibold text-amber-300">┅ 1RM estimado</span>
-                <span className="text-neutral-300">┄ recorde</span>
-                {chart.breaks.length > 0 && <span className="text-neutral-400"><span className="mr-1 inline-block h-3 w-3 translate-y-0.5 rounded-sm bg-white/15" />pausa</span>}
+              <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-footnote" aria-hidden="true">
+                <span className="font-semibold text-accent-fg">━ Carga máxima</span>
+                <span className="font-semibold text-warning-fg">┅ 1RM estimado</span>
+                <span className="text-soft">┄ recorde</span>
+                {chart.breaks.length > 0 && <span className="text-muted"><span className="mr-1 inline-block h-3 w-3 translate-y-0.5 rounded-sm bg-white/15" />pausa</span>}
               </div>
               <LineChart points={chart.points} breaks={chart.breaks} markers={chart.markers} record={records.maxLoad?.value} label={chart.label} />
             </Card>
@@ -263,7 +263,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
           {rest && (
             <Explain
               title="Descanso real"
-              className="w-full px-1 text-sm text-neutral-400"
+              className="w-full px-1 text-footnote text-muted"
               text={{
                 what: 'Quanto você realmente descansa entre as séries deste exercício, comparado com o descanso planejado na ficha.',
                 how: 'Diferença entre os horários em que você marcou uma série e a seguinte. Ficam de fora intervalos menores que 20 s ou maiores que 10 min (toques acidentais e pausas longas) e o Myo-Reps.',
@@ -289,18 +289,18 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 Histórico
               </Explain>
             </div>
-            <div className="divide-y divide-white/5">
+            <div className="divide-y divide-line">
               {history.map((it) => {
                 if (it.kind === 'break') {
                   return (
-                    <p key={`b-${it.from}`} className="bg-white/[0.03] px-4 py-2.5 text-sm text-sky-300">
+                    <p key={`b-${it.from}`} className="bg-white/[0.03] px-4 py-2.5 text-footnote text-info-fg">
                       <span aria-hidden="true">⏸ </span>Pausa de {it.days} dias sem este exercício ({short(it.from)}–{short(it.to)})
                     </p>
                   )
                 }
                 if (it.kind === 'injury') {
                   return (
-                    <p key={`i-${it.event.id}`} className="bg-red-500/5 px-4 py-2.5 text-sm text-red-200">
+                    <p key={`i-${it.event.id}`} className="bg-danger-press/5 px-4 py-2.5 text-footnote text-red-200">
                       <span aria-hidden="true">✚ </span>Lesão: {it.event.title} ({short(it.event.date)}{it.event.clearedAt ? `, liberado em ${short(it.event.clearedAt)}` : ''})
                     </p>
                   )
@@ -308,14 +308,14 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 const e = it.entry
                 return (
                   <button key={e.sessionId} onClick={() => nav.openSession(e.sessionId)} className="block w-full px-4 py-3 text-left active:bg-white/5">
-                    <span className="flex justify-between gap-2 text-sm">
-                      <span className="text-neutral-400">{dateLabel(e.ts)}</span>
-                      <span className="tabular-nums text-amber-300"><span className="text-xs text-neutral-500">1RM est. </span>{kg(e.bestE1rm)}</span>
+                    <span className="flex justify-between gap-2 text-footnote">
+                      <span className="text-muted">{dateLabel(e.ts)}</span>
+                      <span className="tabular-nums text-warning-fg"><span className="text-caption text-subtle">1RM est. </span>{kg(e.bestE1rm)}</span>
                     </span>
-                    <span className="block text-[15px] tabular-nums">{setsText(e)}{e.log.rir != null && <span className="text-neutral-500"> · RIR {e.log.rir === 3 ? '3+' : e.log.rir}</span>}</span>
-                    {it.back && <span className="block text-xs text-sky-300">↺ primeiro treino depois {it.back.gapDays >= BREAK_DAYS ? 'da pausa' : 'da lesão'}</span>}
+                    <span className="block text-[15px] tabular-nums">{setsText(e)}{e.log.rir != null && <span className="text-subtle"> · RIR {e.log.rir === 3 ? '3+' : e.log.rir}</span>}</span>
+                    {it.back && <span className="block text-caption text-info-fg">↺ primeiro treino depois {it.back.gapDays >= BREAK_DAYS ? 'da pausa' : 'da lesão'}</span>}
                     {(e.log.tags?.length || e.log.substitutedFrom) && (
-                      <span className="block text-xs text-neutral-500">
+                      <span className="block text-caption text-subtle">
                         {e.log.substitutedFrom && `no lugar de ${e.log.substitutedFrom.name}`}
                         {e.log.tags?.length ? ` ${e.log.tags.join(' · ')}` : ''}
                       </span>

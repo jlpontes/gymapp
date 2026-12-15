@@ -58,15 +58,15 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   // Pausa do Myo-Reps: o relógio aparece no lugar do passo, dentro do cartão do exercício
   if (!timer || myoPauseInPlace(state)) {
     return flash ? (
-      <>{live}<div aria-hidden className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-2xl bg-emerald-500 py-4 text-center text-2xl font-black text-black`}>
+      <>{live}<div aria-hidden className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-card bg-accent py-4 text-center text-2xl font-black text-black`}>
         BORA!
       </div></>
     ) : live
   }
 
   const pct = Math.max(0, Math.min(1, remaining / timer.total))
-  const color = timer.kind === 'rest' ? 'bg-amber-400' : timer.kind === 'micro' ? 'bg-emerald-500' : 'bg-sky-400'
-  const text = timer.kind === 'rest' ? 'text-amber-300' : timer.kind === 'micro' ? 'text-emerald-300' : 'text-sky-300'
+  const color = timer.kind === 'rest' ? 'bg-warning' : timer.kind === 'micro' ? 'bg-accent' : 'bg-info'
+  const text = timer.kind === 'rest' ? 'text-warning-fg' : timer.kind === 'micro' ? 'text-accent-fg' : 'text-info-fg'
   const adjust = (delta: number) =>
     update((d) => {
       if (d.timer) {
@@ -81,19 +81,19 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   return (
     <>
     {live}
-    <div className={`fixed inset-x-2 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+8px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+68px)]'} z-40 overflow-hidden rounded-2xl bg-neutral-900 shadow-2xl ring-1 ring-white/10`}>
+    <div className={`fixed inset-x-2 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+8px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+68px)]'} z-40 overflow-hidden rounded-card bg-surface shadow-2xl ring-1 ring-line-strong`}>
       <div className={`h-1.5 ${color} transition-[width] duration-200`} style={{ width: `${pct * 100}%` }} />
       <div className="flex items-center gap-2 p-3">
         <div className="min-w-0 flex-1">
-          <div className={`text-xs font-bold uppercase tracking-wider ${text}`}>{timer.label}</div>
+          <div className={`text-caption font-bold uppercase tracking-wider ${text}`}>{timer.label}</div>
           <div role="timer" aria-label={`${clock(remaining)} restantes`} className={`text-5xl font-black tabular-nums leading-none ${text}`}>{clock(remaining)}</div>
         </div>
         {!micro && (
           <>
-            <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
+            <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className="h-14 w-14 rounded-control bg-surface-2 font-bold active:bg-surface-3">
               −15
             </button>
-            <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className="h-14 w-14 rounded-xl bg-neutral-800 font-bold active:bg-neutral-700">
+            <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className="h-14 w-14 rounded-control bg-surface-2 font-bold active:bg-surface-3">
               +15
             </button>
           </>
@@ -110,7 +110,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
               }
             })
           }}
-          className={`h-14 rounded-xl bg-neutral-700 font-bold active:bg-neutral-800 ${micro ? 'px-6' : 'px-3'}`}
+          className={`h-14 rounded-control bg-surface-3 font-bold active:bg-surface-2 ${micro ? 'px-6' : 'px-3'}`}
         >
           Pular
         </button>
@@ -118,7 +118,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
       {showShortcut && (
         <button
           onClick={() => openShortcut(settings.shortcutName, Math.ceil(remaining))}
-          className="flex w-full items-center justify-center gap-2 border-t border-white/5 py-2.5 text-sm font-semibold text-amber-300 active:bg-white/5"
+          className="flex w-full items-center justify-center gap-2 border-t border-line py-2.5 text-footnote font-semibold text-warning-fg active:bg-white/5"
         >
           <IconWatch size={16} /> Timer no relógio (Atalhos)
         </button>

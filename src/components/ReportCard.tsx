@@ -70,44 +70,44 @@ export function ReportCard({ title, report, onDismiss }: { title: string; report
   const muscles = MUSCLES.filter((k) => r.muscles[k] > 0).sort((a, b) => r.muscles[b] - r.muscles[a])
   const delta = r.workouts - r.prevWorkouts
   // queda de frequência explicada por afastamento: cor neutra
-  const deltaTone = delta > 0 ? 'text-emerald-400' : delta < 0 && !r.breaks.length ? 'text-red-300' : 'text-neutral-400'
+  const deltaTone = delta > 0 ? 'text-accent-fg' : delta < 0 && !r.breaks.length ? 'text-danger-fg' : 'text-muted'
   return (
     <Card className="space-y-3">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-bold">{title}</h2>
-        <span className="text-xs text-neutral-500">{fmt(r.from)}–{fmt(r.to - 1)}</span>
+        <span className="text-caption text-subtle">{fmt(r.from)}–{fmt(r.to - 1)}</span>
       </div>
       {r.workouts === 0 ? (
-        <p className="text-sm text-neutral-400">Nenhum treino neste período.</p>
+        <p className="text-footnote text-muted">Nenhum treino neste período.</p>
       ) : (
         <Explain title={`${title}: como ler`} text={explainText(r)} className="block w-full" icon={false}>
-          <span className="block space-y-1.5 text-[15px]">
+          <span className="block space-y-1.5 text-body">
             <span className="block">
               <b>{r.workouts}</b> treinos <span className={deltaTone}>· {deltaText(r)}</span>
             </span>
             {r.breaks.map((b) => (
-              <span key={b.from} className="block text-sm text-sky-300"><span aria-hidden="true">⏸ </span>{breakText(b)}</span>
+              <span key={b.from} className="block text-footnote text-info-fg"><span aria-hidden="true">⏸ </span>{breakText(b)}</span>
             ))}
             <span className="block"><b>{r.sets}</b> séries · <b>{r.reps}</b> reps</span>
             {muscles.length > 0 && (
-              <span className="block text-sm text-neutral-300">
+              <span className="block text-footnote text-soft">
                 Por músculo: {muscles.map((k) => `${MUSCLE_LABEL[k]} ${num(r.muscles[k])}`).join(' · ')}
               </span>
             )}
-            {r.prs.length > 0 && <span className="block text-emerald-300">{prText(r)}</span>}
-            {r.best && <span className="block text-sm">▲ {r.best.name}: {r.best.detail}</span>}
+            {r.prs.length > 0 && <span className="block text-accent-fg">{prText(r)}</span>}
+            {r.best && <span className="block text-footnote">▲ {r.best.name}: {r.best.detail}</span>}
             {r.worst && (
-              <span className={`block text-sm ${r.worst.afterBreak ? 'text-neutral-400' : 'text-red-300'}`}>
+              <span className={`block text-footnote ${r.worst.afterBreak ? 'text-muted' : 'text-danger-fg'}`}>
                 {r.worst.afterBreak ? '▽' : '▼'} {r.worst.name}: {r.worst.detail}{r.worst.afterBreak && ' · depois da pausa'}
               </span>
             )}
-            <span className="block text-xs text-neutral-500">Toque para ver como cada número é calculado</span>
+            <span className="block text-caption text-subtle">Toque para ver como cada número é calculado</span>
           </span>
         </Explain>
       )}
       <div className="flex gap-2">
         <Button
-          className="flex-1 text-sm"
+          className="flex-1 text-footnote"
           onClick={async () => {
             await navigator.clipboard.writeText(reportText(title, r))
             setCopied(true)
@@ -115,7 +115,7 @@ export function ReportCard({ title, report, onDismiss }: { title: string; report
         >
           {copied ? 'Copiado para o Claude' : '✳ Copiar para o Claude'}
         </Button>
-        {onDismiss && <Button className="text-sm" onClick={onDismiss}>Ok</Button>}
+        {onDismiss && <Button className="text-footnote" onClick={onDismiss}>Ok</Button>}
       </div>
     </Card>
   )

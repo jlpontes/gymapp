@@ -27,18 +27,18 @@ export function TrendChart({ points, avg, unit = 'kg' }: { points: TrendPoint[];
       {ticks.map((t) => (
         <g key={t}>
           <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#262626" />
-          <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#737373">{num(Math.round(t * 10) / 10)}</text>
+          <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-subtle)">{num(Math.round(t * 10) / 10)}</text>
         </g>
       ))}
-      <text x={pad.l} y={H - 6} fontSize="11" fill="#737373">{fmt(t0)}</text>
-      {t1 !== t0 && <text x={W - pad.r} y={H - 6} textAnchor="end" fontSize="11" fill="#737373">{fmt(t1)}</text>}
+      <text x={pad.l} y={H - 6} fontSize="11" fill="var(--color-subtle)">{fmt(t0)}</text>
+      {t1 !== t0 && <text x={W - pad.r} y={H - 6} textAnchor="end" fontSize="11" fill="var(--color-subtle)">{fmt(t1)}</text>}
       {points.map((p, i) => (
-        <circle key={i} cx={x(p.ts)} cy={y(p.v)} r="3" fill={avg ? '#525252' : '#10b981'} />
+        <circle key={i} cx={x(p.ts)} cy={y(p.v)} r="3" fill={avg ? '#525252' : 'var(--color-accent)'} />
       ))}
       {avg && avg.length > 1 && (
-        <path d={avg.map((p, i) => `${i ? 'L' : 'M'}${x(p.ts)},${y(p.v)}`).join(' ')} fill="none" stroke="#10b981" strokeWidth="2.5" />
+        <path d={avg.map((p, i) => `${i ? 'L' : 'M'}${x(p.ts)},${y(p.v)}`).join(' ')} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" />
       )}
-      <text x={x(last.ts) + 8} y={y(last.v) + 4} fontSize="12" fontWeight="700" fill="#34d399">{num(last.v)} {unit}</text>
+      <text x={x(last.ts) + 8} y={y(last.v) + 4} fontSize="12" fontWeight="700" fill="var(--color-accent-fg)">{num(last.v)} {unit}</text>
     </svg>
   )
 }
