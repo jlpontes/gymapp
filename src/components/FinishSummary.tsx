@@ -6,12 +6,7 @@ import { ClaudeButton } from './ClaudeButton'
 import { compare, entriesFor, entryOf, prEvents } from '../domain/signals'
 import { useVolume } from '../lib/useVolume'
 import { duration } from '../lib/format'
-
-export const TAGS = [
-  { id: 'otimo', label: 'Ótimo' },
-  { id: 'tecnica', label: 'Técnica ruim' },
-  { id: 'dor', label: 'Dor' },
-] as const
+import { TAGS } from '../domain/tags'
 
 /** Resumo logo depois de salvar: o que evoluiu, etiquetas rápidas e nota do dia. */
 export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClose: () => void }) {

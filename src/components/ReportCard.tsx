@@ -6,7 +6,7 @@ import { num } from '../lib/format'
 
 const fmt = (ts: number) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 
-export function reportText(title: string, r: Report): string {
+function reportText(title: string, r: Report): string {
   const lines = [`# ${title} (${fmt(r.from)} a ${fmt(r.to - 1)})`]
   lines.push(`- Treinos: ${r.workouts} (período anterior: ${r.prevWorkouts})`)
   lines.push(`- Séries: ${r.sets} · Reps: ${r.reps}`)

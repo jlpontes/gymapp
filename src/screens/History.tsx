@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNow } from '../lib/useNow'
 import { useNav } from '../nav'
 import { PageHeader } from '../components/PageHeader'
 import { weekStart } from '../domain/analytics'
@@ -11,13 +12,13 @@ import { IconClock, IconWeight } from '../components/icons'
 import { finishedSessions, metGoal, setReps } from '../lib/progress'
 import { useVolume } from '../lib/useVolume'
 import { dateLabel, duration, num } from '../lib/format'
+import { TAG_LABEL } from '../domain/tags'
 
 const DAY = 86_400_000
-const TAG_LABEL: Record<string, string> = { dor: 'Dor', tecnica: 'Técnica ruim', otimo: 'Ótimo' }
 
 /** Calendário das últimas 12 semanas (colunas = semanas, linhas = seg…dom). */
 function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: string) => void }) {
-  const today = new Date()
+  const today = new Date(useNow())
   today.setHours(0, 0, 0, 0)
   const start = weekStart(today.getTime()) - 11 * 7 * DAY
   const byDay = new Map<number, Session[]>()

@@ -1,26 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { Button, Card } from './ui'
-import { exportBackup, readBackup, requestPersistence } from '../lib/storage'
+import { readBackup, requestPersistence } from '../lib/storage'
+import { BACKUP_REMINDER_DAYS, daysSince, useExportBackup } from '../lib/backup'
+import { useNow } from '../lib/useNow'
 import { listSnapshots, mergeStates, readSnapshot } from '../db/repo'
 import { dateLabel } from '../lib/format'
 import { finishedSessions } from '../lib/progress'
 import type { AppState } from '../types'
-
-export const BACKUP_REMINDER_DAYS = 14
-
-export function daysSince(ts?: number) {
-  return ts ? Math.floor((Date.now() - ts) / 86_400_000) : null
-}
-
-export function useExportBackup() {
-  const { state, update } = useStore()
-  return async () => {
-    const ok = await exportBackup(state)
-    if (ok) update((d) => { d.meta.lastBackupAt = Date.now() })
-    return ok
-  }
-}
 
 function summary(s: AppState) {
   const done = finishedSessions(s.sessions)
@@ -35,7 +22,7 @@ export function BackupCard() {
   const [msg, setMsg] = useState('')
   const [incoming, setIncoming] = useState<AppState | null>(null)
   const [persisted, setPersisted] = useState<boolean | null>(null)
-  const days = daysSince(state.meta.lastBackupAt)
+  const days = daysSince(state.meta.lastBackupAt, useNow())
 
   useEffect(() => { void requestPersistence().then(setPersisted) }, [])
 

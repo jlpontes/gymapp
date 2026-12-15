@@ -7,6 +7,7 @@ import { Workouts } from './Workouts'
 import { dateLabel, prescription } from '../lib/format'
 import { finishedSessions } from '../lib/progress'
 import type { RoutineVersion } from '../types'
+import { useNow } from '../lib/useNow'
 
 type Seg = 'workouts' | 'library' | 'versions'
 
@@ -40,10 +41,11 @@ function Versions() {
   const [creating, setCreating] = useState(false)
   const [name, setName] = useState('')
   const [viewing, setViewing] = useState<RoutineVersion | null>(null)
+  const now = useNow()
   const currentName = state.meta.routineName ?? 'Ficha 1'
-  const startedAt = state.meta.routineStartedAt ?? finishedSessions(state.sessions).at(-1)?.startedAt ?? Date.now()
+  const startedAt = state.meta.routineStartedAt ?? finishedSessions(state.sessions).at(-1)?.startedAt ?? now
   const sessionsIn = (from: number, to: number) => finishedSessions(state.sessions).filter((s) => s.startedAt >= from && s.startedAt < to).length
-  const weeks = Math.max(1, Math.round((Date.now() - startedAt) / (7 * DAY)))
+  const weeks = Math.max(1, Math.round((now - startedAt) / (7 * DAY)))
 
   const startNew = async () => {
     const n = name.trim() || `Ficha ${state.routines.length + 2}`

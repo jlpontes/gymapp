@@ -1,4 +1,4 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { num, parseNum } from '../lib/format'
 import { IconCheck } from './icons'
 
@@ -54,11 +54,15 @@ export function NumField({
   label?: string
   id?: string
 }) {
+  // O texto digitado ("7," enquanto digita 7,5) fica aqui; se o valor mudar por fora
+  // (botões −/+, série 1 propagando a carga), o texto acompanha. Ajuste durante o render,
+  // sem efeito: https://react.dev/learn/you-might-not-need-an-effect
   const [text, setText] = useState(value == null ? '' : num(value))
-  useEffect(() => {
+  const [seen, setSeen] = useState(value)
+  if (seen !== value) {
+    setSeen(value)
     if (parseNum(text) !== value) setText(value == null ? '' : num(value))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value])
+  }
   return (
     <input
       id={id}

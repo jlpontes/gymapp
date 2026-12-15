@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { Card, Segmented } from '../components/ui'
@@ -45,7 +46,7 @@ function Panel() {
   const goal = state.settings.weeklyGoal
   const weeks = useMemo(() => weeklyCounts(state.sessions, 12), [state.sessions])
   const statuses = useMemo(() => exerciseStatuses(state.sessions, state.library), [state.sessions, state.library])
-  const thisWeek = weekStart(Date.now())
+  const thisWeek = weekStart(useNow())
   const muscleNow = useMemo(() => setsPerMuscle(inRange(state.sessions, thisWeek, thisWeek + 7 * DAY), state.library), [state.sessions, state.library, thisWeek])
   const muscleAvg = useMemo(() => {
     const m = setsPerMuscle(inRange(state.sessions, thisWeek - 28 * DAY, thisWeek), state.library)

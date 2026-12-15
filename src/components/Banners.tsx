@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useStore } from '../store'
-import { BACKUP_REMINDER_DAYS, daysSince, useExportBackup } from './BackupCard'
+import { BACKUP_REMINDER_DAYS, daysSince, useExportBackup } from '../lib/backup'
+import { useNow } from '../lib/useNow'
 import { finishedSessions } from '../lib/progress'
 
 /** Aviso fixo quando uma gravação falha. */
@@ -17,19 +17,6 @@ export function SaveErrorBanner() {
       <span className="block text-xs font-normal opacity-80">{saveError}</span>
     </button>
   )
-}
-
-/** Registra o service worker. A atualização só é aplicada quando você tocar (fora do treino). */
-export function useAppUpdate() {
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisteredSW(_url, reg) {
-      if (reg) setInterval(() => void reg.update(), 60 * 60 * 1000)
-    },
-  })
-  return needRefresh ? () => void updateServiceWorker(true) : null
 }
 
 export function UpdateBanner({ onUpdate }: { onUpdate: (() => void) | null }) {
@@ -77,7 +64,7 @@ export function SafariBanner() {
 export function BackupReminder() {
   const { state } = useStore()
   const doExport = useExportBackup()
-  const days = daysSince(state.meta.lastBackupAt)
+  const days = daysSince(state.meta.lastBackupAt, useNow())
   if (finishedSessions(state.sessions).length === 0) return null
   if (days != null && days <= BACKUP_REMINDER_DAYS) return null
   return (

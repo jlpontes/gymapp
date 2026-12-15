@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { PageHeader } from '../components/PageHeader'
@@ -22,7 +23,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   const volume = useVolume()
   const next = nextWorkout(state.workouts, state.sessions)
   const last = finishedSessions(state.sessions)[0]
-  const now = Date.now()
+  const now = useNow()
   const thisWeek = weekStart(now)
   const weekCount = inRange(state.sessions, thisWeek, thisWeek + 7 * DAY).length
   const dismissed = state.meta.dismissedReports ?? []

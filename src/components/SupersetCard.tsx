@@ -1,5 +1,6 @@
 import type { BlockLog, ExerciseLog } from '../types'
-import { ExerciseHeader, prevText, repsFieldId, RirPicker, TradRow, useExerciseActions } from './ExerciseCard'
+import { ExerciseHeader, RirPicker, TradRow } from './ExerciseCard'
+import { prevText, repsFieldId, useExerciseActions } from './exerciseActions'
 import { predictedReps } from '../lib/progress'
 
 interface Props {

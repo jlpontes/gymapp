@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
+import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { Button, Card, Field, NumField, Sheet } from './ui'
-import { TrendChart, movingAverage } from './TrendChart'
+import { TrendChart } from './TrendChart'
+import { movingAverage } from '../domain/trend'
 import { PhotosCard } from './Photos'
 import { dateLabel, num } from '../lib/format'
 import type { BodyEntry } from '../types'
 
 const DAY = 86_400_000
-export const MEASURES = [
+const MEASURES = [
   { key: 'waist', label: 'Cintura' },
   { key: 'chest', label: 'Peito' },
   { key: 'arm', label: 'Braço' },
@@ -16,7 +18,7 @@ export const MEASURES = [
 ] as const
 type MeasureKey = (typeof MEASURES)[number]['key']
 
-export const dayStart = (ts: number) => {
+const dayStart = (ts: number) => {
   const d = new Date(ts)
   d.setHours(0, 0, 0, 0)
   return d.getTime()
@@ -31,14 +33,14 @@ const fromInputDate = (s: string) => {
 }
 
 /** Grava o peso do dia (atualiza o registro do dia, se já existir). Para usar dentro de update(). */
-export function putWeight(d: { body: BodyEntry[] }, weight: number, ts = Date.now()) {
+function putWeight(d: { body: BodyEntry[] }, weight: number, ts = Date.now()) {
   const day = dayStart(ts)
   const e = d.body.find((x) => dayStart(x.date) === day)
   if (e) e.weight = weight
   else d.body.push({ id: crypto.randomUUID(), date: day, weight })
 }
 
-export function useWeightSeries() {
+function useWeightSeries() {
   const { state } = useStore()
   return useMemo(() => {
     const pts = state.body.filter((b) => b.weight != null).sort((a, b) => a.date - b.date).map((b) => ({ ts: b.date, v: b.weight! }))
@@ -49,7 +51,8 @@ export function useWeightSeries() {
 /** Peso rápido (usado no Hoje e no Corpo). */
 export function QuickWeight({ compact = false }: { compact?: boolean }) {
   const { state, update } = useStore()
-  const today = state.body.find((b) => dayStart(b.date) === dayStart(Date.now()) && b.weight != null)
+  const now = useNow()
+  const today = state.body.find((b) => dayStart(b.date) === dayStart(now) && b.weight != null)
   const [v, setV] = useState<number | null>(null)
   const [saved, setSaved] = useState(false)
   if (compact && today && !saved) return null
@@ -149,8 +152,9 @@ export function BodyPanel() {
   const [editing, setEditing] = useState<BodyEntry | null>(null)
   const { points, avg } = useWeightSeries()
   const entries = [...state.body].sort((a, b) => b.date - a.date)
-  const recent = points.filter((p) => p.ts > Date.now() - 90 * DAY)
-  const recentAvg = avg.filter((p) => p.ts > Date.now() - 90 * DAY)
+  const now = useNow()
+  const recent = points.filter((p) => p.ts > now - 90 * DAY)
+  const recentAvg = avg.filter((p) => p.ts > now - 90 * DAY)
   const lastAvg = avg.at(-1)
   const avg4w = avg.filter((p) => p.ts <= (lastAvg?.ts ?? 0) - 28 * DAY).at(-1)
 
