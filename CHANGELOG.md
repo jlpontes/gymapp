@@ -4,6 +4,12 @@ Formato: o que mudou para quem usa. "Formato dos dados" indica quando houve migr
 
 ## [Não lançado]
 
+Nada ainda.
+
+## v4.1.0 — 16/12/2026 (PR #6, força-tarefa)
+
+Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atualização.
+
 - Documentação para manutenção: `CLAUDE.md`, `docs/ARQUITETURA.md`, `docs/DADOS.md`, `docs/DECISOES.md` e este histórico.
 - Rede de segurança: checagens (lint, tipos, testes, build, ponta a ponta) em todo PR e antes de cada publicação.
 - Backups reais das versões v1, v2, v3 e v4 guardados como exemplo; um teste garante que sempre importam.
