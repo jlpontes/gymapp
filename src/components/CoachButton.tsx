@@ -29,7 +29,7 @@ export function CoachButton({ focus }: { focus?: Session }) {
   const run = async () => {
     setStatus({ kind: 'loading' })
     try {
-      const analysis = await gymcoachProvider(config).analyze(coachContext(state.sessions, focus))
+      const analysis = await gymcoachProvider(config).analyze(coachContext(state, focus, Date.now()))
       setStatus({ kind: 'done', analysis })
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof CoachError ? e.message : 'Algo deu errado ao falar com o Coach. Tente de novo.' })

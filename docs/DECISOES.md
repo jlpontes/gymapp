@@ -14,6 +14,10 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | O Coach só aconselha: não muda carga, recorde nem a sugestão de `src/domain/suggest.ts` | Quem decide a carga sou eu; o motor de sugestão continua sendo um só |
 | Endereço e token do Coach no `localStorage` do aparelho, fora do estado e do backup | Não muda o formato dos dados e o token nunca vai parar num arquivo de backup. O token fica guardado também no app Senhas |
 | Botão do Coach só aparece se configurado e nunca durante o treino | Sem enfeite para quem não usa; nada de rede ou espera no meio da série |
+| O Coach recebe todos os dados úteis (check-in, lesões, pausa, frequência, volume por músculo, peso), pedido em 17/12/2026 | Análise mais precisa. Só vai ao toque no botão, sem fotos e sem nome; a Cloudflare não guarda o texto |
+| As contas são do app, não da IA: o texto leva os "fatos calculados" e, por exercício, as ações permitidas (`src/domain/coachFacts.ts`) | A IA erra contas; o código não. O Coach nunca contradiz o motor de carga nem a regra de dor e de pausa |
+| Coach: no primeiro treino depois de 14+ dias parado, nada sobe; confirmar mais uma sessão | Regra que pedi ("pausa de 3 semanas → não subir"), mais conservadora que o motor de carga |
+| Coach: dor ligada ao exercício (etiqueta, check-in, nota ou lesão sem liberação) tira o "subir" | Na dúvida, o lado seguro. Nota com "sem dor" não conta |
 | Sugestão de carga só aplica com toque | Quem decide a carga sou eu, no dia; o app só lembra |
 | Aviso de atualização nunca aparece durante o treino | Recarregar no meio da série atrapalha. Atualiza depois |
 | Timer pelo atalho `GymTimer` do app Atalhos | Um site não consegue vibrar o Garmin; o Timer do iPhone consegue, e o relógio repete |

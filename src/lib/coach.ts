@@ -1,6 +1,7 @@
 import type { Session } from '../types'
 import { finishedSessions, metGoal, sessionVolume, setReps } from './progress'
 import { dateLabel, duration, num, prescription } from './format'
+import { coachFacts, type CoachFactsState } from '../domain/coachFacts'
 
 /**
  * Análise dos treinos por IA. Os dois caminhos usam o mesmo texto (`coachContext`):
@@ -44,13 +45,17 @@ export function sessionText(s: Session): string {
   return lines.join('\n')
 }
 
-export function coachContext(sessions: Session[], focus?: Session, count = 6): string {
-  const recent = finishedSessions(sessions).slice(0, count)
+/**
+ * Texto dos treinos para a IA: pedido, fatos calculados pelo app (src/domain/coachFacts.ts),
+ * treino em foco e os anteriores. `now` vem de quem chama (no toque do botão, nunca no render).
+ */
+export function coachContext(state: CoachFactsState, focus: Session | undefined, now: number, count = 6): string {
+  const recent = finishedSessions(state.sessions).slice(0, count)
   const head =
     'Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). ' +
     'Halteres: carga de 1 halter. RIR anotado só na série mais pesada. ' +
     'Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.'
-  const parts = [head, '']
+  const parts = [head, '', coachFacts(state, focus, now), '']
   if (focus) parts.push('# Treino de hoje', sessionText(focus), '')
   const others = recent.filter((s) => s.id !== focus?.id)
   if (others.length) parts.push('# Treinos anteriores', ...others.map(sessionText))

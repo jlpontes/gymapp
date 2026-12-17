@@ -13,6 +13,9 @@ Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atu
   depois de configurar e nunca durante o treino.
 - Mensagens claras quando não dá: sem internet, token errado, limite do dia, Coach fora do ar.
 - Quando a cota grátis de IA do dia acaba, o Coach avisa que volta às 21h (antes dizia só "não conseguiu responder").
+- O Coach e o "Analisar com Claude" recebem também os **fatos calculados pelo app**: pausa, frequência,
+  séries por semana por músculo, check-in do treino, lesões, peso e, por exercício, a decisão do motor de
+  carga e o que o Coach pode aconselhar (com dor ou logo depois de uma pausa, nunca "subir").
 
 ## v4.1.0 — 16/12/2026 (PR #6, força-tarefa)
 
