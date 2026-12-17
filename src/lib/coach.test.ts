@@ -104,12 +104,26 @@ describe('gymcoachProvider', () => {
     [403, 'forbidden', /recusou/],
     [413, 'too_large', /grande demais/],
     [502, 'server', /não conseguiu/],
+    [503, 'server', /não conseguiu/],
   ])('HTTP %i vira erro "%s" com mensagem clara', async (status, kind, text) => {
     const { fn } = fakeFetch(Response.json({ erro: 'x' }, { status }))
     const err = await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: unknown) => e)
     expect(err).toBeInstanceOf(CoachError)
     expect((err as CoachError).kind).toBe(kind)
     expect((err as CoachError).message).toMatch(text)
+  })
+
+  it('HTTP 503 com codigo cota_da_ia vira erro "quota": avisa que volta às 21h', async () => {
+    const { fn } = fakeFetch(Response.json({ erro: 'x', codigo: 'cota_da_ia' }, { status: 503, headers: { 'Retry-After': '3600' } }))
+    const err = await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: unknown) => e)
+    expect((err as CoachError).kind).toBe('quota')
+    expect((err as CoachError).message).toBe('A cota grátis de IA do dia acabou. O Coach volta às 21h (horário de Brasília).')
+  })
+
+  it('HTTP 503 sem corpo JSON continua erro "server"', async () => {
+    const { fn } = fakeFetch(new Response('<html>erro</html>', { status: 503 }))
+    const err = await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: unknown) => e)
+    expect((err as CoachError).kind).toBe('server')
   })
 
   it('falha de rede e demora viram mensagens próprias', async () => {

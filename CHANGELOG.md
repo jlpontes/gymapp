@@ -12,6 +12,7 @@ Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atu
 - Ajustes › **Coach (IA)**: endereço e token. Ficam só neste iPhone, fora do backup. O botão só aparece
   depois de configurar e nunca durante o treino.
 - Mensagens claras quando não dá: sem internet, token errado, limite do dia, Coach fora do ar.
+- Quando a cota grátis de IA do dia acaba, o Coach avisa que volta às 21h (antes dizia só "não conseguiu responder").
 
 ## v4.1.0 — 16/12/2026 (PR #6, força-tarefa)
 
