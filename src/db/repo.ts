@@ -6,7 +6,10 @@ import { initialState } from '../lib/defaults'
 
 export const LEGACY_KEY = 'gymapp:v1'
 const KV_KEYS = ['workouts', 'settings', 'active', 'timer', 'meta', 'library', 'body', 'events', 'routines'] as const
-const MAX_SNAPSHOTS = 10
+/** As últimas cópias internas que ficam sempre... */
+export const MAX_SNAPSHOTS = 10
+/** ...mais a primeira cópia de cada um destes últimos dias (um erro repetido não apaga a cópia boa de ontem). */
+export const SNAPSHOT_DAYS = 7
 
 export type LoadResult =
   | { ok: true; state: AppState; migrated: boolean }
@@ -105,11 +108,31 @@ export async function loadAll(opts: LoadOptions = {}): Promise<LoadResult> {
   }
 }
 
+/**
+ * Quais cópias internas apagar: ficam as MAX_SNAPSHOTS mais novas e, de cada um dos últimos SNAPSHOT_DAYS
+ * dias (calendário do aparelho), a primeira do dia, que guarda como os dados estavam antes das ações daquele dia.
+ */
+export function snapshotsToDelete(list: readonly { id: number; at: number }[], now: number): number[] {
+  const byAge = [...list].sort((a, b) => b.at - a.at || b.id - a.id) // empate no horário: a criada depois é a mais nova
+  const keep = new Set(byAge.slice(0, MAX_SNAPSHOTS).map((s) => s.id))
+  const today = new Date(now)
+  for (let d = 0; d < SNAPSHOT_DAYS; d++) {
+    const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - d).getTime()
+    const to = new Date(today.getFullYear(), today.getMonth(), today.getDate() - d + 1).getTime()
+    const first = byAge.filter((s) => s.at >= from && s.at < to).at(-1)
+    if (first) keep.add(first.id)
+  }
+  return list.filter((s) => !keep.has(s.id)).map((s) => s.id)
+}
+
 export async function addSnapshot(state: AppState, reason: string, db: GymDB = defaultDb) {
   const data = JSON.stringify({ ...state, timer: null })
-  await db.snapshots.add({ at: Date.now(), reason, sessions: state.sessions.length, data })
-  const all = await db.snapshots.orderBy('at').primaryKeys()
-  if (all.length > MAX_SNAPSHOTS) await db.snapshots.bulkDelete(all.slice(0, all.length - MAX_SNAPSHOTS))
+  const now = Date.now()
+  await db.snapshots.add({ at: now, reason, sessions: state.sessions.length, data })
+  // só as chaves (id e horário): não carrega o conteúdo das cópias
+  const [ats, ids] = await Promise.all([db.snapshots.orderBy('at').keys(), db.snapshots.orderBy('at').primaryKeys()])
+  const remove = snapshotsToDelete(ids.map((id, i) => ({ id, at: Number(ats[i]) })), now)
+  if (remove.length) await db.snapshots.bulkDelete(remove)
 }
 
 export async function listSnapshots(db: GymDB = defaultDb): Promise<Omit<Snapshot, 'data'>[]> {

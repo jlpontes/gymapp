@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { clampTextScale, keepScreenOn, screenOnState, textScaleFor } from './device'
+import { audioSessionType, clampTextScale, keepScreenOn, readSoundMode, saveSoundMode, screenOnState, SOUND_MODE_KEY, textScaleFor, unlockAudio } from './device'
 
 describe('tamanho do texto (Dynamic Type)', () => {
   it('segue o iPhone: 17 px é o padrão (100%)', () => {
@@ -100,5 +100,56 @@ describe('tela acesa durante o treino', () => {
     await keepScreenOn(false)
     await wl.leaveAndReturn()
     expect(wl.request).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('som do timer e música (audioSession do Safari)', () => {
+  const store = new Map<string, string>()
+  let session: { type: string }
+  beforeEach(() => {
+    store.clear()
+    session = { type: 'auto' }
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    })
+    vi.stubGlobal('navigator', { audioSession: session })
+    vi.stubGlobal('AudioContext', class { state = 'running'; resume = async () => {} })
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('por padrão toca junto com a música (ambient): nunca para o Spotify/Apple Music', () => {
+    expect(readSoundMode()).toBe('mix')
+    unlockAudio()
+    expect(session.type).toBe('ambient')
+  })
+
+  it('"Sempre tocar" usa playback (toca no silencioso e para a música) e fica guardado no aparelho', () => {
+    saveSoundMode('always')
+    expect(session.type).toBe('playback')
+    expect(readSoundMode()).toBe('always')
+    session.type = 'auto'
+    unlockAudio()
+    expect(session.type).toBe('playback')
+  })
+
+  it('voltar para "Junto com a música" troca na hora e apaga a escolha', () => {
+    saveSoundMode('always')
+    saveSoundMode('mix')
+    expect(session.type).toBe('ambient')
+    expect(store.size).toBe(0)
+  })
+
+  it('valor estranho guardado vira o padrão', () => {
+    store.set(SOUND_MODE_KEY, 'xyz')
+    expect(readSoundMode()).toBe('mix')
+    expect(audioSessionType('mix')).toBe('ambient')
+    expect(audioSessionType('always')).toBe('playback')
+  })
+
+  it('navegador sem audioSession (computador) não quebra', () => {
+    vi.stubGlobal('navigator', {})
+    expect(() => unlockAudio()).not.toThrow()
   })
 })

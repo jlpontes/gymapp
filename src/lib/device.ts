@@ -3,15 +3,59 @@
 let ctx: AudioContext | null = null
 
 /**
+ * Como o bipe convive com a música (Spotify, Apple Music). Fica só neste aparelho, como o tamanho do texto.
+ * - 'mix' (padrão): toca junto com a música, que não para. No modo silencioso o iPhone cala o bipe.
+ * - 'always': toca mesmo no silencioso, mas o iPhone para a música (ela não volta sozinha).
+ */
+export type SoundMode = 'mix' | 'always'
+export const SOUND_MODE_KEY = 'gymapp:som-modo'
+export const SOUND_MODE_OPTIONS: { value: SoundMode; label: string }[] = [
+  { value: 'mix', label: 'Junto com a música' },
+  { value: 'always', label: 'Sempre tocar' },
+]
+
+export function readSoundMode(): SoundMode {
+  try {
+    return localStorage.getItem(SOUND_MODE_KEY) === 'always' ? 'always' : 'mix'
+  } catch {
+    return 'mix'
+  }
+}
+
+export function saveSoundMode(mode: SoundMode) {
+  try {
+    if (mode === 'mix') localStorage.removeItem(SOUND_MODE_KEY)
+    else localStorage.setItem(SOUND_MODE_KEY, mode)
+  } catch {
+    /* modo privado: vale só nesta abertura */
+  }
+  applyAudioSession(mode)
+}
+
+/**
+ * Tipo de sessão de áudio do Safari 17+ (navigator.audioSession). No iPhone, 'ambient' vira a categoria
+ * AVAudioSessionCategoryAmbient (mistura com outros apps, respeita o silencioso) e 'playback' vira
+ * AVAudioSessionCategoryPlayback (toca no silencioso, mas interrompe a música). Ver docs/IOS.md.
+ */
+export function audioSessionType(mode: SoundMode) {
+  return mode === 'always' ? 'playback' : 'ambient'
+}
+
+function applyAudioSession(mode: SoundMode) {
+  const nav = navigator as Navigator & { audioSession?: { type: string } }
+  const type = audioSessionType(mode)
+  if (nav.audioSession && nav.audioSession.type !== type) nav.audioSession.type = type
+}
+
+/**
  * Libera o som. Precisa ser chamado dentro de um toque do usuário (regra do iOS).
  * Pode ser chamado a cada toque: depois de sair do app (Atalhos, ligação, tela bloqueada) o iOS
  * deixa o áudio "interrompido" e só um toque novo o religa.
  */
 export function unlockAudio() {
   try {
-    // Toca mesmo com o iPhone no modo silencioso (Safari 17+). Ver docs/IOS.md: pode pausar a música.
-    const nav = navigator as Navigator & { audioSession?: { type: string } }
-    if (nav.audioSession && nav.audioSession.type !== 'playback') nav.audioSession.type = 'playback'
+    // Antes era sempre 'playback': a cada toque o iPhone parava a música. Agora segue a escolha em Ajustes.
+    applyAudioSession(readSoundMode())
     if (!ctx) ctx = new AudioContext()
     if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   } catch {

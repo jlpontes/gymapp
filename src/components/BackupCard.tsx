@@ -228,8 +228,8 @@ export function SnapshotsCard() {
     <Card className="space-y-3">
       <h2 className="font-bold">Cópias automáticas</h2>
       <p className="text-footnote text-muted">
-        O app guarda sozinho as 10 últimas versões dos seus dados (ao finalizar treinos, importar ou editar). Servem para desfazer
-        um erro. Não substituem o backup no iCloud.
+        O app guarda sozinho as 10 últimas versões dos seus dados (ao finalizar treinos, importar ou editar) e a primeira de
+        cada um dos últimos 7 dias. Servem para desfazer um erro. Não substituem o backup no iCloud.
       </p>
       {items.length === 0 && <p className="text-footnote text-subtle">Nenhuma cópia ainda.</p>}
       {items.map((it) => (

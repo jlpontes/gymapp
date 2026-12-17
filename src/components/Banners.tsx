@@ -64,7 +64,7 @@ export function SafariBanner() {
 const SNOOZE_KEY = 'gymapp:backup-depois'
 
 /**
- * Lembrete de backup no Hoje. Só aparece quando há algo fora do backup há 14 dias ou 6 treinos sem backup,
+ * Lembrete de backup no Hoje. Só aparece quando há algo fora do backup há 7 dias ou 3 treinos sem backup,
  * nunca durante o treino, e "Agora não" esconde por 3 dias. Diz o que está em risco.
  */
 export function BackupReminder() {
