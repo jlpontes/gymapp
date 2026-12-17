@@ -85,6 +85,8 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
   `TimelineEvent.kind/bodyPart/immobilized/clearedAt`, `LibraryExercise.pattern/ratio/compound`,
   `Meta.returnPlan`, `Meta.lastPhotoBackupAt`.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
+- Endereço e token do Coach (IA) ficam só no aparelho (`localStorage` `gymapp:coach`), fora do estado e do backup
+  (JSON e ZIP): o formato dos dados não muda e o token nunca vai parar num arquivo. Ver `docs/COACH.md`.
 
 ## Cópias internas e quarentena
 

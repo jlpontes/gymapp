@@ -7,6 +7,7 @@ import { useNav } from '../nav'
 import { buildLibrary } from '../domain/library'
 import { initialState } from '../lib/storage'
 import { BackupCard, SnapshotsCard } from '../components/BackupCard'
+import { CoachSetting } from '../components/CoachSetting'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -101,6 +102,8 @@ export function Settings() {
           </ol>
         </details>
       </Card>
+
+      <CoachSetting />
 
       <Card className="space-y-3">
         <h2 className="font-bold">Restaurar ficha original</h2>

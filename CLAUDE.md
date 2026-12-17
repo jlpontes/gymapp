@@ -27,7 +27,8 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
    reescrever histórico (`force push`, `rebase` de algo publicado), adicionar qualquer serviço externo.
 4. **Trabalhe em branch e abra PR.** Ele aprova e faz o merge. Cada push na `main` publica o app.
 5. **Sem IA por enfeite.** "Analisar com Claude" só copia texto para colar (`src/lib/coach.ts`).
-   Não chame API nenhuma, a menos que ele peça.
+   A única API chamada é a do Coach (IA), pedida por ele em 17/12/2026 (`docs/COACH.md`): só com toque no botão,
+   só se configurada, nunca durante o treino, e a resposta nunca muda dados. Não chame outra API, a menos que ele peça.
 6. **Antes de dizer que terminou**, rode e mostre o resultado de:
    `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` e `npm run e2e`.
 
