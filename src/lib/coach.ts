@@ -148,7 +148,17 @@ export function saveCoachConfig(cfg: CoachConfig | null, store: KeyValue | null 
   return true
 }
 
-export type CoachErrorKind = 'offline' | 'network' | 'timeout' | 'auth' | 'limit' | 'forbidden' | 'too_large' | 'server' | 'invalid'
+export type CoachErrorKind =
+  | 'offline'
+  | 'network'
+  | 'timeout'
+  | 'auth'
+  | 'limit'
+  | 'quota'
+  | 'forbidden'
+  | 'too_large'
+  | 'server'
+  | 'invalid'
 
 export const COACH_ERROR_TEXT: Record<CoachErrorKind, string> = {
   offline: 'Sem internet. Conecte-se e tente de novo.',
@@ -156,6 +166,7 @@ export const COACH_ERROR_TEXT: Record<CoachErrorKind, string> = {
   timeout: 'O Coach demorou demais para responder. Tente de novo em instantes.',
   auth: 'Token errado. Confira em Ajustes › Coach (IA).',
   limit: 'Limite de análises do dia atingido. Volta à meia-noite.',
+  quota: 'A cota grátis de IA do dia acabou. O Coach volta às 21h (horário de Brasília).',
   forbidden: 'O Coach recusou o pedido deste site.',
   too_large: 'Texto dos treinos grande demais para o Coach.',
   server: 'O Coach não conseguiu responder agora. Tente de novo em instantes.',
@@ -190,6 +201,16 @@ export function parseCoachAnalysis(x: unknown): CoachAnalysis | null {
 
 const isOffline = () => globalThis.navigator?.onLine === false
 
+/** O `codigo` do corpo de erro da API (`{ erro, codigo }`), se houver. */
+async function errorCode(res: Response): Promise<string | null> {
+  try {
+    const body = (await res.json()) as { codigo?: unknown } | null
+    return typeof body?.codigo === 'string' ? body.codigo : null
+  } catch {
+    return null
+  }
+}
+
 function kindForStatus(status: number): CoachErrorKind {
   if (status === 401) return 'auth'
   if (status === 429) return 'limit'
@@ -221,7 +242,11 @@ export function gymcoachProvider(cfg: CoachConfig, fetchFn: typeof fetch = (...a
         if ((e as Error).name === 'TimeoutError') throw new CoachError('timeout')
         throw new CoachError(isOffline() ? 'offline' : 'network')
       }
-      if (!res.ok) throw new CoachError(kindForStatus(res.status))
+      if (!res.ok) {
+        // A cota grátis de IA da Cloudflare acabou: a API avisa com o código `cota_da_ia`
+        if (res.status === 503 && (await errorCode(res)) === 'cota_da_ia') throw new CoachError('quota')
+        throw new CoachError(kindForStatus(res.status))
+      }
       let body: unknown
       try {
         body = await res.json()

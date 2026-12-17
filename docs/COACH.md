@@ -49,7 +49,8 @@ alertas. A resposta **só aconselha**: não muda carga, recorde, nem a sugestão
 |---|---|
 | Sem internet | "Sem internet. Conecte-se e tente de novo." |
 | Token errado (HTTP 401) | "Token errado. Confira em Ajustes › Coach (IA)." |
-| Passou do limite do dia (HTTP 429; hoje 20 por dia) | "Limite de análises do dia atingido. Volta à meia-noite." |
+| Passou do limite do dia (HTTP 429; hoje 20 por dia; análise que falhou não conta) | "Limite de análises do dia atingido. Volta à meia-noite." |
+| Acabou a cota grátis de IA da Cloudflare (HTTP 503, `codigo: "cota_da_ia"`) | "A cota grátis de IA do dia acabou. O Coach volta às 21h (horário de Brasília)." |
 | Endereço errado ou Coach fora do ar | "Não foi possível falar com o Coach…" |
 | Modelo falhou (HTTP 5xx) | "O Coach não conseguiu responder agora…" |
 | Resposta fora do formato | "O Coach respondeu num formato inesperado…" |
@@ -60,7 +61,8 @@ alertas. A resposta **só aconselha**: não muda carga, recorde, nem a sugestão
 - `POST {endereço}/v1/analise`, `Authorization: Bearer <token>`, `Content-Type: application/json`,
   corpo `{ "contexto": "<texto>" }`.
 - A API só aceita chamadas do navegador vindas de `https://jlpontes.github.io` (CORS).
-- Erros vêm como `{ "erro": "...", "codigo": "..." }`; o app decide a mensagem pelo status HTTP.
+- Erros vêm como `{ "erro": "...", "codigo": "..." }`; o app decide a mensagem pelo status HTTP
+  (e, no 503, pelo `codigo`: `cota_da_ia` é a cota grátis de IA do dia).
 - O app confere a resposta (`parseCoachAnalysis`) e recusa qualquer formato diferente.
 - Mudou o formato de um lado? Atualize os dois (`gymcoach/README.md` e este arquivo).
 
