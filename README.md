@@ -7,6 +7,7 @@ Tradicional, Cluster Set, Supersérie, Myo-Reps e Isometria.
 - Timer de descanso/micropausa com som, tela sempre acesa e atalho opcional do app Atalhos (`GymTimer`).
 - Biblioteca de exercícios, página de cada exercício, painel de progresso, corpo (peso, medidas, fotos) e jornada.
 - Botão "Analisar com Claude" copia um resumo para colar no Claude.
+- Botão "Analisar com o Coach" (opcional): manda o mesmo resumo para a API do Coach (projeto `gymcoach`) e mostra a análise. Só aconselha.
 
 Licença: todos os direitos reservados (ver `LICENSE`). Versões: tags `v4.0.0` em diante e `CHANGELOG.md`.
 
@@ -16,6 +17,7 @@ Licença: todos os direitos reservados (ver `LICENSE`). Versões: tags `v4.0.0` 
 - `docs/ARQUITETURA.md` — camadas, fluxo de dados, como uma série vira registro
 - `docs/DADOS.md` — modelo, versões, como migrar sem perder nada, formato do backup
 - `docs/DECISOES.md` — decisões de produto, progressão e técnica, com o porquê
+- `docs/COACH.md` — Coach (IA): como configurar, o que é enviado, erros e contrato com a API
 - `CHANGELOG.md` — histórico de versões
 
 ## Rodar
@@ -36,7 +38,7 @@ Publicado automaticamente no GitHub Pages a cada push na `main` (o workflow roda
 - `src/domain/` — biblioteca, músculos, sinais de progresso, recordes, painel, relatórios, descanso real
 - `src/lib/progress.ts` — regras de progressão, carga sugerida, volume, 1RM
 - `src/lib/flow.ts` — qual timer dispara depois de cada série
-- `src/lib/coach.ts` — integração com o Claude (texto para colar; pronta para um provedor via API)
+- `src/lib/coach.ts` — texto dos treinos para análise: copiar para o Claude ou enviar ao Coach (API `gymcoach`)
 - `src/store.tsx` — estado (immer) e gravação por diferença
 - `src/screens/*` — telas; `src/components/*` — peças de UI
 

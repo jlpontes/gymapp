@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { fixture, openApp, skipTimer } from './helpers.ts'
+import { COACH_ANALYSIS, fixture, mockCoach, openApp, presetCoach, restoreSampleBackup, skipTimer } from './helpers.ts'
 
 /**
  * Revisão de acessibilidade automática:
@@ -159,5 +159,40 @@ for (const scale of ['1.15', '1.3']) {
       await page.getByRole('button', { name: new RegExp(`^${b}/3:`) }).click()
       await fitsWidth(page, `Treino · bloco ${b}`)
     }
+  })
+}
+
+/** Coach (IA): Ajustes configurado, carregando, resposta e erro (API simulada). Também com texto em 130%. */
+for (const scale of [null, '1.3']) {
+  test(`Coach (IA)${scale ? ' com texto em 130%' : ''}: Ajustes, carregando, resposta e erro passam na revisão`, async ({ page }) => {
+    test.setTimeout(60_000)
+    if (scale) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await presetCoach(page)
+    let release!: () => void
+    let reply: { status?: number; body?: unknown; wait?: Promise<void> } = {}
+    await mockCoach(page, () => reply)
+    await openApp(page)
+    await restoreSampleBackup(page)
+
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    await expect(page.getByLabel('Endereço da API')).toHaveValue(/^https:/)
+    await audit(page, 'Ajustes · Coach configurado')
+    if (scale) await fitsWidth(page, 'Ajustes · Coach configurado')
+
+    await page.getByRole('button', { name: 'Histórico', exact: true }).click()
+    reply = { body: COACH_ANALYSIS, wait: new Promise<void>((ok) => (release = ok)) }
+    await page.getByRole('button', { name: 'Analisar com o Coach' }).click()
+    await expect(page.getByText('O Coach está lendo seus treinos.')).toBeVisible()
+    await audit(page, 'Coach · carregando')
+    release()
+    await expect(page.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
+    await audit(page, 'Coach · resposta')
+    if (scale) await fitsWidth(page, 'Coach · resposta')
+
+    reply = { status: 401, body: { erro: 'x', codigo: 'nao_autorizado' } }
+    await page.getByRole('button', { name: 'Analisar de novo com o Coach' }).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await audit(page, 'Coach · erro')
+    if (scale) await fitsWidth(page, 'Coach · erro')
   })
 }

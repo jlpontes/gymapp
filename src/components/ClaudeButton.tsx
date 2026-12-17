@@ -3,7 +3,9 @@ import { useStore } from '../store'
 import { clipboardProvider, coachContext } from '../lib/coach'
 import type { Session } from '../types'
 import { Button } from './ui'
+import { CoachButton } from './CoachButton'
 
+/** "Analisar com Claude" (copia o texto) e, logo abaixo, "Analisar com o Coach" se ele estiver configurado. */
 export function ClaudeButton({ focus, className = '' }: { focus?: Session; className?: string }) {
   const { state } = useStore()
   const [copied, setCopied] = useState(false)
@@ -28,6 +30,7 @@ export function ClaudeButton({ focus, className = '' }: { focus?: Session; class
           e cole na conversa.
         </p>
       )}
+      <CoachButton focus={focus} />
     </div>
   )
 }

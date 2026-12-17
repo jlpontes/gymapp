@@ -10,6 +10,10 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Dados só no aparelho (IndexedDB), sem nuvem | Privacidade total e custo zero. O preço é depender do backup manual |
 | Backup JSON manual, com lembrete a cada 14 dias | Único jeito de tirar os dados do iPhone sem serviço externo. 14 dias limita a perda a ~6 treinos |
 | "Analisar com Claude" só copia texto | Sem custo de API, sem chave guardada no app, sem dados saindo sozinhos. Integração direta só se eu pedir |
+| Coach (IA) próprio, pedido em 17/12/2026: botão "Analisar com o Coach" chama a API `gymcoach` (Cloudflare Worker, modelo aberto, código Apache-2.0) | Análise dentro do app sem copiar e colar, com as minhas regras de progressão no prompt. Só envia o mesmo texto do "Analisar com Claude" e só quando eu toco no botão |
+| O Coach só aconselha: não muda carga, recorde nem a sugestão de `src/domain/suggest.ts` | Quem decide a carga sou eu; o motor de sugestão continua sendo um só |
+| Endereço e token do Coach no `localStorage` do aparelho, fora do estado e do backup | Não muda o formato dos dados e o token nunca vai parar num arquivo de backup. O token fica guardado também no app Senhas |
+| Botão do Coach só aparece se configurado e nunca durante o treino | Sem enfeite para quem não usa; nada de rede ou espera no meio da série |
 | Sugestão de carga só aplica com toque | Quem decide a carga sou eu, no dia; o app só lembra |
 | Aviso de atualização nunca aparece durante o treino | Recarregar no meio da série atrapalha. Atualiza depois |
 | Timer pelo atalho `GymTimer` do app Atalhos | Um site não consegue vibrar o Garmin; o Timer do iPhone consegue, e o relógio repete |

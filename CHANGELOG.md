@@ -4,7 +4,14 @@ Formato: o que mudou para quem usa. "Formato dos dados" indica quando houve migr
 
 ## [Não lançado]
 
-Nada ainda.
+Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atualização.
+
+- **Coach (IA)**: novo botão "Analisar com o Coach", logo abaixo do "Analisar com Claude", no resumo do treino
+  e no Histórico. Manda o mesmo texto para a API do Coach e mostra a resposta: resumo, ação por exercício
+  (▲ Subir, = Manter, ▼ Reduzir, com o motivo) e alertas. Só aconselha: nada muda no app.
+- Ajustes › **Coach (IA)**: endereço e token. Ficam só neste iPhone, fora do backup. O botão só aparece
+  depois de configurar e nunca durante o treino.
+- Mensagens claras quando não dá: sem internet, token errado, limite do dia, Coach fora do ar.
 
 ## v4.1.0 — 16/12/2026 (PR #6, força-tarefa)
 

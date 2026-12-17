@@ -54,3 +54,82 @@ export async function readDb(page: Page) {
       }),
   )
 }
+
+// ---------------------------------------------------------------------------------------------
+// Coach (IA): API simulada com page.route (nenhum teste chama a API de verdade)
+
+export const COACH_URL = 'https://coach.exemplo.dev'
+export const COACH_TOKEN = 'token-de-teste-e2e-1234567890abcdef'
+export const COACH_ANALYSIS = {
+  resumo: 'Treino consistente: o supino chegou ao topo da faixa e a puxada está perto.',
+  exercicios: [
+    { nome: 'Supino Inclinado com Halteres', acao: 'subir', motivo: '3×8 com RIR 1: suba 2 kg por halter.' },
+    { nome: 'Puxada Alta Pronada', acao: 'manter', motivo: 'Faltam 2 repetições na última série.' },
+    { nome: 'Desenvolvimento com Halteres', acao: 'reduzir', motivo: 'Dor no ombro relatada: reduza 10% por uma sessão.' },
+  ],
+  alertas: ['Dor no ombro direito: pare se piorar e procure avaliação se durar mais de uma semana.'],
+}
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+type CoachReply = { status?: number; body?: unknown; delayMs?: number; abort?: boolean; wait?: Promise<void> }
+
+/** Responde POST /v1/analise com o que `reply` devolver. Retorna os pedidos recebidos. */
+export async function mockCoach(page: Page, reply: () => CoachReply = () => ({ body: COACH_ANALYSIS })) {
+  const requests: { authorization: string | undefined; body: { contexto: string } }[] = []
+  await page.route(`${COACH_URL}/v1/analise`, async (route) => {
+    const req = route.request()
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+    requests.push({ authorization: await req.headerValue('authorization') ?? undefined, body: req.postDataJSON() })
+    const r = reply()
+    if (r.wait) await r.wait
+    if (r.delayMs) await new Promise((ok) => setTimeout(ok, r.delayMs))
+    if (r.abort) return route.abort('failed')
+    await route.fulfill({ status: r.status ?? 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(r.body ?? {}) })
+  })
+  return requests
+}
+
+/** Deixa o Coach configurado antes de abrir o app (como se tivesse salvo em Ajustes). */
+export async function presetCoach(page: Page) {
+  await page.addInitScript(
+    ({ url, token }) => localStorage.setItem('gymapp:coach', JSON.stringify({ url, token })),
+    { url: COACH_URL, token: COACH_TOKEN },
+  )
+}
+
+/** Restaura o backup de exemplo v4 (5 treinos) e descarta o treino em andamento que ele traz. */
+export async function restoreSampleBackup(page: Page) {
+  await page.getByRole('button', { name: 'Ajustes' }).click()
+  await page.locator('input[type=file]').setInputFiles(fixture('backup-formato3-app-v4.json'))
+  await page.getByRole('button', { name: 'Substituir tudo pelo arquivo' }).click()
+  await expect(page.getByText('Backup restaurado.')).toBeVisible()
+  await page.getByRole('button', { name: 'Voltar' }).click()
+  if (await page.getByRole('button', { name: 'Descartar treino' }).isVisible()) {
+    await page.getByRole('button', { name: 'Descartar treino' }).click()
+    await page.getByRole('button', { name: 'Descartar', exact: true }).click()
+  }
+}
+
+/** Tudo o que o app guarda no IndexedDB, como texto (para procurar o que não deveria estar lá). */
+export async function dumpDb(page: Page): Promise<string> {
+  return page.evaluate(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const req = indexedDB.open('gymapp')
+        req.onerror = () => reject(req.error)
+        req.onsuccess = () => {
+          const db = req.result
+          const names = [...db.objectStoreNames]
+          const tx = db.transaction(names, 'readonly')
+          const out: Record<string, unknown> = {}
+          for (const n of names) tx.objectStore(n).getAll().onsuccess = (e) => (out[n] = (e.target as IDBRequest).result)
+          tx.oncomplete = () => { db.close(); resolve(JSON.stringify(out)) }
+        }
+      }),
+  )
+}

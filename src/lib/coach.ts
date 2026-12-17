@@ -3,14 +3,14 @@ import { finishedSessions, metGoal, sessionVolume, setReps } from './progress'
 import { dateLabel, duration, num, prescription } from './format'
 
 /**
- * Integração com o Claude.
- * v1: gera um texto e copia para colar no app do Claude (grátis).
- * Para ligar um coach dentro do app depois (opção b), basta criar outro
- * CoachProvider que envie o mesmo contexto para a API da Anthropic.
+ * Análise dos treinos por IA. Os dois caminhos usam o mesmo texto (`coachContext`):
+ * - `clipboardProvider`: copia o texto para colar no app do Claude (grátis, nada sai sozinho);
+ * - `gymcoachProvider`: envia o texto para a API do Coach (projeto gymcoach) e recebe uma análise.
+ * Nenhum dos dois muda dados do app: só aconselham (ver docs/COACH.md).
  */
-export interface CoachProvider {
+export interface CoachProvider<R = string | void> {
   id: string
-  analyze(context: string): Promise<string | void>
+  analyze(context: string): Promise<R>
 }
 
 export const clipboardProvider: CoachProvider = {
@@ -55,4 +55,182 @@ export function coachContext(sessions: Session[], focus?: Session, count = 6): s
   const others = recent.filter((s) => s.id !== focus?.id)
   if (others.length) parts.push('# Treinos anteriores', ...others.map(sessionText))
   return parts.join('\n')
+}
+
+// ---------------------------------------------------------------------------------------------
+// Coach (IA): API do projeto gymcoach (POST /v1/analise). Contrato em docs/COACH.md.
+
+export type CoachAction = 'subir' | 'manter' | 'reduzir'
+
+export interface CoachExercise {
+  nome: string
+  acao: CoachAction
+  motivo: string
+}
+
+export interface CoachAnalysis {
+  resumo: string
+  exercicios: CoachExercise[]
+  alertas: string[]
+}
+
+export interface CoachConfig {
+  url: string
+  token: string
+}
+
+/**
+ * Endereço e token ficam no localStorage deste aparelho, FORA do estado do app:
+ * não entram no backup (JSON ou ZIP) nem mudam o formato dos dados.
+ */
+export const COACH_CONFIG_KEY = 'gymapp:coach'
+/** Avisa as telas abertas quando a configuração muda. */
+export const COACH_CONFIG_EVENT = 'gymapp:coach-config'
+
+/** Tempo máximo de espera: o modelo costuma levar de 5 a 30 s. */
+export const COACH_TIMEOUT_MS = 90_000
+
+/** Endereço completo de /v1/analise a partir do que foi digitado, ou null se não for https. */
+export function coachEndpoint(raw: string): string | null {
+  let u: URL
+  try {
+    u = new URL(raw.trim())
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'https:' || u.username || u.password) return null
+  const path = u.pathname.replace(/\/+$/, '')
+  u.pathname = path.endsWith('/v1/analise') ? path : `${path}/v1/analise`
+  u.search = ''
+  u.hash = ''
+  return u.toString()
+}
+
+type KeyValue = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+function storage(): KeyValue | null {
+  try {
+    return globalThis.localStorage ?? null
+  } catch {
+    return null
+  }
+}
+
+export function parseCoachConfig(raw: string | null): CoachConfig | null {
+  if (!raw) return null
+  try {
+    const v = JSON.parse(raw) as Partial<CoachConfig>
+    if (typeof v.url !== 'string' || typeof v.token !== 'string' || !v.token || !coachEndpoint(v.url)) return null
+    return { url: v.url, token: v.token }
+  } catch {
+    return null
+  }
+}
+
+export function readCoachConfig(store: KeyValue | null = storage()): CoachConfig | null {
+  try {
+    return parseCoachConfig(store?.getItem(COACH_CONFIG_KEY) ?? null)
+  } catch {
+    return null
+  }
+}
+
+/** Grava (ou apaga, com null) a configuração. Retorna false se o aparelho não deixou gravar. */
+export function saveCoachConfig(cfg: CoachConfig | null, store: KeyValue | null = storage()): boolean {
+  try {
+    if (!store) return false
+    if (cfg) store.setItem(COACH_CONFIG_KEY, JSON.stringify({ url: cfg.url.trim(), token: cfg.token.trim() }))
+    else store.removeItem(COACH_CONFIG_KEY)
+  } catch {
+    return false
+  }
+  globalThis.dispatchEvent?.(new Event(COACH_CONFIG_EVENT))
+  return true
+}
+
+export type CoachErrorKind = 'offline' | 'network' | 'timeout' | 'auth' | 'limit' | 'forbidden' | 'too_large' | 'server' | 'invalid'
+
+export const COACH_ERROR_TEXT: Record<CoachErrorKind, string> = {
+  offline: 'Sem internet. Conecte-se e tente de novo.',
+  network: 'Não foi possível falar com o Coach. Confira o endereço em Ajustes › Coach (IA) e a internet.',
+  timeout: 'O Coach demorou demais para responder. Tente de novo em instantes.',
+  auth: 'Token errado. Confira em Ajustes › Coach (IA).',
+  limit: 'Limite de análises do dia atingido. Volta à meia-noite.',
+  forbidden: 'O Coach recusou o pedido deste site.',
+  too_large: 'Texto dos treinos grande demais para o Coach.',
+  server: 'O Coach não conseguiu responder agora. Tente de novo em instantes.',
+  invalid: 'O Coach respondeu num formato inesperado. Tente de novo.',
+}
+
+export class CoachError extends Error {
+  readonly kind: CoachErrorKind
+  constructor(kind: CoachErrorKind, detail?: string) {
+    super(detail ?? COACH_ERROR_TEXT[kind])
+    this.name = 'CoachError'
+    this.kind = kind
+  }
+}
+
+const ACTIONS: readonly CoachAction[] = ['subir', 'manter', 'reduzir']
+
+/** Confere a resposta da API: só aceita o formato combinado (o app nunca mostra lixo). */
+export function parseCoachAnalysis(x: unknown): CoachAnalysis | null {
+  if (typeof x !== 'object' || x === null) return null
+  const r = x as Record<string, unknown>
+  if (typeof r.resumo !== 'string' || !Array.isArray(r.exercicios) || !Array.isArray(r.alertas)) return null
+  const exercicios: CoachExercise[] = []
+  for (const e of r.exercicios as unknown[]) {
+    const v = e as Partial<CoachExercise> | null
+    if (!v || typeof v.nome !== 'string' || typeof v.motivo !== 'string' || !ACTIONS.includes(v.acao as CoachAction)) return null
+    exercicios.push({ nome: v.nome, acao: v.acao as CoachAction, motivo: v.motivo })
+  }
+  if (!(r.alertas as unknown[]).every((a) => typeof a === 'string')) return null
+  return { resumo: r.resumo, exercicios, alertas: r.alertas as string[] }
+}
+
+const isOffline = () => globalThis.navigator?.onLine === false
+
+function kindForStatus(status: number): CoachErrorKind {
+  if (status === 401) return 'auth'
+  if (status === 429) return 'limit'
+  if (status === 403) return 'forbidden'
+  if (status === 413) return 'too_large'
+  return 'server'
+}
+
+/** Envia o texto dos treinos para a API do Coach. Só lê: a resposta nunca muda dados do app. */
+export function gymcoachProvider(cfg: CoachConfig, fetchFn: typeof fetch = (...a) => fetch(...a)): CoachProvider<CoachAnalysis> {
+  return {
+    id: 'gymcoach',
+    async analyze(context) {
+      const endpoint = coachEndpoint(cfg.url)
+      if (!endpoint) throw new CoachError('network')
+      if (isOffline()) throw new CoachError('offline')
+      let res: Response
+      try {
+        res = await fetchFn(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+          body: JSON.stringify({ contexto: context }),
+          signal: AbortSignal.timeout(COACH_TIMEOUT_MS),
+          cache: 'no-store',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        })
+      } catch (e) {
+        if ((e as Error).name === 'TimeoutError') throw new CoachError('timeout')
+        throw new CoachError(isOffline() ? 'offline' : 'network')
+      }
+      if (!res.ok) throw new CoachError(kindForStatus(res.status))
+      let body: unknown
+      try {
+        body = await res.json()
+      } catch {
+        throw new CoachError('invalid')
+      }
+      const analysis = parseCoachAnalysis(body)
+      if (!analysis) throw new CoachError('invalid')
+      return analysis
+    },
+  }
 }

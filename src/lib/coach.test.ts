@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest'
+import {
+  COACH_CONFIG_KEY,
+  CoachError,
+  coachEndpoint,
+  gymcoachProvider,
+  parseCoachAnalysis,
+  readCoachConfig,
+  saveCoachConfig,
+  type CoachAnalysis,
+} from './coach'
+
+const ANALYSIS: CoachAnalysis = {
+  resumo: 'Bom treino.',
+  exercicios: [{ nome: 'Supino Inclinado com Halteres', acao: 'subir', motivo: '3×8 com RIR 1.' }],
+  alertas: ['Dor no ombro: observe.'],
+}
+const CONFIG = { url: 'https://gymcoach.exemplo.workers.dev', token: 'token-de-teste-1234567890' }
+
+function memoryStorage() {
+  const m = new Map<string, string>()
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+    m,
+  }
+}
+
+function fakeFetch(res: Response | Error) {
+  const calls: { url: string; init: RequestInit }[] = []
+  const fn = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init })
+    if (res instanceof Error) throw res
+    return res
+  }) as unknown as typeof fetch
+  return { fn, calls }
+}
+
+describe('coachEndpoint', () => {
+  it.each([
+    ['https://gymcoach.x.workers.dev', 'https://gymcoach.x.workers.dev/v1/analise'],
+    ['  https://gymcoach.x.workers.dev/  ', 'https://gymcoach.x.workers.dev/v1/analise'],
+    ['https://gymcoach.x.workers.dev/v1/analise', 'https://gymcoach.x.workers.dev/v1/analise'],
+    ['https://gymcoach.x.workers.dev/v1/analise?x=1#a', 'https://gymcoach.x.workers.dev/v1/analise'],
+  ])('%s', (raw, expected) => {
+    expect(coachEndpoint(raw)).toBe(expected)
+  })
+
+  it.each(['http://gymcoach.x.workers.dev', 'gymcoach.x.workers.dev', '', 'https://user:senha@x.dev'])('recusa %s', (raw) => {
+    expect(coachEndpoint(raw)).toBeNull()
+  })
+})
+
+describe('configuração do Coach', () => {
+  it('guarda e lê do armazenamento do aparelho, na chave própria', () => {
+    const s = memoryStorage()
+    expect(readCoachConfig(s)).toBeNull()
+    expect(saveCoachConfig({ url: ` ${CONFIG.url} `, token: ` ${CONFIG.token} ` }, s)).toBe(true)
+    expect(readCoachConfig(s)).toEqual(CONFIG)
+    expect([...s.m.keys()]).toEqual([COACH_CONFIG_KEY])
+    saveCoachConfig(null, s)
+    expect(readCoachConfig(s)).toBeNull()
+  })
+
+  it('ignora configuração quebrada ou sem https', () => {
+    const s = memoryStorage()
+    s.setItem(COACH_CONFIG_KEY, '{quebrado')
+    expect(readCoachConfig(s)).toBeNull()
+    s.setItem(COACH_CONFIG_KEY, JSON.stringify({ url: 'http://x.dev', token: 'abc' }))
+    expect(readCoachConfig(s)).toBeNull()
+  })
+})
+
+describe('parseCoachAnalysis', () => {
+  it('aceita o formato combinado', () => {
+    expect(parseCoachAnalysis(ANALYSIS)).toEqual(ANALYSIS)
+  })
+  it.each([
+    ['sem resumo', { ...ANALYSIS, resumo: undefined }],
+    ['ação desconhecida', { ...ANALYSIS, exercicios: [{ nome: 'x', acao: 'aumentar', motivo: 'y' }] }],
+    ['alerta que não é texto', { ...ANALYSIS, alertas: [1] }],
+    ['nada', null],
+  ])('recusa: %s', (_n, x) => {
+    expect(parseCoachAnalysis(x)).toBeNull()
+  })
+})
+
+describe('gymcoachProvider', () => {
+  it('envia o texto com o token e devolve a análise', async () => {
+    const { fn, calls } = fakeFetch(Response.json(ANALYSIS))
+    const out = await gymcoachProvider(CONFIG, fn).analyze('# Treino de hoje\n...')
+    expect(out).toEqual(ANALYSIS)
+    expect(calls[0]!.url).toBe('https://gymcoach.exemplo.workers.dev/v1/analise')
+    expect(calls[0]!.init.method).toBe('POST')
+    expect((calls[0]!.init.headers as Record<string, string>).Authorization).toBe(`Bearer ${CONFIG.token}`)
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ contexto: '# Treino de hoje\n...' })
+    expect(calls[0]!.init.credentials).toBe('omit')
+  })
+
+  it.each([
+    [401, 'auth', /Token errado/],
+    [429, 'limit', /Limite/],
+    [403, 'forbidden', /recusou/],
+    [413, 'too_large', /grande demais/],
+    [502, 'server', /não conseguiu/],
+  ])('HTTP %i vira erro "%s" com mensagem clara', async (status, kind, text) => {
+    const { fn } = fakeFetch(Response.json({ erro: 'x' }, { status }))
+    const err = await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(CoachError)
+    expect((err as CoachError).kind).toBe(kind)
+    expect((err as CoachError).message).toMatch(text)
+  })
+
+  it('falha de rede e demora viram mensagens próprias', async () => {
+    const rede = await gymcoachProvider(CONFIG, fakeFetch(new TypeError('Load failed')).fn).analyze('x').catch((e: CoachError) => e.kind)
+    expect(rede).toBe('network')
+    const demora = Object.assign(new Error('t'), { name: 'TimeoutError' })
+    expect(await gymcoachProvider(CONFIG, fakeFetch(demora).fn).analyze('x').catch((e: CoachError) => e.kind)).toBe('timeout')
+  })
+
+  it('resposta fora do formato vira erro "invalid"', async () => {
+    const { fn } = fakeFetch(Response.json({ resumo: 'só isso' }))
+    expect(await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: CoachError) => e.kind)).toBe('invalid')
+  })
+})
