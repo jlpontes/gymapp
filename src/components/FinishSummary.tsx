@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { Button, Sheet } from './ui'
 import { SignalChip } from './SignalChip'
 import { ClaudeButton } from './ClaudeButton'
+import { QuickBackup } from './QuickBackup'
 import { compare, entriesFor, entryOf, prEvents } from '../domain/signals'
 import { useVolume } from '../lib/useVolume'
 import { duration } from '../lib/format'
@@ -10,7 +11,8 @@ import { TAG_LABEL, TAGS } from '../domain/tags'
 
 /**
  * Resumo logo depois de salvar: o que evoluiu e nota do dia. As etiquetas (Ótimo, Técnica ruim, Dor)
- * ficam atrás de um botão, para a tela não ficar carregada; "Analisar com Claude" vem por último.
+ * ficam atrás de um botão, para a tela não ficar carregada. Backup em um toque antes do Concluir;
+ * "Analisar com Claude" vem por último.
  */
 export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClose: () => void }) {
   const { state, update } = useStore()
@@ -112,6 +114,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         aria-label="Nota do dia"
         className="mt-4 w-full rounded-control bg-surface p-3 text-base outline-none ring-1 ring-line-strong focus:ring-accent"
       />
+      <QuickBackup />
       <Button variant="primary" className="mt-3 h-14 w-full text-lg" onClick={onClose}>Concluir</Button>
       <ClaudeButton focus={s} className="mt-6" />
     </Sheet>

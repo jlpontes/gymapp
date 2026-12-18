@@ -8,6 +8,7 @@ import { buildLibrary } from '../domain/library'
 import { initialState } from '../lib/storage'
 import { BackupCard, SnapshotsCard } from '../components/BackupCard'
 import { CoachSetting } from '../components/CoachSetting'
+import { SoundModeSetting } from '../components/SoundModeSetting'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -44,7 +45,8 @@ export function Settings() {
 
       <Card className="space-y-1">
         <h2 className="font-bold">Timer</h2>
-        <Toggle label="Som ao terminar (toca mesmo no silencioso)" on={s.sound} onChange={(v) => setS({ sound: v })} />
+        <Toggle label="Som ao terminar" on={s.sound} onChange={(v) => setS({ sound: v })} />
+        {s.sound && <SoundModeSetting />}
         <Button className="w-full" onClick={() => { unlockAudio(); beep(); setTimeout(finishAlarm, 400) }}>Testar som</Button>
       </Card>
 

@@ -50,7 +50,7 @@ alertas. A resposta **só aconselha**: não muda carga, recorde, nem a sugestão
 | Sem internet | "Sem internet. Conecte-se e tente de novo." |
 | Token errado (HTTP 401) | "Token errado. Confira em Ajustes › Coach (IA)." |
 | Passou do limite do dia (HTTP 429; hoje 20 por dia; análise que falhou não conta) | "Limite de análises do dia atingido. Volta à meia-noite." |
-| Acabou a cota grátis de IA da Cloudflare (HTTP 503, `codigo: "cota_da_ia"`) | "A cota grátis de IA do dia acabou. O Coach volta às 21h (horário de Brasília)." |
+| Acabou a cota grátis de IA da Cloudflare (HTTP 503, `codigo: "cota_da_ia"`) | "A cota grátis de IA acabou. O Coach volta em até 24 horas." (a Cloudflare conta as últimas 24 horas; não há horário fixo) |
 | Endereço errado ou Coach fora do ar | "Não foi possível falar com o Coach…" |
 | Modelo falhou (HTTP 5xx) | "O Coach não conseguiu responder agora…" |
 | Resposta fora do formato | "O Coach respondeu num formato inesperado…" |

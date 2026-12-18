@@ -12,9 +12,9 @@ import { SCHEMA_VERSION, type AppState, type Meta, type Session } from '../types
 const DAY = 86_400_000
 
 /** Lembrar quando o item mais antigo fora do backup tiver este tanto de dias... */
-export const BACKUP_REMINDER_DAYS = 14
-/** ...ou quando houver este tanto de treinos fora do backup (2 semanas de 3 treinos). */
-export const BACKUP_REMINDER_WORKOUTS = 6
+export const BACKUP_REMINDER_DAYS = 7
+/** ...ou quando houver este tanto de treinos fora do backup (1 semana de 3 treinos). */
+export const BACKUP_REMINDER_WORKOUTS = 3
 /** "Agora não" esconde o lembrete por estes dias. */
 export const BACKUP_SNOOZE_DAYS = 3
 

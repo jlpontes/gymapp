@@ -8,7 +8,7 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 |---|---|
 | App só para mim, só no iPhone, instalado na Tela de Início | Um único usuário e um único aparelho dispensam conta, login e servidor |
 | Dados só no aparelho (IndexedDB), sem nuvem | Privacidade total e custo zero. O preço é depender do backup manual |
-| Backup JSON manual, com lembrete a cada 14 dias | Único jeito de tirar os dados do iPhone sem serviço externo. 14 dias limita a perda a ~6 treinos |
+| Backup JSON manual, com lembrete a cada 7 dias e botão no resumo do treino (17/12/2026) | Único jeito de tirar os dados do iPhone sem serviço externo. Antes eram 14 dias (até ~6 treinos em risco); agora no máximo ~3, e logo depois de treinar o backup custa um toque |
 | "Analisar com Claude" só copia texto | Sem custo de API, sem chave guardada no app, sem dados saindo sozinhos. Integração direta só se eu pedir |
 | Coach (IA) próprio, pedido em 17/12/2026: botão "Analisar com o Coach" chama a API `gymcoach` (Cloudflare Worker, modelo aberto, código Apache-2.0) | Análise dentro do app sem copiar e colar, com as minhas regras de progressão no prompt. Só envia o mesmo texto do "Analisar com Claude" e só quando eu toco no botão |
 | O Coach só aconselha: não muda carga, recorde nem a sugestão de `src/domain/suggest.ts` | Quem decide a carga sou eu; o motor de sugestão continua sendo um só |
@@ -19,7 +19,8 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Timer pelo atalho `GymTimer` do app Atalhos | Um site não consegue vibrar o Garmin; o Timer do iPhone consegue, e o relógio repete |
 | Peso do Saúde por atalho + "Colar do Saúde" | Um app da Tela de Início não consegue ler o app Saúde |
 | Fotos fora do backup JSON; backup completo (com fotos) em ZIP opcional | Fotos deixariam o JSON enorme. O ZIP leva o mesmo `backup.json` (importa sozinho) + as fotos |
-| Lembrete de backup com 6 treinos ou 14 dias fora de backup; "Agora não" esconde por 3 dias | Diz o que está em risco sem incomodar a cada treino |
+| Lembrete de backup com 3 treinos ou 7 dias fora de backup; "Agora não" esconde por 3 dias | Diz o que está em risco. O resumo do treino também oferece "Salvar backup", sem insistir |
+| Som do timer junto com a música por padrão (`audioSession` `ambient`); "Sempre tocar" (`playback`) é opção em Ajustes (17/12/2026) | O modo antigo parava o Spotify/Apple Music a cada toque. O preço: no silencioso o bipe não toca; o atalho `GymTimer` (Garmin) continua vibrando |
 | Check-in "Como você está hoje?" antes de todo treino com histórico | Um toque ("Estou bem") e dá dados para o app aprender o que te afeta |
 | Body Battery digitado | O Garmin não envia o Body Battery ao app Saúde, e um app da Tela de Início não lê o Saúde |
 
@@ -66,7 +67,8 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | IndexedDB via Dexie (não localStorage) | localStorage tem limite pequeno e grava tudo de uma vez; IndexedDB tem transações e guarda fotos |
 | Gravação por diferença com immer | Grava só o que mudou, mais rápido e com menos risco de corromper |
 | Dados ilegíveis vão para quarentena, nunca sobrescritos | Um bug de leitura não pode virar perda de dados |
-| Até 10 cópias internas antes de ações destrutivas | Desfazer importação, restauração ou edição errada sem depender do backup |
+| Cópias internas antes de ações destrutivas: as 10 mais novas + a primeira de cada um dos últimos 7 dias | Desfazer importação, restauração ou edição errada sem depender do backup. A cópia do dia garante que dez ações erradas seguidas não apagam o "antes" |
+| Depois de publicar, o GitHub confere o site no ar (`versao.txt` com o commit, página, código e manifesto) | Sem isso, uma publicação quebrada só apareceria ao abrir o app |
 | Versões do banco só são acrescentadas | Editar uma versão antiga do Dexie quebra quem ainda está nela |
 | Chave antiga `gymapp:v1` do localStorage preservada | Se a migração tiver um bug, o original continua lá |
 | Commits só no nome do dono | O projeto é dele; o histórico deve refletir isso |
