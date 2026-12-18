@@ -21,6 +21,9 @@ Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atu
 - Lembrete de backup mais cedo: com 3 treinos ou 7 dias fora do backup (antes 6 treinos ou 14 dias).
 - Cópias automáticas: além das 10 mais novas, fica a primeira de cada um dos últimos 7 dias.
 - Publicação conferida: depois de publicar, o GitHub confere que o site no ar é a versão nova e que o app carrega.
+- O Coach e o "Analisar com Claude" recebem também os **fatos calculados pelo app**: pausa, frequência,
+  séries por semana por músculo, check-in do treino, lesões, peso e, por exercício, a decisão do motor de
+  carga e o que o Coach pode aconselhar (com dor ou logo depois de uma pausa, nunca "subir").
 
 ## v4.1.0 — 16/12/2026 (PR #6, força-tarefa)
 

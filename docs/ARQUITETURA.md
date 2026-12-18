@@ -17,6 +17,7 @@ iPhone (ícone na Tela de Início) ◄── service worker baixa e guarda ─�
 | Modelo | `src/types.ts` | Tipos de tudo que é salvo; `SCHEMA_VERSION` | nada |
 | Banco | `src/db/` | Dexie (`db.ts`), abrir/gravar/quarentena/cópias (`repo.ts`), migrações (`migrate.ts`), fotos (`photos.ts`) | modelo |
 | Regras | `src/lib/progress.ts`, `flow.ts`, `format.ts`, `coach.ts` | Progressão, volume, 1RM, qual timer vem depois, textos; `coach.ts` também fala com a API do Coach (só leitura, `docs/COACH.md`) | modelo |
+| Fatos do Coach | `src/domain/coachFacts.ts` | Contas exatas para o Coach (IA): pausa, frequência, volume, check-in, lesões, peso e a decisão do motor de carga com as ações permitidas por exercício (função pura; `coach.ts` a usa) | domínio |
 | Domínio | `src/domain/` | Biblioteca, músculos, sinais (subiu/caiu), recordes, painel, relatórios, descanso real | modelo, regras |
 | Estado | `src/store.tsx` | Carrega, guarda o estado em memória, grava por diferença, timer | banco |
 | Interface | `src/screens/`, `src/components/`, `App.tsx`, `nav.tsx` | Telas e peças | tudo acima |

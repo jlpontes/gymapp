@@ -25,9 +25,24 @@ app Senhas.
 
 ## O que é enviado
 
-Exatamente o mesmo texto do "Analisar com Claude" (`coachContext` em `src/lib/coach.ts`): os 6 treinos
-mais recentes, com exercícios, cargas, repetições, RIR e notas dos exercícios. Nada de nome, e-mail,
-fotos, peso corporal ou medidas. Só é enviado quando você toca no botão.
+Exatamente o mesmo texto do "Analisar com Claude" (`coachContext` em `src/lib/coach.ts`), só quando você
+toca no botão:
+
+1. **Fatos calculados pelo app** (`src/domain/coachFacts.ts`, desde 17/12/2026): as contas que o app já
+   faz, para a IA não precisar adivinhar:
+   - último treino e intervalo, pausa ou volta de pausa, frequência das últimas 4 semanas;
+   - séries por semana por músculo (média de 4 semanas);
+   - check-in do treino (sono, cansaço, dor, Body Battery, nota), nota do treino;
+   - lesões registradas na Jornada (das últimas semanas) e o peso corporal mais recente, com a variação
+     de 4 semanas, e a cintura;
+   - por exercício, a **decisão do motor de carga** (`src/domain/suggest.ts`) e as **ações permitidas**
+     ao Coach. Tira o "subir" quando há dor ligada ao exercício (etiqueta "Dor", dor no check-in naquela
+     parte do corpo, nota que fala de dor, lesão sem liberação) e no primeiro treino depois de 14+ dias
+     parado. A API do Coach recusa qualquer outra ação.
+2. **Os 6 treinos mais recentes**, com exercícios, cargas, repetições, RIR e notas dos exercícios.
+
+Nada de nome, e-mail, fotos ou medidas além de peso e cintura. Os textos livres (notas, nota do
+check-in) vão como você escreveu.
 
 ## O que volta
 

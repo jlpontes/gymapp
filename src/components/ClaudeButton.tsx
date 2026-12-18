@@ -15,7 +15,7 @@ export function ClaudeButton({ focus, className = '' }: { focus?: Session; class
         variant="amber"
         className="w-full"
         onClick={async () => {
-          await clipboardProvider.analyze(coachContext(state.sessions, focus))
+          await clipboardProvider.analyze(coachContext(state, focus, Date.now()))
           setCopied(true)
         }}
       >
