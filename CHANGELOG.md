@@ -12,7 +12,8 @@ Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atu
 - Ajustes › **Coach (IA)**: endereço e token. Ficam só neste iPhone, fora do backup. O botão só aparece
   depois de configurar e nunca durante o treino.
 - Mensagens claras quando não dá: sem internet, token errado, limite do dia, Coach fora do ar.
-- Quando a cota grátis de IA do dia acaba, o Coach avisa que volta às 21h (antes dizia só "não conseguiu responder").
+- Quando a cota grátis de IA acaba, o Coach avisa que volta em até 24 horas (antes dizia só "não conseguiu responder").
+  Não diz mais "volta às 21h": a Cloudflare conta as últimas 24 horas, sem horário fixo.
 - **Música não para mais**: o bipe do timer agora toca junto com o Spotify/Apple Music. Antes, o app se apresentava ao
   iPhone como tocador de música e a música parava. Ajustes › Timer › **Som e música** permite voltar ao jeito antigo
   ("Sempre tocar": toca no silencioso, mas para a música).

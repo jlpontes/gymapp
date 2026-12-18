@@ -166,7 +166,7 @@ export const COACH_ERROR_TEXT: Record<CoachErrorKind, string> = {
   timeout: 'O Coach demorou demais para responder. Tente de novo em instantes.',
   auth: 'Token errado. Confira em Ajustes › Coach (IA).',
   limit: 'Limite de análises do dia atingido. Volta à meia-noite.',
-  quota: 'A cota grátis de IA do dia acabou. O Coach volta às 21h (horário de Brasília).',
+  quota: 'A cota grátis de IA acabou. O Coach volta em até 24 horas.',
   forbidden: 'O Coach recusou o pedido deste site.',
   too_large: 'Texto dos treinos grande demais para o Coach.',
   server: 'O Coach não conseguiu responder agora. Tente de novo em instantes.',

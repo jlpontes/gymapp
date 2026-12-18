@@ -120,7 +120,7 @@ test('erros claros: token errado, limite do dia, sem internet, servidor e respos
     [{ status: 401, body: { erro: 'Token ausente ou errado.', codigo: 'nao_autorizado' } }, /Token errado\. Confira em Ajustes › Coach \(IA\)\./],
     [{ status: 429, body: { erro: 'Limite', codigo: 'limite_diario' } }, /Limite de análises do dia atingido/],
     [{ status: 502, body: { erro: 'x', codigo: 'falha_do_modelo' } }, /O Coach não conseguiu responder agora/],
-    [{ status: 503, body: { erro: 'x', codigo: 'cota_da_ia' } }, /A cota grátis de IA do dia acabou\. O Coach volta às 21h/],
+    [{ status: 503, body: { erro: 'x', codigo: 'cota_da_ia' } }, /A cota grátis de IA acabou\. O Coach volta em até 24 horas/],
     [{ body: { resposta: 'formato antigo' } }, /formato inesperado/],
     [{ abort: true }, /Não foi possível falar com o Coach/],
   ]
