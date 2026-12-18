@@ -31,11 +31,11 @@ Pontos importantes:
 
 ## Versões do formato
 
-| Formato (`version`) | Versões do app | O que mudou | Passo de migração |
+| Formato (`version`) | Versões do app (os exemplos em `fixtures/` usam o nome antigo: `app-v4` = 0.4) | O que mudou | Passo de migração |
 |---|---|---|---|
-| 1 | v1, v2, v2.1 | `localStorage['gymapp:v1']`; `ExerciseLog.bumped` (carga já subida) | — |
-| 2 | P0 (v3) | IndexedDB; `bumped` → `suggestApplied`; bloco `meta` | `v1toV2` |
-| 3 | v4 | biblioteca, corpo, jornada, versões de fichas | `v2toV3` (monta a biblioteca a partir de fichas e histórico) |
+| 1 | 0.1, 0.2, 0.2.1 (antes v1, v2, v2.1) | `localStorage['gymapp:v1']`; `ExerciseLog.bumped` (carga já subida) | — |
+| 2 | P0, 0.3 (antes v3) | IndexedDB; `bumped` → `suggestApplied`; bloco `meta` | `v1toV2` |
+| 3 | 0.4.0 em diante (antes v4) | biblioteca, corpo, jornada, versões de fichas | `v2toV3` (monta a biblioteca a partir de fichas e histórico) |
 
 Versões do **banco** (Dexie, em `src/db/db.ts`), diferentes do formato acima:
 - `version(1)`: `kv`, `sessions`, `snapshots`, `quarantine`
