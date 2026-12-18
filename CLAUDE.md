@@ -52,10 +52,11 @@ e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 
 ## Versões
 
-- Versão no formato `vMAIOR.MENOR.CORREÇÃO`, com tag git na `main` (a primeira foi `v4.0.0` = commit `61acbe7`).
-  Em 18/12/2026 ele escolheu numerar a versão seguinte à `v4.1.0` como **`v0.4.2`**; as próximas seguem dela
-  (ex.: `v0.4.3`, `v0.5.0`). A ordem real das versões está no `CHANGELOG.md`, não na ordem alfabética das tags.
-  MAIOR: muda o formato dos dados ou algo que exige ação dele no iPhone; MENOR: recurso novo; CORREÇÃO: conserto.
+- O app ainda está em refinamento: versões abaixo de 1.0, no formato `v0.MENOR.CORREÇÃO`, com tag git na `main`
+  (`v0.4.0` = `61acbe7`, `v0.4.1` = `37e416b`; até 18/12/2026 elas se chamavam `v4.0.0` e `v4.1.0`).
+  MENOR: muda o formato dos dados ou algo que exige ação dele no iPhone; CORREÇÃO: recurso novo ou conserto.
+  A `v1.0.0` só sai quando ele disser que o app está pronto.
+- Os backups de exemplo em `src/db/fixtures/` mantêm o nome antigo (`...-app-v4.json`): nunca renomeie (o teste confere o hash).
 - Para lançar (só depois do merge e com o ok dele): atualizar `version` no `package.json`, mover os itens de
   "Não lançado" no `CHANGELOG.md` para a versão nova, e criar a tag anotada no commit da `main` que foi publicado.
 - Licença: todos os direitos reservados (`LICENSE`). Não acrescente dependência com licença que obrigue a abrir o código.
