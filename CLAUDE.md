@@ -53,6 +53,8 @@ e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 ## Versões
 
 - Versão no formato `vMAIOR.MENOR.CORREÇÃO`, com tag git na `main` (a primeira foi `v4.0.0` = commit `61acbe7`).
+  Em 18/12/2026 ele escolheu numerar a versão seguinte à `v4.1.0` como **`v0.4.2`**; as próximas seguem dela
+  (ex.: `v0.4.3`, `v0.5.0`). A ordem real das versões está no `CHANGELOG.md`, não na ordem alfabética das tags.
   MAIOR: muda o formato dos dados ou algo que exige ação dele no iPhone; MENOR: recurso novo; CORREÇÃO: conserto.
 - Para lançar (só depois do merge e com o ok dele): atualizar `version` no `package.json`, mover os itens de
   "Não lançado" no `CHANGELOG.md` para a versão nova, e criar a tag anotada no commit da `main` que foi publicado.

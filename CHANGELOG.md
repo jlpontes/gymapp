@@ -4,6 +4,12 @@ Formato: o que mudou para quem usa. "Formato dos dados" indica quando houve migr
 
 ## [Não lançado]
 
+Nada ainda.
+
+## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
+
+O número volta para 0.4.2 a pedido do dono; vem depois da v4.1.0.
+
 Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atualização.
 
 - **Coach (IA)**: novo botão "Analisar com o Coach", logo abaixo do "Analisar com Claude", no resumo do treino

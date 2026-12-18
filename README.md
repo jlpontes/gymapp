@@ -9,7 +9,7 @@ Tradicional, Cluster Set, Supersérie, Myo-Reps e Isometria.
 - Botão "Analisar com Claude" copia um resumo para colar no Claude.
 - Botão "Analisar com o Coach" (opcional): manda o mesmo resumo para a API do Coach (projeto `gymcoach`) e mostra a análise. Só aconselha.
 
-Licença: todos os direitos reservados (ver `LICENSE`). Versões: tags `v4.0.0` em diante e `CHANGELOG.md`.
+Licença: todos os direitos reservados (ver `LICENSE`). Versões: tags `v4.0.0`, `v4.1.0` e, a partir de 18/12/2026, `v0.4.2` em diante (ordem no `CHANGELOG.md`).
 
 ## Documentação
 
