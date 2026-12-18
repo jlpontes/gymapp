@@ -2,7 +2,7 @@
 
 O que o iPhone faz com o GymApp, o que o app faz em resposta e o que só dá para conferir no aparelho.
 Vale para o iPhone 17 Pro Max com o app aberto pelo ícone da Tela de Início (iOS 26).
-Revisado em 15/12/2026.
+Revisado em 17/12/2026.
 
 ## Resumo
 
@@ -11,7 +11,7 @@ Revisado em 15/12/2026.
 | Tamanho do texto do iPhone (Dynamic Type) | **Segue**, de 90% a 130%. Botões e campos não mudam de tamanho, só o texto | `src/lib/device.ts`, `src/index.css` |
 | Ilha Dinâmica e barra de início (áreas seguras) | Respeitadas em todas as telas, folhas, timer e barra de abas | classes `env(safe-area-inset-*)` |
 | Teclado numérico | Todo campo de número abre o teclado numérico (com vírgula quando aceita decimal) | `NumField` em `src/components/ui.tsx` |
-| Modo silencioso | O bipe do timer toca mesmo no silencioso (Safari 17+). **Pode pausar a música**: conferir | `unlockAudio` em `src/lib/device.ts` |
+| Som e música | Por padrão o bipe toca **junto** com a música (não a para) e respeita o silencioso. "Sempre tocar" em Ajustes toca no silencioso, mas para a música | `unlockAudio` em `src/lib/device.ts` |
 | Tela acesa no treino | Pede ao abrir o treino e **pede de novo** ao voltar para o app | `keepScreenOn` em `src/lib/device.ts` (testado) |
 | Safari × ícone da Tela de Início | Dados **separados**. O app avisa quando aberto no Safari | `SafariBanner` |
 | Apagamento após 7 dias sem uso | Só atinge abas do Safari, não o app da Tela de Início | — |
@@ -71,12 +71,27 @@ para digitar por cima. Campos de texto (nomes, notas) usam o teclado normal de p
 usa o teclado normal porque o teclado numérico do iPhone não tem "+".
 `<meta name="format-detection" content="telephone=no">` impede o iPhone de transformar números em links de telefone.
 
-## Som e modo silencioso
+## Som e música (e modo silencioso)
 
-- O bipe do timer é gerado pelo Web Audio. No iPhone o Web Audio normalmente **respeita o modo silencioso**.
-  O app pede `navigator.audioSession.type = 'playback'` (Safari 17+), que faz o som **tocar mesmo no silencioso**.
-- Efeito colateral provável: o tipo `playback` é o de "tocador de música", que **pode pausar ou abaixar o Spotify/Apple
-  Music** a cada bipe. Não dá para testar fora do iPhone. Ver a pergunta aberta no relatório.
+**Problema confirmado em 17/12/2026:** com a música tocando, usar o app parava o Spotify/Apple Music.
+
+**Causa.** O app pedia `navigator.audioSession.type = 'playback'` a cada toque. No código do WebKit
+(`DOMAudioSession.cpp` e `AudioSessionIOS.mm`), `playback` vira a categoria `AVAudioSessionCategoryPlayback`
+**sem** a opção de misturar com outros apps: para o iPhone, o GymApp virava um tocador de música e a música parava
+(e não volta sozinha). Já `ambient` (e `transient`) vira `AVAudioSessionCategoryAmbient`: toca **junto** com a música,
+mas o iPhone cala esse som no modo silencioso.
+
+**Como funciona agora** (`unlockAudio`, `SoundMode` em `src/lib/device.ts`; escolha em Ajustes › Timer › Som e música):
+
+| Escolha | audioSession | Música | Modo silencioso |
+|---|---|---|---|
+| **Junto com a música** (padrão) | `ambient` | continua tocando; o bipe toca por cima | bipe não toca |
+| **Sempre tocar** | `playback` | para a cada bipe (era o comportamento antigo) | bipe toca |
+
+A escolha fica só no aparelho (`localStorage`, chave `gymapp:som-modo`), como o tamanho do texto: não muda o
+formato dos dados nem vai para o backup. No silencioso, o aviso de fim do descanso continua chegando pelo atalho
+`GymTimer` (vibra no Garmin).
+
 - O som só toca com o app **na tela**. Com a tela bloqueada ou outro app aberto, o iPhone congela o app: o timer continua
   certo (ele guarda o horário de término), mas o bipe não sai. Para isso existe o atalho `GymTimer` (vibra no Garmin).
 - Ao voltar de outro app (Atalhos, ligação, tela bloqueada) o iOS deixa o áudio "interrompido". Antes, o app só liberava o
@@ -124,8 +139,8 @@ primeiro quadro (antes de o CSS chegar).
 ## Como conferir no iPhone (5 minutos)
 
 1. **Texto:** Ajustes › Tela e Brilho › Tamanho do Texto, dois pontos maior. Volte ao app: texto maior, treino numa linha.
-2. **Silencioso + música:** toque uma música, ligue o modo silencioso, comece um treino e marque uma série com descanso curto.
-   O bipe toca? A música pausa ou abaixa? (Responde a pergunta aberta.)
+2. **Música:** toque uma música (som ligado, sem silencioso), comece um treino e marque uma série com descanso curto.
+   A música deve continuar e o bipe tocar por cima. Em Ajustes › Timer, "Testar som" faz o mesmo teste.
 3. **Tela acesa:** no treino, não toque na tela por 2 minutos: ela não deve apagar. Vá ao app Atalhos e volte: idem.
 4. **Sem internet:** modo avião, feche o app (deslize para cima) e abra pelo ícone: deve abrir e deixar treinar.
 5. **Atualização:** quando aparecer "Nova versão disponível" no Hoje, toque em Atualizar: o app recarrega e o histórico continua.

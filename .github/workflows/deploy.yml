@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Marca qual commit foi publicado: a conferência abaixo espera o site servir exatamente este.
+      - run: echo "$GITHUB_SHA" > dist/versao.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -37,3 +39,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Confere o site no ar: a versão nova chegou, a página abre e o código do app carrega.
+      # Se falhar, o GitHub manda e-mail e a execução fica vermelha (a versão anterior já instalada
+      # no iPhone continua funcionando: o app só troca de versão quando você toca em Atualizar).
+      - name: Conferir o app publicado
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for i in $(seq 1 30); do
+            v=$(curl -fsS "${URL}versao.txt?t=$(date +%s)" || true)
+            [ "$v" = "$GITHUB_SHA" ] && break
+            echo "Ainda servindo a versão anterior (${v:-nada}); tentando de novo em 10 s..."
+            sleep 10
+          done
+          [ "$v" = "$GITHUB_SHA" ] || { echo "::error::O site não passou a servir a versão nova em 5 minutos."; exit 1; }
+          html=$(curl -fsS "${URL}?t=$(date +%s)")
+          echo "$html" | grep -q '<div id="root">' || { echo "::error::A página publicada não tem o app."; exit 1; }
+          js=$(echo "$html" | grep -o 'assets/index-[A-Za-z0-9_-]*\.js' | head -1)
+          [ -n "$js" ] || { echo "::error::A página publicada não aponta para o código do app."; exit 1; }
+          curl -fsS -o /dev/null "${URL}${js}" || { echo "::error::O código do app ($js) não carrega."; exit 1; }
+          curl -fsS -o /dev/null "${URL}manifest.webmanifest" || { echo "::error::O manifesto do app instalado não carrega."; exit 1; }
+          echo "App no ar: versão $GITHUB_SHA, página, código ($js) e manifesto ok."
+

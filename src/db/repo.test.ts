@@ -1,8 +1,8 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { produce } from 'immer'
 import { GymDB } from './db'
-import { addSnapshot, listSnapshots, loadAll, mergeStates, persistDiff, readSnapshot } from './repo'
+import { addSnapshot, listSnapshots, loadAll, mergeStates, persistDiff, readSnapshot, snapshotsToDelete } from './repo'
 import { migrateData } from './migrate'
 import { seedWorkouts } from '../data/seed'
 import { initialState } from '../lib/defaults'
@@ -84,13 +84,47 @@ describe('armazenamento', () => {
     expect(same.sessions).toHaveLength(1)
   })
 
-  it('guarda no máximo 10 cópias e restaura', async () => {
+  it('guarda as 10 cópias mais novas, mais a primeira do dia, e restaura', async () => {
     const s = initialState()
     for (let i = 0; i < 12; i++) await addSnapshot(s, `c${i}`, db)
     const list = await listSnapshots(db)
-    expect(list).toHaveLength(10)
+    expect(list).toHaveLength(11)
     expect(list[0].reason).toBe('c11')
+    expect(list.map((x) => x.reason)).toContain('c0') // como estava antes das ações de hoje
+    expect(list.map((x) => x.reason)).not.toContain('c1')
     expect((await readSnapshot(list[0].id!, db)).workouts).toHaveLength(3)
+  })
+
+  it('um dia de muitas ações não apaga a cópia de ontem', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const s = initialState()
+      vi.setSystemTime(new Date(2026, 11, 16, 20, 0))
+      await addSnapshot(s, 'ontem', db)
+      vi.setSystemTime(new Date(2026, 11, 17, 9, 0))
+      for (let i = 0; i < 15; i++) await addSnapshot(s, `hoje ${i}`, db)
+      const reasons = (await listSnapshots(db)).map((x) => x.reason)
+      expect(reasons).toContain('ontem')
+      expect(reasons).toContain('hoje 0')
+      expect(reasons).toHaveLength(12)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('escolhe o que apagar: 10 mais novas + a primeira de cada um dos últimos 7 dias', () => {
+    const now = new Date(2026, 11, 17, 12, 0).getTime()
+    const H = 3_600_000
+    const at = (daysAgo: number, hour: number) => new Date(2026, 11, 17 - daysAgo, hour).getTime()
+    const list = [
+      { id: 1, at: at(10, 9) }, // mais de 7 dias: sai
+      { id: 2, at: at(6, 9) }, // primeira de 6 dias atrás: fica
+      { id: 3, at: at(6, 18) }, // segunda do mesmo dia: sai
+      { id: 4, at: at(1, 8) }, // primeira de ontem: fica
+      ...Array.from({ length: 12 }, (_, i) => ({ id: 10 + i, at: now - (12 - i) * H / 4 })),
+    ]
+    expect(snapshotsToDelete(list, now).sort((a, b) => a - b)).toEqual([1, 3, 11])
+    expect(snapshotsToDelete([], now)).toEqual([])
   })
 
   it('recusa backup de versão futura', () => {

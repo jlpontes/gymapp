@@ -113,11 +113,11 @@ describe('gymcoachProvider', () => {
     expect((err as CoachError).message).toMatch(text)
   })
 
-  it('HTTP 503 com codigo cota_da_ia vira erro "quota": avisa que volta às 21h', async () => {
+  it('HTTP 503 com codigo cota_da_ia vira erro "quota": avisa que volta em até 24 horas', async () => {
     const { fn } = fakeFetch(Response.json({ erro: 'x', codigo: 'cota_da_ia' }, { status: 503, headers: { 'Retry-After': '3600' } }))
     const err = await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: unknown) => e)
     expect((err as CoachError).kind).toBe('quota')
-    expect((err as CoachError).message).toBe('A cota grátis de IA do dia acabou. O Coach volta às 21h (horário de Brasília).')
+    expect((err as CoachError).message).toBe('A cota grátis de IA acabou. O Coach volta em até 24 horas.')
   })
 
   it('HTTP 503 sem corpo JSON continua erro "server"', async () => {

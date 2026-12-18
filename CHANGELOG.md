@@ -12,7 +12,15 @@ Formato dos dados: continua **3**. Nada a fazer no iPhone além de aceitar a atu
 - Ajustes › **Coach (IA)**: endereço e token. Ficam só neste iPhone, fora do backup. O botão só aparece
   depois de configurar e nunca durante o treino.
 - Mensagens claras quando não dá: sem internet, token errado, limite do dia, Coach fora do ar.
-- Quando a cota grátis de IA do dia acaba, o Coach avisa que volta às 21h (antes dizia só "não conseguiu responder").
+- Quando a cota grátis de IA acaba, o Coach avisa que volta em até 24 horas (antes dizia só "não conseguiu responder").
+  Não diz mais "volta às 21h": a Cloudflare conta as últimas 24 horas, sem horário fixo.
+- **Música não para mais**: o bipe do timer agora toca junto com o Spotify/Apple Music. Antes, o app se apresentava ao
+  iPhone como tocador de música e a música parava. Ajustes › Timer › **Som e música** permite voltar ao jeito antigo
+  ("Sempre tocar": toca no silencioso, mas para a música).
+- **Backup em um toque no fim do treino**: o resumo mostra quantos treinos estão fora do backup e o botão "Salvar backup".
+- Lembrete de backup mais cedo: com 3 treinos ou 7 dias fora do backup (antes 6 treinos ou 14 dias).
+- Cópias automáticas: além das 10 mais novas, fica a primeira de cada um dos últimos 7 dias.
+- Publicação conferida: depois de publicar, o GitHub confere que o site no ar é a versão nova e que o app carrega.
 - O Coach e o "Analisar com Claude" recebem também os **fatos calculados pelo app**: pausa, frequência,
   séries por semana por músculo, check-in do treino, lesões, peso e, por exercício, a decisão do motor de
   carga e o que o Coach pode aconselhar (com dor ou logo depois de uma pausa, nunca "subir").

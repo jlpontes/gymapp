@@ -343,16 +343,17 @@ describe('lembrete de backup', () => {
   })
 
   it('poucos treinos e recentes: ainda não', () => {
-    expect(backupRisk(withSessions([5, 3, 1]), [], now).due).toBe(false)
+    expect(backupRisk(withSessions([6, 3]), [], now).due).toBe(false)
   })
 
-  it('6 treinos fora do backup: lembra', () => {
-    const r = backupRisk(withSessions([12, 10, 8, 5, 3, 1], now - 13 * DAY), [], now)
-    expect(r).toMatchObject({ sessions: 6, due: true })
+  it('3 treinos fora do backup (uma semana): lembra', () => {
+    const r = backupRisk(withSessions([5, 3, 1], now - 6 * DAY), [], now)
+    expect(r).toMatchObject({ sessions: 3, due: true })
   })
 
-  it('treino fora do backup há 14 dias: lembra, mesmo que seja um só', () => {
-    expect(backupRisk(withSessions([14]), [], now).due).toBe(true)
+  it('treino fora do backup há 7 dias: lembra, mesmo que seja um só', () => {
+    expect(backupRisk(withSessions([6]), [], now).due).toBe(false)
+    expect(backupRisk(withSessions([7]), [], now).due).toBe(true)
   })
 
   it('fotos contam pelo último backup completo e o texto diz o que está em risco', () => {

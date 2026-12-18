@@ -90,7 +90,9 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
 
 ## Cópias internas e quarentena
 
-- Até 10 cópias completas no próprio iPhone (Ajustes › Cópias automáticas). Servem para desfazer erros,
+- Cópias completas no próprio iPhone (Ajustes › Cópias automáticas): as 10 mais novas e, de cada um dos últimos
+  7 dias, a primeira do dia (`snapshotsToDelete` em `src/db/repo.ts`; no máximo 17). Uma sequência de erros num dia
+  não empurra para fora a cópia de como os dados estavam antes. Servem para desfazer erros,
   não substituem o backup: se o app for apagado, elas vão junto.
 - Quarentena: dados ilegíveis guardados exatamente como estavam. A tela de recuperação permite salvar
   esse arquivo, restaurar de um backup ou começar do zero (a quarentena continua guardada).
