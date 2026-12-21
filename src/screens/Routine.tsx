@@ -9,6 +9,7 @@ import { dateLabel, prescription } from '../lib/format'
 import { finishedSessions } from '../lib/progress'
 import type { RoutineVersion } from '../types'
 import { useNow } from '../lib/useNow'
+import { archiveCurrent, currentRoutineName, currentRoutineStart } from '../domain/routine'
 
 type Seg = 'workouts' | 'library' | 'versions'
 
@@ -43,17 +44,18 @@ function Versions() {
   const [name, setName] = useState('')
   const [viewing, setViewing] = useState<RoutineVersion | null>(null)
   const now = useNow()
-  const currentName = state.meta.routineName ?? 'Ficha 1'
-  const startedAt = state.meta.routineStartedAt ?? finishedSessions(state.sessions).at(-1)?.startedAt ?? now
+  const currentName = currentRoutineName(state.meta)
+  const startedAt = currentRoutineStart(state, now)
   const sessionsIn = (from: number, to: number) => finishedSessions(state.sessions).filter((s) => s.startedAt >= from && s.startedAt < to).length
   const weeks = Math.max(1, Math.round((now - startedAt) / (7 * DAY)))
 
   const startNew = async () => {
     const n = name.trim() || `Ficha ${state.routines.length + 2}`
     await checkpoint(`Antes de criar a versão “${n}”`)
+    const now = Date.now()
+    const archived = archiveCurrent(state, now)
     update((d) => {
-      const now = Date.now()
-      d.routines.push({ id: crypto.randomUUID(), name: currentName, startedAt, endedAt: now, workouts: structuredClone(state.workouts) })
+      d.routines.push(archived)
       d.meta.routineName = n
       d.meta.routineStartedAt = now
     })
@@ -63,9 +65,10 @@ function Versions() {
 
   const restore = async (v: RoutineVersion) => {
     await checkpoint(`Antes de voltar para “${v.name}”`)
+    const now = Date.now()
+    const archived = archiveCurrent(state, now)
     update((d) => {
-      const now = Date.now()
-      d.routines.push({ id: crypto.randomUUID(), name: currentName, startedAt, endedAt: now, workouts: structuredClone(state.workouts) })
+      d.routines.push(archived)
       d.workouts = structuredClone(v.workouts)
       d.meta.routineName = `${v.name} (retomada)`
       d.meta.routineStartedAt = now

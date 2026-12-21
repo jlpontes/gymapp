@@ -53,7 +53,7 @@ export function coachContext(state: CoachFactsState, focus: Session | undefined,
   const recent = finishedSessions(state.sessions).slice(0, count)
   const head =
     'Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). ' +
-    'Halteres: carga de 1 halter. RIR anotado só na série mais pesada. ' +
+    'Halteres: carga de 1 halter. RIR anotado só uma vez, depois da última série. ' +
     'Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.'
   const parts = [head, '', coachFacts(state, focus, now), '']
   if (focus) parts.push('# Treino de hoje', sessionText(focus), '')
