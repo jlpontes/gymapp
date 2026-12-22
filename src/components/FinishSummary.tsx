@@ -6,6 +6,9 @@ import { ClaudeButton } from './ClaudeButton'
 import { QuickBackup } from './QuickBackup'
 import { compare, entriesFor, entryOf } from '../domain/signals'
 import { recordText, sessionRecord } from '../domain/records'
+import { suggestContext } from '../domain/suggest'
+import { nextLoad } from '../domain/progressionExplain'
+import { NextLoadLabel } from './NextLoadLabel'
 import { useVolume } from '../lib/useVolume'
 import { duration } from '../lib/format'
 import { TAG_LABEL, TAGS } from '../domain/tags'
@@ -24,6 +27,10 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
 
   const rows = useMemo(() => {
     if (!s) return []
+    // "Próxima vez": o que o motor vai sugerir no próximo treino (mesma conta do treino, sem check-in).
+    // Usa a prescrição atual da ficha; exercício trocado só neste treino usa a dele.
+    const ctx = suggestContext(state, s.finishedAt ?? s.startedAt)
+    const fichas = state.workouts.find((w) => w.id === s.workoutId)?.blocks.flatMap((b) => b.exercises) ?? []
     return s.blocks.flatMap((b, bi) =>
       b.exercises.map((log, ei) => {
         const cur = entryOf(s, log)
@@ -34,10 +41,12 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         // Seguiu uma sugestão reduzida (volta de pausa ou ajuste do dia): a queda era o plano
         const sug = log.suggestion
         const planned = !!cur && !!sug && (sug.source === 'return' || sug.source === 'day') && cur.maxLoad >= sug.load
-        return { bi, ei, log, c, pr, planned, done: log.sets.some((x) => x.done) }
+        const done = log.sets.some((x) => x.done)
+        const next = done ? nextLoad(fichas.find((d) => d.id === log.exerciseId) ?? log.def, ctx) : null
+        return { bi, ei, log, c, pr, planned, done, next: next?.kind === 'none' ? null : next }
       }),
     )
-  }, [s, state.sessions])
+  }, [s, state])
 
   if (!s) return null
   const sets = s.blocks.reduce((n, b) => n + b.exercises.reduce((m, e) => m + e.sets.filter((x) => x.done).length, 0), 0)
@@ -64,7 +73,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
       </p>
 
       <ul className="mt-3 divide-y divide-line rounded-control bg-surface">
-        {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr, planned }) => (
+        {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr, planned, next }) => (
           <li key={`${bi}-${ei}`} className="px-3 py-2.5">
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 font-semibold leading-snug">{pr && <span aria-hidden="true" className="text-fg">★ </span>}{log.def.name}</p>
@@ -79,6 +88,11 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
             {c && c.signal !== 'first' && (
               <p className="text-caption text-muted">
                 {c.detail}{planned && c.signal === 'down' ? (log.suggestion?.source === 'return' ? ' · volta de pausa' : ' · ajuste do dia') : ''}
+              </p>
+            )}
+            {next && (
+              <p className="mt-0.5 text-caption text-muted">
+                Próxima vez: <NextLoadLabel next={next} /> · {next.why}
               </p>
             )}
             {!tagging && !!log.tags?.length && (
@@ -104,6 +118,9 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
           </li>
         ))}
       </ul>
+      {rows.some((r) => r.next) && (
+        <p className="mt-2 text-caption text-muted">Próxima vez: com quanto cada exercício começa no próximo treino. Nada muda sem o seu toque.</p>
+      )}
       <button
         aria-expanded={tagging}
         onClick={() => setTagging((v) => !v)}

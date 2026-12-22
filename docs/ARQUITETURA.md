@@ -81,6 +81,11 @@ Tudo passa por `suggestLoad(def, ctx)` em `src/domain/suggest.ts`, chamada por `
 O resultado vai em `ExerciseLog.suggestion` e aparece no `SuggestionChip` como botão. `breaks.ts` detecta pausas
 (também usado pelo Progresso). O recorde vem de `exercisePR` e nunca é alterado.
 
+**Explicação** (`src/domain/progressionExplain.ts`, 22/12/2026): só põe em palavras o que o motor já decidiu.
+`nextLoad`/`previewWorkout` chamam o próprio `buildLog` (a carga mostrada é sempre a do treino) e `goalGap` diz o que
+faltou para a meta com a mesma regra de `metGoal`. Usado na prévia do Hoje (`WorkoutPreview`) e no "Próxima vez" do
+`FinishSummary`. Os testes travam as cargas do motor nas 12 semanas de exemplo e `goalGap(log).met === metGoal(log)`.
+
 ## Testes
 
 | Tipo | Onde | Cobre |
