@@ -10,6 +10,7 @@ import { useVolume } from '../lib/useVolume'
 import { clock } from '../lib/format'
 import { keepScreenOn } from '../lib/device'
 import type { BlockLog } from '../types'
+import { scrollBehavior } from '../lib/motion'
 
 const blockTitle = (b: BlockLog) => b.exercises.map((e) => e.def.name).join(' + ')
 
@@ -36,7 +37,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
 
   const setCurrent = (i: number) => {
     update((d) => { if (d.active) d.active.current = i })
-    requestAnimationFrame(() => document.getElementById(`block-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    requestAnimationFrame(() => document.getElementById(`block-${i}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }))
   }
 
   // Quando o bloco atual termina (com o RIR), abre o próximo pendente

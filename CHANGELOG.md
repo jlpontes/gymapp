@@ -9,6 +9,18 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 Formato dos dados: continua **3**.
 
+- **Treinos por semana** (Progresso): as barras voltam a aparecer na cor do app. Elas saíam pretas por um erro de cor.
+- **Lixeira do exercício na ficha** (Rotina › Fichas): o primeiro toque só mostra "Remover?" (some sozinho em 4 segundos);
+  o segundo toque remove. Antes um toque sem querer já apagava o exercício da ficha. Antes de remover, o app guarda
+  uma cópia interna (Ajustes › Cópias automáticas).
+- **Excluir este treino** (ficha): agora também guarda uma cópia interna antes, para dar para desfazer.
+- **Restaurar ficha original** (Ajustes): as fichas que você usava não se perdem mais. Elas ficam guardadas em
+  Rotina › Versões (como em "Nova versão da ficha") e a versão nova se chama "Ficha original". Se as fichas já eram
+  as originais, nada muda.
+- Rodapé de Ajustes mostra a versão certa do app (ex.: "GymApp v0.4.2"), em vez de "GymApp v4".
+- Com **Reduzir movimento** ligado no iPhone, o treino pula para o próximo exercício sem a rolagem animada.
+- O texto que vai para o Coach e para o "Analisar com Claude" agora diz que o RIR é anotado depois da **última série**
+  (antes dizia "série mais pesada", que nem sempre é a mesma).
 - **Cara nova (identidade visual 0.5, parte 1)**: paleta "Giz e Lima" (grafite, texto cor de giz e verde-lima para ação
   e "feito"), cantos mais redondos e concêntricos, e uma fonte própria nos títulos e números (funciona sem internet).
   Os números têm largura fixa no app inteiro: carga, reps e timer não "pulam" ao mudar.
