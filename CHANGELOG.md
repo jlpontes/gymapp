@@ -7,7 +7,16 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 ## [Não lançado]
 
-Formato dos dados: continua **3** (só campos opcionais novos).
+## v0.5.0 — 22/12/2026 (PRs #13 a #27: força-tarefa 0.5)
+
+Formato dos dados: continua **3** (só campos opcionais novos; nenhum dado é convertido). Com o Coach (gymcoach PRs #8 e #9).
+
+**No iPhone** (as duas coisas são opcionais):
+- Aceite a atualização quando aparecer "Nova versão disponível" (fora do treino).
+- **Aviso com o app fechado**: Ajustes › Timer › ligar e tocar em **Permitir** quando o iPhone perguntar pelas notificações.
+  Precisa do Coach configurado. Teste com "Testar aviso (10 s)" e a tela bloqueada. Detalhes em `docs/IOS.md`.
+- **Ícone novo**: o ícone já instalado não muda sozinho, e apagar o ícone apaga os dados. Só troque seguindo o passo a
+  passo de `docs/IOS.md` ("Trocar o ícone da Tela de Início"), com backup. Ficar com o ícone antigo também vale.
 
 - **Treinos por semana** (Progresso): as barras voltam a aparecer na cor do app. Elas saíam pretas por um erro de cor.
 - **Lixeira do exercício na ficha** (Rotina › Fichas): o primeiro toque só mostra "Remover?" (some sozinho em 4 segundos);
