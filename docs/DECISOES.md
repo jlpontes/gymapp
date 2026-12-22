@@ -71,6 +71,15 @@ Padrões escolhidos na 0.5 (padrão de 21/12/2026; o dono pode mudar depois).
 | Excluir ou editar um registro do corpo pede confirmação (excluir) e guarda uma cópia interna antes | Regra das ações destrutivas |
 | Dois registros no mesmo dia continuam existindo (os gráficos usam a média do dia); "+ Registrar" abre o de hoje se já existir | Juntar registros poderia perder uma nota; Mesclar backup já criava esse caso |
 | O que vai para o Coach sobre o corpo não mudou nesta etapa | A frente do Coach muda isso depois, junto com as análises novas |
+| % de gordura **estimada** pela fórmula da Marinha dos EUA (Hodgdon e Beckett, 1984, versão em cm), sempre inteira, com "≈" e a faixa provável de ± 3,5 pontos (homem) ou ± 4 (mulher); nunca guardada (padrão de 21/12/2026) | É o erro típico da fórmula; recalcular sempre deixa trocar de fórmula sem migrar dados. Detalhes em `docs/COMPOSICAO.md` |
+| Estimado e medido **nunca** no mesmo gráfico: o cartão Composição só mostra a fita; o % de aparelho fica em Medidas, um gráfico por método (padrão de 21/12/2026) | Métodos diferentes podem diferir 5 pontos na mesma manhã: misturar cria saltos falsos |
+| Mudança do % estimado menor que 2 pontos aparece como "≈ igual" (padrão de 21/12/2026) | 1,5 cm de erro na cintura já muda ≈ 1,2 ponto |
+| Massa magra = peso (tendência até 7 dias da medida) × (1 − %); FFMI normalizado = magra ÷ altura² + 6,1 × (1,8 − altura); acima de 25 o app avisa que a % deve estar subestimada (padrão de 21/12/2026) | Kouri e outros (1995). Checagem de bom senso, não julgamento |
+| Cintura ÷ altura com as faixas do NICE: < 0,5 saudável · 0,5–0,59 aumentado · ≥ 0,6 alto, comparando com 2 casas como aparece (padrão de 21/12/2026) | Marcador simples da gordura da barriga; precisa só de altura e cintura |
+| "O que mudou": no máximo 3 avisos, só informativos, nunca no treino nem no Hoje. Atenção em laranja com "!" e texto; boa notícia em lima com ✓; conferir medida em pervinca (padrão de 21/12/2026; laranja para atenção decidido pelo dono em 22/12/2026) | Regras e limites no código (`bodyAlerts` em `src/domain/composition.ts`) e em `docs/COMPOSICAO.md` |
+| A figura das medidas é o corpo de frente, neutro e fixo, com a fita desenhada onde se mede; a forma não muda com os números (padrão de 21/12/2026) | Desenhar um tronco "mais largo" a partir de circunferências seria precisão falsa; a evolução visual de verdade é a das fotos |
+| A data das fotos pode ser escolhida e corrigida; o formato não muda (a data já ia no manifesto do backup completo) (padrão de 21/12/2026) | Fotos antigas entravam com a data do dia em que foram adicionadas |
+| Nenhuma regra de progressão muda por causa do corpo (padrão de 21/12/2026) | Corpo e alertas só informam |
 
 ## Hospedagem (decidido em 15/12/2026)
 
