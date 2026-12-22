@@ -1,4 +1,4 @@
-import { useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react'
+import { useId, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react'
 import { num, parseNum } from '../lib/format'
 import { IconCheck, IconClose } from './icons'
 import { CHOSEN, UNCHOSEN } from './tones'
@@ -174,25 +174,35 @@ export function Segmented<T extends string | number>({
   options,
   value,
   onChange,
+  size = 'md',
+  label,
 }: {
-  options: { value: T; label: string }[]
+  /** `hint`: descrição lida pelo VoiceOver depois do nome (o nome continua sendo o texto visível) */
+  options: { value: T; label: string; hint?: string }[]
   value: T | null
   onChange: (v: T) => void
   /** Mantido por compatibilidade: todos os segmentos têm 44 pt de altura. */
   compact?: boolean
+  /** md = 44 pt; lg = 56 pt (o toque principal do momento) */
+  size?: 'md' | 'lg'
+  /** Nome do grupo para o VoiceOver */
+  label?: string
 }) {
+  const uid = useId()
   return (
-    <div className="flex gap-1.5">
-      {options.map((o) => (
+    <div className="flex gap-1.5" {...(label ? { role: 'group', 'aria-label': label } : {})}>
+      {options.map((o, i) => (
         <button
           key={String(o.value)}
           aria-pressed={value === o.value}
+          aria-describedby={o.hint ? `${uid}-${i}` : undefined}
           onClick={() => onChange(o.value)}
-          className={`h-11 min-w-0 flex-1 truncate rounded-control px-1 text-control transition-colors ${
+          className={`${size === 'lg' ? 'h-14 text-body' : 'h-11 text-control'} min-w-0 flex-1 truncate rounded-control px-1 transition-colors ${
             value === o.value ? CHOSEN : `${UNCHOSEN} font-semibold`
           }`}
         >
           {o.label}
+          {o.hint && <span id={`${uid}-${i}`} hidden>{o.hint}</span>}
         </button>
       ))}
     </div>
