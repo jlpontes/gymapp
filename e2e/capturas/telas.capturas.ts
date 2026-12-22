@@ -100,6 +100,8 @@ test('capturas de todas as telas e toques do Treino A', async ({ page }) => {
     await tap('Concluir série')
     await waitRest()
     await tap('Concluir série')
+    // a doca do descanso (depois do A2), com o "A seguir"
+    if (r === 0) await shot(page, 'treino-descanso')
     await waitRest()
   }
   // última rodada: o RIR de cada um conclui a série (A1, depois A2)

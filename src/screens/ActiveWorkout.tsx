@@ -127,17 +127,22 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               <button
                 key={b.blockId}
                 onClick={() => setCurrent(i)}
-                aria-label={`${i + 1}/${session.blocks.length}: ${blockTitle(b)}${done ? ', concluído' : ''}`}
                 aria-current={on ? 'step' : undefined}
                 className={`relative flex h-11 min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden rounded-control px-2 pb-1 text-footnote font-bold ring-inset ${
                   on ? 'bg-surface-2 text-fg ring-[1.5px] ring-accent' : done ? 'bg-surface text-accent-fg' : 'bg-surface text-subtle active:bg-surface-2'
                 }`}
               >
                 {done && <IconCheck size={14} className="shrink-0" />}
-                <span className="shrink-0">{i + 1}/{session.blocks.length}</span>
-                {session.blocks.length <= 4 && (
-                  <span aria-hidden className={`min-w-0 truncate font-semibold ${on ? 'text-soft' : 'text-subtle'}`}>{blockTitle(b)}</span>
-                )}
+                {/* O nome lido pelo VoiceOver é o próprio texto: "2/3: Supino… + Puxada…, concluído". Tudo inline numa
+                    linha só (filhos de flex ganham espaço no nome); o ":" fica sem tamanho na tela. Com mais de 4 blocos
+                    o nome não cabe e fica só para o VoiceOver. */}
+                <span className="min-w-0 truncate">
+                  {i + 1}/{session.blocks.length}<span className="text-[0px]">:</span>{' '}
+                  <span className={session.blocks.length <= 4 ? `font-semibold ${on ? 'text-soft' : 'text-subtle'}` : 'sr-only'}>
+                    {blockTitle(b)}
+                  </span>
+                  {done && <span className="sr-only">, concluído</span>}
+                </span>
                 <Fio value={p.total ? p.done / p.total : 0} className="absolute inset-x-2 bottom-1" />
               </button>
             )
