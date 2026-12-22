@@ -71,7 +71,7 @@ export function ReportsCard() {
       </div>
       <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Abrir relatório">
         {KINDS.map((k) => (
-          <Button key={k.value} className="px-1 text-footnote" onClick={() => setOpen(k.value)}>{k.label}</Button>
+          <Button key={k.value} className="px-1 text-footnote" aria-label={`${k.label}: abrir relatório`} onClick={() => setOpen(k.value)}>{k.label}</Button>
         ))}
       </div>
       {open && <ReportSheet initial={open} onClose={() => setOpen(null)} />}

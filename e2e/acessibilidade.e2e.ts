@@ -356,7 +356,25 @@ for (const scale of [null, '1.3']) {
     await page.getByRole('button', { name: 'Histórico', exact: true }).click()
     await audit(page, 'Histórico · semanas na meta')
 
-    // antes e depois a partir da Jornada: duas fotos de frente (28/09 e 07/12), gravadas direto no banco de fotos
+    // antes e depois a partir da Jornada: duas fotos de frente (28/09 e 07/12), gravadas direto no banco de fotos.
+    // A sessão anônima do WebKit do Playwright não guarda Blob no IndexedDB (o app instalado no iPhone guarda):
+    // nela esta parte fica de fora, como em e2e/dados.e2e.ts.
+    const blobsOk = await page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const req = indexedDB.open('teste-blob')
+          req.onupgradeneeded = () => req.result.createObjectStore('x')
+          req.onerror = () => resolve(false)
+          req.onsuccess = () => {
+            const tx = req.result.transaction('x', 'readwrite')
+            tx.objectStore('x').put(new Blob(['ok'], { type: 'text/plain' }), 'k')
+            tx.oncomplete = () => { req.result.close(); resolve(true) }
+            tx.onerror = () => { req.result.close(); resolve(false) }
+            tx.onabort = () => { req.result.close(); resolve(false) }
+          }
+        }),
+    )
+    if (!blobsOk) return
     await page.evaluate(async () => {
       const jpeg = async (color: string) => {
         const c = document.createElement('canvas')
@@ -378,6 +396,7 @@ for (const scale of [null, '1.3']) {
           const tx = req.result.transaction('photos', 'readwrite')
           for (const r of rows) tx.objectStore('photos').put(r)
           tx.oncomplete = () => { req.result.close(); resolve() }
+          tx.onerror = (e) => reject((e.target as IDBRequest).error ?? tx.error)
         }
       })
     })
