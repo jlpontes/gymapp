@@ -10,6 +10,7 @@ import {
   stagnationTarget,
   strengthTrend,
   theilSen,
+  volumeSeries,
   volumeTrend,
 } from './exerciseAnalysis'
 import { entriesFor } from './signals'
@@ -112,6 +113,18 @@ describe('tendência do volume (carga × reps; halter conta em dobro)', () => {
   })
 })
 
+describe('volume por treino (gráfico)', () => {
+  it('um ponto por treino, halter em dobro, só os mais recentes', () => {
+    const s = weekly(HALTER, [[[20, 8], [20, 8]], [[20, 10], [20, 10]], [[22, 10]]])
+    expect(volumeSeries(exerciseLogs(s, 'halter'), true)).toEqual([
+      { ts: s[0].startedAt, v: 640 },
+      { ts: s[1].startedAt, v: 800 },
+      { ts: s[2].startedAt, v: 440 },
+    ])
+    expect(volumeSeries(exerciseLogs(s, 'halter'), false, 2).map((p) => p.v)).toEqual([400, 220])
+  })
+})
+
 describe('alvo para sair do estagnado (regras de hoje, nada novo)', () => {
   it('a meta da ficha com a carga atual: tradicional = séries × topo da faixa', () => {
     expect(goalAt(SUPINO, 50)).toBe('3×10 com 50 kg')
@@ -195,6 +208,14 @@ describe('consistência (treinos por semana do exercício)', () => {
     const c = exerciseConsistency(exerciseLogs(s, 'wall'), T0 + 8 * DAY)!
     expect(c.last4Weeks).toBe(2)
     expect(c.setsDone).toBe(4)
+  })
+
+  it('exercício só no aquecimento (Wall Sit): o aquecimento conta', () => {
+    const s = weekly(WALL, [[[0, 0], [0, 0]], [[0, 0], [0, 0]]]).map((x) => ({ ...x, blocks: x.blocks.map((b) => ({ ...b, warmup: true })) }))
+    const c = exerciseConsistency(exerciseLogs(s, 'wall'), T0 + 8 * DAY)!
+    expect(c).toMatchObject({ last4Weeks: 2, warmupOnly: true })
+    const a = analyzeExercise({ sessions: s, events: [], exerciseId: 'wall', def: WALL, perSide: false, now: T0 + 8 * DAY })
+    expect(a.status.text).toBe('Isometria progride por tempo: 2 treinos nas últimas 4 semanas (no aquecimento), 40 s × 2 séries.')
   })
 
   it('Myo: ativação + minis previstos', () => {

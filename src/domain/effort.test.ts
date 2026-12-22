@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { blankExercise } from '../data/seed'
-import { effortSummary, rirLabel, rirMeaning, rpeLabel, rpeOf } from './effort'
+import { effortSpoken, effortSummary, rirLabel, rirMeaning, rpeLabel, rpeOf } from './effort'
 import { exerciseLogs } from './records'
 import type { Exercise, ExerciseLog, Session } from '../types'
 
@@ -84,6 +84,11 @@ describe('cartão Esforço', () => {
   it('cada ponto traz a carga, as reps da última série e a queda de reps', () => {
     const p = summary(weekly([[24, 8, 1]]))!.points[0]
     expect(p).toMatchObject({ load: 24, lastReps: 8, firstReps: 10, rir: 1 })
+  })
+
+  it('texto para o VoiceOver', () => {
+    const s = summary(weekly([[24, 8, 1], [24, 8, null], [24, 8, 3]]))!
+    expect(effortSpoken(s.points)).toBe('Esforço na última série dos últimos 3 treinos, do mais antigo ao mais novo: 05/01 RIR 1, RPE 9; 12/01 sem RIR; 19/01 RIR 3+, RPE ≤7.')
   })
 
   it('só os 8 treinos mais recentes', () => {

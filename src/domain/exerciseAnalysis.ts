@@ -112,6 +112,12 @@ export function volumeTrend(logs: readonly ExerciseLogItem[], entries: readonly 
   return trendOf(pts)
 }
 
+/** Volume do exercício em cada treino (sem aquecimento; halter em dobro), os `n` mais recentes, do mais antigo ao mais novo. */
+export function volumeSeries(logs: readonly ExerciseLogItem[], perSide: boolean, n = 12): { ts: number; v: number }[] {
+  const items = logs.filter((it) => !it.warmup)
+  return perSession(items, (it) => it.sessionId, (it) => it.ts, (it) => volumeOf(logVolume(it.log), perSide), true).filter((p) => p.v > 0).slice(-n)
+}
+
 /** A meta da ficha com uma carga, em palavras ("3×10 com 50 kg"). É a meta de lib/progress.ts (`metGoal`). */
 export function goalAt(def: Exercise, load: number): string | null {
   if (def.type === 'isometric') return null
@@ -238,11 +244,19 @@ export interface ExerciseConsistency {
   setsDone: number
   setsPlanned: number
   recentSessions: number
+  /** O exercício só aparece no aquecimento (ex.: Wall Sit): então o aquecimento conta para a frequência */
+  warmupOnly: boolean
 }
 
-/** Frequência do exercício e séries feitas × previstas. Vale também para isometria e peso do corpo. */
+/**
+ * Frequência do exercício e séries feitas × previstas. Vale também para isometria e peso do corpo.
+ * Aquecimento não conta, a não ser que o exercício só apareça no aquecimento.
+ */
 export function exerciseConsistency(logs: readonly ExerciseLogItem[], now: number): ExerciseConsistency | null {
-  const items = logs.filter((it) => !it.warmup && it.ts <= now)
+  const past = logs.filter((it) => it.ts <= now)
+  const work = past.filter((it) => !it.warmup)
+  const warmupOnly = !work.length && past.length > 0
+  const items = warmupOnly ? past : work
   const bySession = new Map<string, ExerciseLogItem[]>()
   for (const it of items) bySession.set(it.sessionId, [...(bySession.get(it.sessionId) ?? []), it])
   const groups = [...bySession.values()].sort((a, b) => a[0].ts - b[0].ts)
@@ -262,7 +276,7 @@ export function exerciseConsistency(logs: readonly ExerciseLogItem[], now: numbe
   return {
     sessions: groups.length, last4Weeks, perWeek: round1(last4Weeks / 4),
     medianGapDays: gaps.length ? Math.round(median(gaps)) : null,
-    setsDone, setsPlanned, recentSessions: recent.length,
+    setsDone, setsPlanned, recentSessions: recent.length, warmupOnly,
   }
 }
 
@@ -312,7 +326,7 @@ function statusOf(a: Omit<ExerciseAnalysis, 'status'>, entries: readonly Entry[]
   const c = a.consistency
   const noLoad = def?.type === 'isometric' || (!entries.length && !!c)
   if (noLoad) {
-    const recent = c ? `${plural(c.last4Weeks, 'treino', 'treinos')} nas últimas 4 semanas` : 'sem treinos recentes'
+    const recent = c ? `${plural(c.last4Weeks, 'treino', 'treinos')} nas últimas 4 semanas${c.warmupOnly ? ' (no aquecimento)' : ''}` : 'sem treinos recentes'
     if (def?.type === 'isometric') return { kind: 'sem-carga', text: `Isometria progride por tempo: ${recent}, ${def.duration} s × ${def.sets} séries.` }
     return { kind: 'sem-carga', text: `Peso do corpo progride por reps: ${recent}.` }
   }

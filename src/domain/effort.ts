@@ -136,3 +136,10 @@ function trendAtLoad(all: EffortPoint[]): EffortTrend | null {
   if (from === to) return null
   return { load: last.load, from, to, sessions: run.length, direction: to > from ? 'easier' : 'harder' }
 }
+
+/** Os treinos do cartão em texto, para o VoiceOver ("05/01 RIR 1, RPE 9; 12/01 sem RIR"). */
+export function effortSpoken(points: readonly EffortPoint[]): string {
+  const d = (ts: number) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+  const items = points.map((p) => `${d(p.ts)} ${p.rir == null ? 'sem RIR' : `RIR ${rirLabel(p.rir)}, RPE ${rpeLabel(p.rir)}`}`)
+  return `Esforço na última série dos últimos ${points.length} treinos, do mais antigo ao mais novo: ${items.join('; ')}.`
+}
