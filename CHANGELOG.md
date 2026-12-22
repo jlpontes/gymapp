@@ -66,6 +66,23 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   sobre a faixa de 10 a 20 séries, quais exercícios dão o volume (toque abre o exercício), quantos dias por semana
   e o último treino.
 - Uma regra só para contar séries em todo o app (painel, relatórios e Coach). Os números de antes não mudam.
+- Tela do exercício: novo cartão **Como está**, logo no topo, com uma frase: **subindo**, **estável**, **caindo**,
+  **estagnado** ou **voltando** de afastamento (ex.: "Força +3% por mês nas últimas 8 sessões"). Mostra a tendência da
+  força (1RM estimado) e do volume por mês, a consistência (quantas vezes por semana, intervalo típico e séries feitas
+  da ficha) e, quando aparecer, um **sinal de fadiga** (reps caindo com RIR 0 ou 1).
+- Quando o exercício está **estagnado**, o cartão diz o **alvo para sair**: a meta da ficha com a carga atual
+  (ex.: "3×10 com 50 kg") e a menor série que já supera a sua melhor marca. É a regra de sempre explicada; nada muda
+  na sugestão de carga.
+- Novo cartão **Esforço**: o RIR que você anota depois da última série, nos últimos 8 treinos, com o **RPE**
+  equivalente (RPE = 10 − RIR), a média, quantas vezes deu cada RIR, treinos seguidos no limite (RIR 0) e se, com a
+  mesma carga, ficou mais fácil ou mais difícil.
+- Gráfico **Evolução** com o botão **Volume** (carga × reps de cada treino) e as cores novas: 1RM estimado em giz
+  tracejado (antes amarelo), recorde com ★, lesão em rosa.
+- Isometria só no aquecimento (Wall Sit) mostra a frequência em vez de nada. Etiquetas no histórico do exercício
+  aparecem em português ("Dor", não "pain").
+- Treino: o seletor de RIR ficou mais claro: "Sobrou quantas reps?" com botões **0 · 1 · 2 · 3+** iguais, botões maiores
+  (56 pt) quando o toque conclui a última série, "antes: RIR 1 com 24 kg" e, no VoiceOver, o significado de cada botão
+  ("1, sobrava 1 rep, RPE 9"). O RIR continua um só, depois da última série.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 
