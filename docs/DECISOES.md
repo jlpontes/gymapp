@@ -27,6 +27,11 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Som do timer junto com a música por padrão (`audioSession` `ambient`); "Sempre tocar" (`playback`) é opção em Ajustes (17/12/2026) | O modo antigo parava o Spotify/Apple Music a cada toque. O preço: no silencioso o bipe não toca; o atalho `GymTimer` (Garmin) continua vibrando |
 | Check-in "Como você está hoje?" antes de todo treino com histórico | Um toque ("Estou bem") e dá dados para o app aprender o que te afeta |
 | Body Battery digitado | O Garmin não envia o Body Battery ao app Saúde, e um app da Tela de Início não lê o Saúde |
+| Modelos de treino = as minhas próprias fichas (atuais ou de versões antigas), sem biblioteca de modelos prontos. Padrão de 21/12/2026 | Modelos genéricos não usam Cluster, Myo-Reps nem superséries antagonistas e criariam exercícios repetidos na biblioteca. Duplicar e copiar reaproveitam o que já montei |
+| Copiar ficha ou exercício mantém o mesmo exercício da biblioteca (mesmo id) | O histórico segue o exercício, não a ficha: recorde, "última vez" e sugestão de carga continuam valendo na cópia |
+| O mesmo exercício não entra duas vezes no mesmo treino ("Copiar para…" desativa a ficha que já tem) | A "última vez" e a lista do treino supõem um exercício uma vez só por treino |
+| Compartilhar ficha leva só a prescrição (séries, reps, método, descanso e nota), sem cargas. Padrão de 21/12/2026 | Pergunta ainda aberta ao dono; sem cargas é o lado mais simples e privado. Vai pela folha de compartilhar do iPhone, sem serviço externo |
+| O próximo treino continua sendo pela ordem das fichas (sem agenda por dia da semana); o Hoje só explica o porquê. Padrão de 21/12/2026 | Treinando 3x em dias variáveis, a ordem nunca pula um treino quando falto; a agenda fixa pularia |
 
 ## Identidade visual (escolhida em 21/12/2026)
 
