@@ -108,7 +108,19 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - Treino: o seletor de RIR ficou mais claro: "Sobrou quantas reps?" com botões **0 · 1 · 2 · 3+** iguais, botões maiores
   (56 pt) quando o toque conclui a última série, "antes: RIR 1 com 24 kg" e, no VoiceOver, o significado de cada botão
   ("1, sobrava 1 rep, RPE 9"). O RIR continua um só, depois da última série.
-<<<<<<< HEAD
+- Progresso › Corpo › **Medidas**: uma **figura do corpo de frente** mostra onde a fita passa em cada medida, ao lado
+  da lista com os números (a forma do corpo não muda com os números). As medidas que você ainda não tirou aparecem
+  como "— medir" e abrem o registro.
+- Cartão novo **Composição (estimativa)**: % de gordura estimada pela fita (fórmula da Marinha dos EUA, com pescoço,
+  cintura no umbigo e altura), sempre como "≈ 20%, provável entre 16% e 23%", com o método e a data. Também massa
+  magra, FFMI normalizado e cintura ÷ altura (faixas do NICE), a mudança nas últimas 12 semanas e um gráfico só com as
+  estimativas. Cada número abre "o que isso quer dizer" com um toque. Sem IMC. Nada disso é guardado: é recalculado
+  das suas medidas, e o % de aparelhos (bioimpedância etc.) continua separado, em Medidas.
+- Cartão novo **O que mudou** (aparece só quando há algo): peso caindo rápido com braço ou coxa menores (possível perda
+  de massa magra), cintura subindo mais que braço e peito no ganho, ritmo do peso fora da faixa, medida estranha
+  (mais de 3 cm em poucos dias) e a boa notícia da recomposição. Só avisa: nada muda no treino.
+- **Fotos**: dá para escolher a **data** ao adicionar (foto antiga) e corrigir a data de uma foto depois. A data vai no
+  backup completo (ZIP), como antes.
 - **Relatórios** (Progresso › Painel): botões **Semana, Mês, Ano e Ficha**. Cada relatório tem setas para ver períodos
   antigos, recordes, semanas na meta, mais subiu/mais caiu, fichas e exercícios mais feitos, séries por músculo e peso
   médio. A comparação é **justa**: o mês em andamento compara com o mesmo número de dias do mês anterior (1 a 22/12 ×
@@ -139,21 +151,6 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - **Antes e depois a partir da Jornada**: as fotos do mês aparecem como miniaturas; um toque compara com a foto anterior
   da mesma pose (ou a de 3 meses antes, ou a primeira), com peso (média de 7 dias), medidas, treinos e recordes entre
   as duas datas.
-=======
-- Progresso › Corpo › **Medidas**: uma **figura do corpo de frente** mostra onde a fita passa em cada medida, ao lado
-  da lista com os números (a forma do corpo não muda com os números). As medidas que você ainda não tirou aparecem
-  como "— medir" e abrem o registro.
-- Cartão novo **Composição (estimativa)**: % de gordura estimada pela fita (fórmula da Marinha dos EUA, com pescoço,
-  cintura no umbigo e altura), sempre como "≈ 20%, provável entre 16% e 23%", com o método e a data. Também massa
-  magra, FFMI normalizado e cintura ÷ altura (faixas do NICE), a mudança nas últimas 12 semanas e um gráfico só com as
-  estimativas. Cada número abre "o que isso quer dizer" com um toque. Sem IMC. Nada disso é guardado: é recalculado
-  das suas medidas, e o % de aparelhos (bioimpedância etc.) continua separado, em Medidas.
-- Cartão novo **O que mudou** (aparece só quando há algo): peso caindo rápido com braço ou coxa menores (possível perda
-  de massa magra), cintura subindo mais que braço e peito no ganho, ritmo do peso fora da faixa, medida estranha
-  (mais de 3 cm em poucos dias) e a boa notícia da recomposição. Só avisa: nada muda no treino.
-- **Fotos**: dá para escolher a **data** ao adicionar (foto antiga) e corrigir a data de uma foto depois. A data vai no
-  backup completo (ZIP), como antes.
->>>>>>> origin/main
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 
