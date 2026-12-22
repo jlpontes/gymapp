@@ -6,6 +6,9 @@ import { Button, Card } from './ui'
 import { Explain } from './Explain'
 import { num } from '../lib/format'
 import { recordShort } from '../domain/records'
+import { periodCoachContext } from '../domain/coachAnalyses'
+import { useStore } from '../store'
+import { CoachButton } from './CoachButton'
 
 const fmt = (ts: number) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 
@@ -64,8 +67,13 @@ function explainText(r: Report) {
   }
 }
 
-/** Resumo curto de um período, com variação em relação ao período anterior. */
-export function ReportCard({ title, report, onDismiss }: { title: string; report: Report; onDismiss?: () => void }) {
+/**
+ * Resumo curto de um período, com variação em relação ao período anterior.
+ * `analyze` (Progresso): o "Copiar para o Claude" copia o texto completo da análise do período e aparece o
+ * "Analisar com o Coach" (tipo "periodo"), os dois com o mesmo texto, montado no toque.
+ */
+export function ReportCard({ title, report, onDismiss, analyze }: { title: string; report: Report; onDismiss?: () => void; analyze?: boolean }) {
+  const { state } = useStore()
   const [copied, setCopied] = useState(false)
   const r = report
   const muscles = MUSCLES.filter((k) => r.muscles[k] > 0).sort((a, b) => r.muscles[b] - r.muscles[a])
@@ -110,7 +118,7 @@ export function ReportCard({ title, report, onDismiss }: { title: string; report
         <Button
           className="flex-1 text-footnote"
           onClick={async () => {
-            await navigator.clipboard.writeText(reportText(title, r))
+            await navigator.clipboard.writeText((analyze && periodCoachContext(state, r, Date.now())) || reportText(title, r))
             setCopied(true)
           }}
         >
@@ -118,6 +126,14 @@ export function ReportCard({ title, report, onDismiss }: { title: string; report
         </Button>
         {onDismiss && <Button className="text-footnote" onClick={onDismiss}>Ok</Button>}
       </div>
+      {analyze && r.workouts > 0 && (
+        <CoachButton
+          kind="periodo"
+          label={r.period === 'week' ? 'Analisar a semana com o Coach' : 'Analisar o mês com o Coach'}
+          reading={r.period === 'week' ? 'sua semana' : 'seu mês'}
+          build={(t) => periodCoachContext(state, r, t)}
+        />
+      )}
     </Card>
   )
 }

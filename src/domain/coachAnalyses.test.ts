@@ -12,6 +12,7 @@ import {
   ANALYSIS_REQUEST,
   bodyCoachContext,
   bodyPaceLine,
+  canAnalyzeBody,
   canAnalyzeExercise,
   checkinSummary,
   exerciseCoachContext,
@@ -234,7 +235,9 @@ describe('análise do corpo (tipo "corpo")', () => {
   })
 
   it('menos de 3 pesagens em 4 semanas: sem análise', () => {
+    expect(canAnalyzeBody(sample, NOW)).toBe(true)
     const st: AppState = { ...sample, body: sample.body.filter((b) => b.date < NOW - 28 * DAY) }
+    expect(canAnalyzeBody(st, NOW)).toBe(false)
     expect(bodyCoachContext(st, NOW)).toBeNull()
   })
 })

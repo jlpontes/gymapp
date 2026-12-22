@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 import { useStore } from '../store'
-import { CoachError, coachContext, gymcoachProvider, type CoachAction, type CoachAnalysis } from '../lib/coach'
+import { CoachError, gymcoachProvider, type CoachAction, type CoachAnalysis } from '../lib/coach'
 import { useCoachConfig } from '../lib/useCoachConfig'
-import type { Session } from '../types'
+import type { CoachKind } from '../domain/coachAnalyses'
 import { Badge, Button } from './ui'
 
 const ACTION: Record<CoachAction, { label: string; icon: string; tone: 'green' | 'gray' | 'amber' }> = {
@@ -11,14 +11,33 @@ const ACTION: Record<CoachAction, { label: string; icon: string; tone: 'green' |
   reduzir: { label: 'Reduzir', icon: '▼', tone: 'amber' },
 }
 
+/** Como cada tipo mostra a lista `exercicios` (gymcoach/docs/CONTRATO-TIPOS.md). Corpo: nunca tem lista. */
+const LIST: Record<CoachKind, { label: string; heading?: string } | null> = {
+  treino: { label: 'Ação por exercício' },
+  exercicio: { label: 'Próximo treino deste exercício' },
+  periodo: { label: 'Destaques do período', heading: 'Destaques' },
+  corpo: null,
+}
+
 type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'done'; analysis: CoachAnalysis } | { kind: 'error'; message: string }
+
+export interface CoachButtonProps {
+  /** Qual análise (sem = treino, o pedido de sempre) */
+  kind?: CoachKind
+  /** Monta o texto NO TOQUE (nunca no render). null = ainda sem dados para esta análise. */
+  build: (now: number) => string | null
+  /** Texto do botão (padrão: "Analisar com o Coach") */
+  label?: string
+  /** O que o Coach está lendo, no "carregando" (padrão: "seus treinos") */
+  reading?: string
+}
 
 /**
  * "Analisar com o Coach": envia o mesmo texto do "Analisar com Claude" para a API do Coach (gymcoach)
  * e mostra a resposta. Só aparece se o Coach estiver configurado em Ajustes e nunca durante o treino.
- * A resposta só aconselha: nada no app muda (carga, sugestão e recorde ficam como estão).
+ * Só chama a API quando você toca. A resposta só aconselha: nada no app muda (carga, sugestão e recorde ficam como estão).
  */
-export function CoachButton({ focus }: { focus?: Session }) {
+export function CoachButton({ kind = 'treino', build, label = 'Analisar com o Coach', reading = 'seus treinos' }: CoachButtonProps) {
   const { state } = useStore()
   const config = useCoachConfig()
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
@@ -27,9 +46,14 @@ export function CoachButton({ focus }: { focus?: Session }) {
   if (!config || state.active) return null
 
   const run = async () => {
+    const context = build(Date.now())
+    if (!context) {
+      setStatus({ kind: 'error', message: 'Ainda não há dados suficientes para esta análise.' })
+      return
+    }
     setStatus({ kind: 'loading' })
     try {
-      const analysis = await gymcoachProvider(config).analyze(coachContext(state, focus, Date.now()))
+      const analysis = await gymcoachProvider(config).analyze(context, kind)
       setStatus({ kind: 'done', analysis })
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof CoachError ? e.message : 'Algo deu errado ao falar com o Coach. Tente de novo.' })
@@ -37,14 +61,21 @@ export function CoachButton({ focus }: { focus?: Session }) {
   }
 
   const loading = status.kind === 'loading'
+  const list = LIST[kind]
+  const items = status.kind === 'done' && list ? status.analysis.exercicios : []
+  const again = label.replace(/^Analisar/, 'Analisar de novo')
   return (
     <div className="space-y-2">
       <Button className="w-full" onClick={run} disabled={loading} aria-busy={loading}>
-        {loading ? 'Analisando…' : status.kind === 'done' ? 'Analisar de novo com o Coach' : 'Analisar com o Coach'}
+        {loading ? 'Analisando…' : status.kind === 'done' ? again : label}
       </Button>
 
       <div role="status" aria-live="polite">
-        {loading && <p className="text-center text-footnote text-muted">O Coach está lendo seus treinos. Pode levar até 30 segundos.</p>}
+        {loading ? (
+          <p className="text-center text-footnote text-muted">O Coach está lendo {reading}. Pode levar até 30 segundos.</p>
+        ) : (
+          status.kind !== 'done' && <p className="text-center text-caption text-subtle">Cada toque usa 1 das 20 análises do dia do Coach.</p>
+        )}
       </div>
 
       {status.kind === 'error' && (
@@ -58,24 +89,27 @@ export function CoachButton({ focus }: { focus?: Session }) {
           <h3 id={titleId} className="font-bold">Análise do Coach</h3>
           <p className="text-footnote text-soft">{status.analysis.resumo}</p>
 
-          {status.analysis.exercicios.length > 0 && (
-            <ul className="divide-y divide-line rounded-control bg-surface-2/60" aria-label="Ação por exercício">
-              {status.analysis.exercicios.map((e) => {
-                const a = ACTION[e.acao]
-                return (
-                  <li key={e.nome} className="px-3 py-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="min-w-0 font-semibold leading-snug">{e.nome}</p>
-                      <Badge tone={a.tone}>
-                        <span aria-hidden>{a.icon}</span>
-                        {a.label}
-                      </Badge>
-                    </div>
-                    <p className="mt-0.5 text-caption text-muted">{e.motivo}</p>
-                  </li>
-                )
-              })}
-            </ul>
+          {list && items.length > 0 && (
+            <div className="space-y-1">
+              {list.heading && <h4 className="text-footnote font-bold text-muted">{list.heading}</h4>}
+              <ul className="divide-y divide-line rounded-control bg-surface-2/60" aria-label={list.label}>
+                {items.map((e) => {
+                  const a = ACTION[e.acao]
+                  return (
+                    <li key={e.nome} className="px-3 py-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="min-w-0 font-semibold leading-snug">{e.nome}</p>
+                        <Badge tone={a.tone}>
+                          <span aria-hidden>{a.icon}</span>
+                          {a.label}
+                        </Badge>
+                      </div>
+                      <p className="mt-0.5 text-caption text-muted">{e.motivo}</p>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           )}
 
           {status.analysis.alertas.length > 0 && (
@@ -87,7 +121,9 @@ export function CoachButton({ focus }: { focus?: Session }) {
             </div>
           )}
 
-          <p className="text-caption text-subtle">Só um conselho: nada foi mudado no app. A carga quem decide é você, no dia.</p>
+          <p className="text-caption text-subtle">
+            {kind === 'corpo' ? 'Só um conselho: nada foi mudado no app.' : 'Só um conselho: nada foi mudado no app. A carga quem decide é você, no dia.'}
+          </p>
         </section>
       )}
     </div>

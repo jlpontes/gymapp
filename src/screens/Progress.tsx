@@ -213,8 +213,8 @@ function Panel({ onExercises }: { onExercises: () => void }) {
         </Card>
       )}
 
-      <ReportCard title="Semana passada" report={week} />
-      <ReportCard title="Mês passado" report={month} />
+      <ReportCard title="Semana passada" report={week} analyze />
+      <ReportCard title="Mês passado" report={month} analyze />
       <DayInsightsCard />
     </div>
   )

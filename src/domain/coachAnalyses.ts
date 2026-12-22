@@ -287,6 +287,11 @@ function trainingWindowLine(state: AnalysisState, now: number, days = 84): strin
   return `- Treino nas mesmas 12 semanas: ${parts.join('; ')}.`
 }
 
+/** O app só oferece a análise do corpo com 3+ pesagens nas últimas 4 semanas (a mesma conta de `bodyCompositionFacts`). */
+export function canAnalyzeBody(state: Pick<AppState, 'body' | 'settings'>, now: number): boolean {
+  return bodyCompositionFacts(state.body, state.settings, now).canAnalyze
+}
+
 /** Texto da análise do corpo (tipo "corpo"). null com menos de 3 pesagens nas últimas 4 semanas. Nunca altura em cm nem fotos. */
 export function bodyCoachContext(state: AnalysisState, now: number): string | null {
   const f = bodyCompositionFacts(state.body, state.settings, now)
