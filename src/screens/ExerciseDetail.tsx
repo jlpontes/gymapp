@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { useNow } from '../lib/useNow'
 import { Card } from '../components/ui'
@@ -6,7 +6,8 @@ import { PageHeader } from '../components/PageHeader'
 import { LineChart } from '../components/LineChart'
 import { SignalChip } from '../components/SignalChip'
 import { Explain, InfoDot, type ExplainText } from '../components/Explain'
-import { BREAK_DAYS, STAGNATION_SESSIONS, adviceFor, comebacks, compare, entriesFor, progressState, recordsOf, type Comeback, type Entry } from '../domain/signals'
+import { BREAK_DAYS, STAGNATION_SESSIONS, adviceFor, comebacks, compare, entriesFor, progressState, type Comeback, type Entry } from '../domain/signals'
+import { exerciseLogs, exerciseRecords, isCelebrated, logSetsText, recordChange, volumeOf, type ExerciseLogItem } from '../domain/records'
 import { suggestContext, suggestLoad } from '../domain/suggest'
 import { MUSCLE_LABEL } from '../domain/muscles'
 import { restStats } from '../domain/rest'
@@ -38,7 +39,7 @@ const afterWhat = (c: Comeback) => (c.gapDays >= BREAK_DAYS || !c.injury ? `${c.
 
 /** Uma linha do histórico: um treino, ou um marco entre treinos (pausa, lesão). */
 type HistoryItem =
-  | { kind: 'entry'; entry: Entry; back?: Comeback }
+  | { kind: 'entry'; item: ExerciseLogItem; entry?: Entry; back?: Comeback }
   | { kind: 'break'; from: number; to: number; days: number }
   | { kind: 'injury'; event: TimelineEvent }
 
@@ -51,18 +52,21 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
   const entries = useMemo(() => entriesFor(sessions, id), [sessions, id])
   const backs = useMemo(() => comebacks(entries, events), [entries, events])
   const prog = useMemo(() => progressState(entries, events), [entries, events])
-  const records = useMemo(() => recordsOf(entries), [entries])
+  // recordes e histórico completo (inclui isometria, peso do corpo sem carga e aquecimento)
+  const rec = useMemo(() => exerciseRecords(sessions, id), [sessions, id])
+  const logs = useMemo(() => exerciseLogs(sessions, id), [sessions, id])
+  const [allRecords, setAllRecords] = useState(false)
   const rest = useMemo(() => restStats(sessions, id), [sessions, id])
   const injuries = useMemo(() => events.filter((e) => e.kind === 'injury'), [events])
-  const name = info?.name ?? entries[entries.length - 1]?.log.def.name ?? 'Exercício'
+  const name = info?.name ?? logs[logs.length - 1]?.log.def.name ?? 'Exercício'
   const last = entries[entries.length - 1]
   const prev = entries[entries.length - 2]
   const cmp = last ? compare(last, prev) : null
   const lastIsBack = !!prog.comeback && prog.comeback.index === entries.length - 1
   // prescrição atual da ficha (ou a do último treino, se saiu da ficha)
   const def = useMemo(
-    () => workouts.flatMap((w) => w.blocks.flatMap((b) => b.exercises)).find((e) => e.id === id) ?? last?.log.def,
-    [workouts, id, last],
+    () => workouts.flatMap((w) => w.blocks.flatMap((b) => b.exercises)).find((e) => e.id === id) ?? logs[logs.length - 1]?.log.def,
+    [workouts, id, logs],
   )
   const suggestion = useMemo(
     () => (def ? suggestLoad(def, suggestContext({ sessions, library, events, meta }, now)) : null),
@@ -71,6 +75,16 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
   const advice = adviceFor(prog)
   const trend = last && (last.log.def.type === 'cluster' || last.log.def.type === 'myo')
   const noLoad = !def || def.type === 'isometric' || def.equipment === 'bodyweight'
+  // 1RM e "melhor série por carga" da família da prescrição atual: Cluster só se compara com Cluster
+  const family = def?.type === 'cluster' ? 'cluster' : 'normal'
+  const otherFamily = family === 'cluster' ? 'normal' : 'cluster'
+  const bestRm = rec?.bestE1rm[family]
+  const otherRm = rec?.bestE1rm[otherFamily]
+  const byLoad = (rec?.byLoad[family] ?? []).slice(0, 6)
+  const recordEvents = useMemo(() => [...(rec?.events ?? [])].reverse(), [rec])
+  const maxLoad = rec?.maxLoad
+  const lastLog = logs[logs.length - 1]
+  const prevLog = logs[logs.length - 2]
 
   const chart = useMemo(() => {
     const pts = entries.slice(-24)
@@ -81,26 +95,31 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
     const end = pts[pts.length - 1]
     const label =
       `Evolução de ${short(first.ts)} a ${short(end.ts)}: carga máxima de ${num(first.maxLoad)} para ${num(end.maxLoad)} kg` +
-      (records.maxLoad ? `; recorde ${num(records.maxLoad.value)} kg` : '') +
+      (maxLoad ? `; recorde ${num(maxLoad.value)} kg` : '') +
       breaks.map((b) => `; pausa de ${b.label.replace('pausa ', '').replace(' d', ' dias')} (${short(b.from)}–${short(b.to)})`).join('')
     return { points: pts.map((e) => ({ ts: e.ts, maxLoad: e.maxLoad, e1rm: e.bestE1rm })), breaks, markers, label }
-  }, [entries, backs, injuries, records])
+  }, [entries, backs, injuries, maxLoad])
 
   const history = useMemo(() => {
     const items: HistoryItem[] = []
-    const backAt = new Map(backs.map((b) => [b.index, b]))
-    const lastTs = entries[entries.length - 1]?.ts ?? 0
+    // pausas e 1RM vêm do histórico com carga; a lista mostra todos os treinos (isometria e sem carga também)
+    const backAt = new Map(backs.map((b) => [b.ts, b]))
+    const entryAt = new Map<string, Entry>()
+    for (const e of entries) if (!entryAt.has(e.sessionId)) entryAt.set(e.sessionId, e)
+    const lastTs = logs[logs.length - 1]?.ts ?? 0
     // lesão depois do último treino deste exercício: aparece no topo
     for (const e of injuries) if (e.date > lastTs) items.push({ kind: 'injury', event: e })
-    for (let i = entries.length - 1; i >= 0; i--) {
-      const b = backAt.get(i)
-      items.push({ kind: 'entry', entry: entries[i], back: b })
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const it = logs[i]
+      const b = it.warmup ? undefined : backAt.get(it.ts)
+      if (b) backAt.delete(it.ts)
+      items.push({ kind: 'entry', item: it, entry: it.warmup ? undefined : entryAt.get(it.sessionId), back: b })
       if (!b) continue
       for (const e of injuries) if (e.date > b.prevTs && e.date <= b.ts) items.push({ kind: 'injury', event: e })
       if (b.gapDays >= BREAK_DAYS) items.push({ kind: 'break', from: b.prevTs, to: b.ts, days: b.gapDays })
     }
     return items
-  }, [entries, backs, injuries])
+  }, [entries, logs, backs, injuries])
 
   const tile = (key: string, label: string, value: ReactNode, sub: ReactNode, text: ExplainText) => (
     <Explain key={key} title={label} text={text} icon={false} className="rounded-card bg-surface p-3 ring-1 ring-line">
@@ -110,6 +129,8 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
     </Explain>
   )
   const loadKind = info?.perSide ? 'Carga de um halter (a que você anota).' : 'Carga total (a que você anota).'
+  const perHalter = info?.perSide ? ' por halter' : ''
+  const loadLabel = (load: number) => (load > 0 ? kg(load) : 'peso do corpo')
 
   return (
     <div className="space-y-4 pb-10">
@@ -122,13 +143,40 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
         </p>
       )}
 
-      {!last ? (
+      {!lastLog ? (
         <Card>
           <p className="text-soft">Ainda sem registros.</p>
           <p className="mt-1 text-footnote text-subtle">Depois do primeiro treino com este exercício, aparecem aqui a comparação, os recordes e o gráfico.</p>
         </Card>
       ) : (
         <>
+          {!last ? (
+            <Card className="space-y-3">
+              <Explain
+                heading
+                title="Último treino"
+                className="-mt-2 font-bold"
+                text={{
+                  what: 'As séries feitas nos dois últimos treinos com este exercício.',
+                  how: def?.type === 'isometric'
+                    ? 'Na isometria, o app guarda que a série foi feita com o tempo da ficha (não o tempo que você aguentou).'
+                    : 'Sem carga anotada, conta como peso do corpo: o que importa são as reps.',
+                }}
+              >
+                Último treino
+              </Explain>
+              <div className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 text-[15px] tabular-nums">
+                {prevLog && (
+                  <>
+                    <span className="text-subtle">{short(prevLog.ts)}</span>
+                    <span className="text-soft">{logSetsText(prevLog.log)}{prevLog.warmup && <span className="text-subtle"> · aquec.</span>}</span>
+                  </>
+                )}
+                <span className="text-subtle">{short(lastLog.ts)}</span>
+                <span className="font-semibold">{logSetsText(lastLog.log)}{lastLog.warmup && <span className="font-normal text-subtle"> · aquec.</span>}</span>
+              </div>
+            </Card>
+          ) : (
           <Card className="space-y-3">
             <div className="-mt-2 flex items-center justify-between gap-2">
               <Explain
@@ -162,6 +210,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               </p>
             )}
           </Card>
+          )}
 
           {(!noLoad || advice) && (
             <Card className="space-y-2 ring-warning/30">
@@ -187,7 +236,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                   {suggestion.warning && <p className="text-footnote text-warning-fg">{suggestion.warning}</p>}
                 </div>
               ) : (
-                def && !noLoad && (
+                def && !noLoad && last && (
                   <p className="text-footnote text-soft">
                     Sem mudança de carga: repita {kg(last.maxLoad)} até bater a meta ({goalText(def)}).
                   </p>
@@ -199,29 +248,50 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
           )}
 
           <div className="grid grid-cols-2 gap-2">
-            {tile('max', 'Maior carga', records.maxLoad ? kg(records.maxLoad.value) : '–', records.maxLoad && short(records.maxLoad.ts), {
-              what: 'O seu recorde de carga: a maior carga já usada numa série feita deste exercício.',
-              how: `${loadKind} Só séries marcadas como feitas contam. Um afastamento nunca baixa nem apaga o recorde.`,
-              period: records.maxLoad ? `Todo o histórico · batido em ${short(records.maxLoad.ts)}.` : 'Todo o histórico.',
-            })}
-            {tile('rm', 'Melhor 1RM est.', records.bestE1rm ? kg(records.bestE1rm.value) : '–', records.bestE1rm && short(records.bestE1rm.ts), {
-              what: 'Quanto você levantaria uma única vez, estimado a partir da sua melhor série. Serve para comparar séries com cargas e reps diferentes.',
-              how: 'Fórmula de Epley: carga × (1 + reps ÷ 30), na melhor série do treino. No Myo-Reps, só a série de ativação conta.',
-              period: records.bestE1rm ? `Todo o histórico · em ${short(records.bestE1rm.ts)}.` : 'Todo o histórico.',
-              note: trend ? 'Em Cluster e Myo-Reps o 1RM estimado serve como tendência, não como valor absoluto.' : undefined,
-            })}
-            {tile(
-              'reps',
-              'Mais reps na maior carga',
-              records.mostRepsAtMax ? `${records.mostRepsAtMax.reps} × ${num(records.mostRepsAtMax.load)} kg` : '–',
-              records.mostRepsAtMax && short(records.mostRepsAtMax.ts),
-              {
+            {maxLoad &&
+              tile('max', `Maior carga${perHalter}`, kg(maxLoad.value), `× ${maxLoad.reps} · ${short(maxLoad.ts)}`, {
+                what: 'O seu recorde de carga: a maior carga já usada numa série feita deste exercício, e o máximo de reps que você fez com ela.',
+                how: `${loadKind} Só séries marcadas como feitas contam; aquecimento não conta. Um afastamento nunca baixa nem apaga o recorde.`,
+                period: `Todo o histórico · data da melhor série com essa carga: ${short(maxLoad.ts)}.`,
+              })}
+            {!rec?.bodyweight && (bestRm || otherRm) &&
+              tile('rm', `Melhor 1RM est.${perHalter}`, bestRm ? kg(bestRm.value) : '–', bestRm && `${num(bestRm.load)} kg × ${bestRm.reps} · ${short(bestRm.ts)}`, {
+                what: 'Quanto você levantaria uma única vez, estimado a partir da sua melhor série. Serve para comparar séries com cargas e reps diferentes.',
+                how: 'Fórmula de Epley: carga × (1 + reps ÷ 30), na melhor série. No Myo-Reps, só a série de ativação conta. Acima de ~12 reps a estimativa fica fraca.',
+                period: bestRm ? `Todo o histórico · em ${short(bestRm.ts)}.` : 'Todo o histórico.',
+                note: [
+                  family === 'cluster'
+                    ? 'No Cluster as reps dos miniblocos são somadas, então o 1RM serve como tendência. Ele só se compara com outros treinos em Cluster.'
+                    : trend ? 'No Myo-Reps o 1RM estimado serve como tendência, não como valor absoluto.' : '',
+                  otherRm ? `Nos treinos em ${otherFamily === 'cluster' ? 'Cluster' : 'outro formato'}, o melhor foi ${kg(otherRm.value)} (${short(otherRm.ts)}). Os dois não se misturam, para não dar recorde falso quando o formato muda.` : '',
+                ].filter(Boolean).join(' ') || undefined,
+              })}
+            {maxLoad &&
+              tile('reps', `Reps em ${num(maxLoad.value)} kg`, String(maxLoad.reps), short(maxLoad.ts), {
                 what: 'O máximo de repetições numa única série feita com a sua maior carga.',
                 how: 'Entre todas as séries com a maior carga já usada, a que teve mais reps. No Cluster, soma dos miniblocos da série.',
                 period: 'Todo o histórico.',
-              },
-            )}
-            {prog.returning
+              })}
+            {rec?.bodyweight && rec.mostReps &&
+              tile('most', 'Mais reps numa série', rec.mostReps.load > 0 ? `${rec.mostReps.reps} × ${num(rec.mostReps.load)} kg` : `${rec.mostReps.reps} reps`, short(rec.mostReps.ts), {
+                what: 'O seu recorde de reps numa única série deste exercício.',
+                how: 'Série sem carga anotada conta como peso do corpo. Com lastro, a carga anotada vale e conta como recorde de carga. Peso do corpo não tem 1RM estimado. Aquecimento não conta.',
+                period: 'Todo o histórico.',
+              })}
+            {rec?.longestHold &&
+              tile('hold', 'Maior duração completada', `${rec.longestHold.value} s`, short(rec.longestHold.ts), {
+                what: 'A maior duração de isometria que você completou numa série.',
+                how: 'O app guarda que a série foi feita com o tempo da ficha, não o tempo que você realmente aguentou. Por isso aparece só aqui, sem comemoração. Aquecimento não conta.',
+                period: 'Todo o histórico.',
+              })}
+            {rec?.volume &&
+              tile('vol', 'Maior volume num treino', `${volumeOf(rec.volume.value, !!info?.perSide).toLocaleString('pt-BR')} kg`, short(rec.volume.ts), {
+                what: 'O maior volume (carga × reps, todas as séries) deste exercício num treino.',
+                how: `${info?.perSide ? 'Carga de um lado (halter) conta em dobro, como no volume do treino. ' : ''}Aquecimento não conta. Não é comemorado: sobe só por fazer mais séries.`,
+                period: `Todo o histórico · em ${short(rec.volume.ts)}.`,
+              })}
+            {last &&
+              (prog.returning
               ? tile('since', 'Voltando de afastamento', `${prog.returning.pct}% do recorde`, `${prog.returning.sessions} treino${prog.returning.sessions > 1 ? 's' : ''} desde ${short(prog.comeback!.ts)}`, {
                   what: 'Quanto do seu nível de antes da pausa você já recuperou.',
                   how: `Melhor 1RM estimado desde a volta (${kg(prog.returning.bestE1rm)}) ÷ melhor antes da pausa (${kg(prog.returning.prE1rm)}). Conta como pausa ficar ${BREAK_DAYS}+ dias sem o exercício, ou uma lesão registrada na Jornada.`,
@@ -232,7 +302,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                   what: `Quantos treinos seguidos sem superar a sua melhor marca (1RM estimado). Com ${STAGNATION_SESSIONS} ou mais, o exercício aparece como estagnado.`,
                   how: `0 = o último treino foi a melhor marca. Depois de um afastamento (${BREAK_DAYS}+ dias sem o exercício) ou de uma lesão registrada na Jornada, a contagem recomeça e vale a melhor marca desde a volta.`,
                   period: prog.comeback ? `Desde a volta em ${short(prog.comeback.ts)}.` : 'Todo o histórico.',
-                })}
+                }))}
           </div>
 
           {chart && (
@@ -256,7 +326,71 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 <span className="text-soft">┄ recorde</span>
                 {chart.breaks.length > 0 && <span className="text-muted"><span className="mr-1 inline-block h-3 w-3 translate-y-0.5 rounded-sm bg-white/15" />pausa</span>}
               </div>
-              <LineChart points={chart.points} breaks={chart.breaks} markers={chart.markers} record={records.maxLoad?.value} label={chart.label} />
+              <LineChart points={chart.points} breaks={chart.breaks} markers={chart.markers} record={maxLoad?.value} label={chart.label} />
+            </Card>
+          )}
+
+          {byLoad.length > 1 && (
+            <Card className="space-y-1">
+              <Explain
+                heading
+                title="Melhor série por carga"
+                className="-mt-2 font-bold"
+                text={{
+                  what: 'Para cada carga que você já usou, o máximo de reps numa série. Mostra onde dá para bater um recorde de reps.',
+                  how: `Recorde de reps = uma série com carga e reps que nenhuma série anterior igualou (carga maior ou igual e reps maiores ou iguais). ${family === 'cluster' ? 'Só treinos em Cluster (reps somadas dos miniblocos). ' : ''}${loadKind} Aquecimento e mini-séries do Myo-Reps não contam.`,
+                  period: `Todo o histórico · as ${byLoad.length} maiores cargas.`,
+                }}
+              >
+                Melhor série por carga
+              </Explain>
+              <ul className="divide-y divide-line text-[15px] tabular-nums">
+                {byLoad.map((b) => (
+                  <li key={b.load} className="flex items-baseline justify-between gap-2 py-1.5">
+                    <span className="font-semibold">{loadLabel(b.load)}</span>
+                    <span className="flex-1 text-soft">{b.reps} reps</span>
+                    <span className="text-footnote text-subtle">{short(b.ts)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {recordEvents.length > 0 && (
+            <Card className="space-y-1">
+              <Explain
+                heading
+                title="Histórico de recordes"
+                className="-mt-2 font-bold"
+                text={{
+                  what: 'Cada vez que você bateu um recorde neste exercício, do mais novo para o mais antigo.',
+                  how: 'Recorde de carga: maior carga que todas as anteriores. Recorde de reps: mais reps com uma carga do que qualquer série anterior com carga igual ou maior. 1RM est.: melhor série pela fórmula de Epley. Empate não conta, o primeiro treino não conta e aquecimento não conta. No Cluster, reps e 1RM só se comparam com Cluster.',
+                  period: 'Todo o histórico.',
+                  note: 'Um recorde nunca é rebaixado por pausa, lesão ou sugestão. Só muda se você corrigir ou apagar o treino em que ele foi batido.',
+                }}
+              >
+                Histórico de recordes
+              </Explain>
+              <ul className="divide-y divide-line text-footnote">
+                {(allRecords ? recordEvents : recordEvents.slice(0, 5)).map((e, i) => (
+                  <li key={`${e.sessionId}-${e.kind}-${i}`} className="flex gap-3 py-2">
+                    <span className="w-11 shrink-0 tabular-nums text-subtle">{short(e.ts)}</span>
+                    <span className={`tabular-nums ${isCelebrated(e.kind) ? 'font-semibold text-fg' : 'text-soft'}`}>
+                      {isCelebrated(e.kind) && <span aria-hidden="true">★ </span>}
+                      {recordChange(e)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {recordEvents.length > 5 && (
+                <button
+                  aria-expanded={allRecords}
+                  onClick={() => setAllRecords((v) => !v)}
+                  className="min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-white/5"
+                >
+                  {allRecords ? 'Mostrar menos' : `Ver todos (${recordEvents.length})`}
+                </button>
+              )}
             </Card>
           )}
 
@@ -282,7 +416,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 className="font-bold"
                 text={{
                   what: 'Cada linha é um treino com este exercício. Toque nela para abrir o treino.',
-                  how: 'Carga × reps de cada série feita e o RIR da última série. À direita, o 1RM estimado daquele dia. Pausas de 14+ dias e lesões da Jornada aparecem entre os treinos.',
+                  how: 'Carga × reps de cada série feita e o RIR da última série. À direita, o 1RM estimado daquele dia (exercícios com carga). Isometria mostra o tempo da ficha × séries; peso do corpo, as reps. Treinos em que o exercício foi aquecimento aparecem marcados. Pausas de 14+ dias e lesões da Jornada aparecem entre os treinos.',
                   period: 'Todo o histórico, do mais recente para o mais antigo.',
                 }}
               >
@@ -290,7 +424,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               </Explain>
             </div>
             <div className="divide-y divide-line">
-              {history.map((it) => {
+              {history.map((it, hi) => {
                 if (it.kind === 'break') {
                   return (
                     <p key={`b-${it.from}`} className="bg-white/[0.03] px-4 py-2.5 text-footnote text-info-fg">
@@ -305,19 +439,20 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                     </p>
                   )
                 }
+                const { log, sessionId, ts, warmup } = it.item
                 const e = it.entry
                 return (
-                  <button key={e.sessionId} onClick={() => nav.openSession(e.sessionId)} className="block w-full px-4 py-3 text-left active:bg-white/5">
+                  <button key={`${sessionId}-${hi}`} onClick={() => nav.openSession(sessionId)} className="block w-full px-4 py-3 text-left active:bg-white/5">
                     <span className="flex justify-between gap-2 text-footnote">
-                      <span className="text-muted">{dateLabel(e.ts)}</span>
-                      <span className="tabular-nums text-warning-fg"><span className="text-caption text-subtle">1RM est. </span>{kg(e.bestE1rm)}</span>
+                      <span className="text-muted">{dateLabel(ts)}{warmup && ' · aquecimento'}</span>
+                      {e && !rec?.bodyweight && <span className="tabular-nums text-warning-fg"><span className="text-caption text-subtle">1RM est. </span>{kg(e.bestE1rm)}</span>}
                     </span>
-                    <span className="block text-[15px] tabular-nums">{setsText(e)}{e.log.rir != null && <span className="text-subtle"> · RIR {e.log.rir === 3 ? '3+' : e.log.rir}</span>}</span>
+                    <span className="block text-[15px] tabular-nums">{e ? setsText(e) : logSetsText(log)}{log.rir != null && <span className="text-subtle"> · RIR {log.rir === 3 ? '3+' : log.rir}</span>}</span>
                     {it.back && <span className="block text-caption text-info-fg">↺ primeiro treino depois {it.back.gapDays >= BREAK_DAYS ? 'da pausa' : 'da lesão'}</span>}
-                    {(e.log.tags?.length || e.log.substitutedFrom) && (
+                    {(log.tags?.length || log.substitutedFrom) && (
                       <span className="block text-caption text-subtle">
-                        {e.log.substitutedFrom && `no lugar de ${e.log.substitutedFrom.name}`}
-                        {e.log.tags?.length ? ` ${e.log.tags.join(' · ')}` : ''}
+                        {log.substitutedFrom && `no lugar de ${log.substitutedFrom.name}`}
+                        {log.tags?.length ? ` ${log.tags.join(' · ')}` : ''}
                       </span>
                     )}
                   </button>

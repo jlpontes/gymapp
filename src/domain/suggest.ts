@@ -4,7 +4,7 @@ import { suggestStartLoad } from './startLoad'
 import { dayAdjustment } from './dayState'
 import { learnedWeights } from './dayInsights'
 import { returnSuggestion } from './retorno'
-import { entriesFor, recordsOf } from './signals'
+import { exerciseRecords } from './records'
 
 /**
  * Motor de sugestão de carga: "com quanto eu começo este exercício hoje?".
@@ -40,9 +40,8 @@ const noLoad = (def: Exercise) => def.type === 'isometric' || def.equipment === 
 
 /** Recorde do exercício (só leitura do histórico): maior carga e mais reps com ela. */
 export function exercisePR(sessions: Session[], exerciseId: string): LoadSuggestion['pr'] {
-  const r = recordsOf(entriesFor(sessions, exerciseId))
-  if (!r.maxLoad) return undefined
-  return { load: r.maxLoad.value, reps: r.mostRepsAtMax?.reps ?? 0 }
+  const max = exerciseRecords(sessions, exerciseId)?.maxLoad
+  return max ? { load: max.value, reps: max.reps } : undefined
 }
 
 /** Sugestão base (sem o ajuste do dia). */

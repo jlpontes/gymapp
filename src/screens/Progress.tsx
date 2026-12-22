@@ -11,15 +11,18 @@ import { ReportCard } from '../components/ReportCard'
 import { Explain, InfoDot } from '../components/Explain'
 import { BodyPanel } from '../components/BodyPanel'
 import { TimelinePanel } from '../components/TimelinePanel'
+import { RecordsPanel } from '../components/RecordsPanel'
 import { MusclesCard } from '../components/MusclesCard'
 import { consistency, exerciseStatuses, inRange, monthlyReport, weeklyCounts, weeklyReport } from '../domain/analytics'
 import { trainingBreaks } from '../domain/breaks'
 import { BREAK_DAYS, RETURN_WINDOW, STAGNATION_SESSIONS } from '../domain/signals'
+import { exerciseLogs } from '../domain/records'
 import { MUSCLE_LABEL, MUSCLES } from '../domain/muscles'
 import { kg } from '../lib/format'
 
 type Seg = 'panel' | 'exercises' | 'body' | 'timeline'
 const fmt = (ts: number) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+const treinos = (n: number) => (n ? `${n} treino${n > 1 ? 's' : ''}` : 'sem registros')
 export function Progress() {
   const [seg, setSeg] = useState<Seg>('panel')
   return (
@@ -224,11 +227,13 @@ function ExerciseList() {
   const byId = new Map(statuses.map((s) => [s.id, s]))
   const groups = MUSCLES.map((m) => ({
     m,
-    items: state.library.filter((e) => e.muscle === m && !e.archived && e.equipment !== 'bodyweight' || (e.muscle === m && byId.has(e.id))),
+    // peso do corpo e isometria entram quando têm treino (antes ficavam de fora para sempre)
+    items: state.library.filter((e) => e.muscle === m && ((!e.archived && e.equipment !== 'bodyweight') || byId.has(e.id) || exerciseLogs(state.sessions, e.id).length > 0)),
   })).filter((g) => g.items.length)
 
   return (
     <div className="space-y-4">
+      <RecordsPanel />
       <Explain
         title="Como ler esta lista"
         className="px-1 text-footnote text-muted"
@@ -257,7 +262,7 @@ function ExerciseList() {
                 <button key={e.id} onClick={() => nav.openExercise(e.id)} className="flex min-h-14 w-full items-center gap-2 px-4 py-2.5 text-left active:bg-white/5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{e.name}</p>
-                    <p className="text-caption text-subtle">{s ? `1RM est. ${kg(s.e1rm)}` : 'sem registros'}</p>
+                    <p className="text-caption text-subtle">{s ? `1RM est. ${kg(s.e1rm)}` : treinos(exerciseLogs(state.sessions, e.id).length)}</p>
                   </div>
                   {s && <SignalChip signal={s.signal} stagnant={s.stagnant} returningPct={s.returning?.pct} />}
                 </button>

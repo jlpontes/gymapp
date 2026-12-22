@@ -45,6 +45,19 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - **Como medir**: onde passar a fita em cada medida (cintura **na altura do umbigo**), quando medir e as fontes.
 - "+ Registrar" abre o registro de hoje se ele já existir. **Excluir** um registro do corpo agora pede confirmação,
   e excluir ou editar guarda antes uma cópia interna (Ajustes › Cópias automáticas).
+- **Recordes**: o resumo do fim do treino agora diz qual recorde foi e quanto era antes
+  ("★ Recorde de carga: 26 kg (antes 24 kg)", "Recorde de reps: 26 kg × 8 (antes × 7)"). Um por exercício.
+- **Recorde de reps** (novo): mais reps com uma carga do que em qualquer série anterior com carga igual ou maior.
+  É o recorde da progressão dupla ("primeiro reps, depois carga").
+- Tela do exercício: novos cartões **"Melhor série por carga"** (onde dá para bater recorde de reps) e
+  **"Histórico de recordes"** com a data de cada um; blocos "Maior volume num treino" (halter em dobro) e, na
+  isometria, "Maior duração completada"; "por halter" no rótulo quando a carga é de um halter.
+- Progresso › Exercícios: **lista de recordes**, o mais recente primeiro, com "Recorde novo" nos últimos 30 dias.
+- Conserto: isometria (Wall Sit) e exercícios de peso do corpo sem carga mostravam "Ainda sem registros" para
+  sempre. Agora aparecem na lista de Exercícios, com o último treino e o histórico.
+- Recordes mais justos: aquecimento não conta; no Cluster, reps e 1RM só se comparam com treinos em Cluster
+  (trocar de formato não gera recorde falso); peso do corpo ganha recorde de reps. A fórmula do 1RM é a mesma
+  (Epley) e nenhum número já mostrado muda. Linha do tempo e relatórios usam as mesmas regras.
 - Progresso › Painel: o cartão "Séries por músculo" virou **Músculos**: mapa do corpo (frente e costas) pintado
   pelas séries por semana de cada músculo, com filtros **Semana · Mês · Ano · Tudo**, a lista com o número e o nível
   em palavras (pouco, moderado, na faixa comum, acima) e o **equilíbrio** empurrar × puxar, superior × inferior

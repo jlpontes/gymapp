@@ -4,7 +4,8 @@ import { Button, Sheet } from './ui'
 import { SignalChip } from './SignalChip'
 import { ClaudeButton } from './ClaudeButton'
 import { QuickBackup } from './QuickBackup'
-import { compare, entriesFor, entryOf, prEvents } from '../domain/signals'
+import { compare, entriesFor, entryOf } from '../domain/signals'
+import { recordText, sessionRecord } from '../domain/records'
 import { useVolume } from '../lib/useVolume'
 import { duration } from '../lib/format'
 import { TAG_LABEL, TAGS } from '../domain/tags'
@@ -28,7 +29,8 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         const cur = entryOf(s, log)
         const prev = entriesFor(state.sessions, log.exerciseId).filter((e) => e.ts < s.startedAt).at(-1)
         const c = cur ? compare(cur, prev) : null
-        const pr = prEvents(state.sessions, log.exerciseId, log.def.name).some((p) => p.ts === s.startedAt)
+        // o recorde mais importante deste exercício no treino (carga > reps > 1RM), com o valor de antes
+        const pr = sessionRecord(state.sessions, s.id, log.exerciseId)
         // Seguiu uma sugestão reduzida (volta de pausa ou ajuste do dia): a queda era o plano
         const sug = log.suggestion
         const planned = !!cur && !!sug && (sug.source === 'return' || sug.source === 'day') && cur.maxLoad >= sug.load
@@ -58,16 +60,22 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         {s.workoutName} · {duration((s.finishedAt ?? s.startedAt) - s.startedAt)} · {sets} séries · {volume(s).toLocaleString('pt-BR')} kg
       </p>
       <p className="mt-3 text-lg font-bold">
-        {prs > 0 ? `🏆 ${prs} recorde${prs > 1 ? 's' : ''}` : up > 0 ? `▲ ${up} exercício${up > 1 ? 's' : ''} evoluíram` : 'Treino registrado'}
+        {prs > 0 ? <><span aria-hidden="true">★ </span>{`${prs} recorde${prs > 1 ? 's' : ''}`}</> : up > 0 ? `▲ ${up} exercício${up > 1 ? 's' : ''} evoluíram` : 'Treino registrado'}
       </p>
 
       <ul className="mt-3 divide-y divide-line rounded-control bg-surface">
         {rows.filter((r) => r.done).map(({ bi, ei, log, c, pr, planned }) => (
           <li key={`${bi}-${ei}`} className="px-3 py-2.5">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 font-semibold leading-snug">{pr && <span aria-hidden>🏆 </span>}{log.def.name}</p>
+              <p className="min-w-0 font-semibold leading-snug">{pr && <span aria-hidden="true" className="text-fg">★ </span>}{log.def.name}</p>
               {c && <SignalChip signal={c.signal} planned={planned} />}
             </div>
+            {pr && (
+              <p className="text-footnote font-semibold text-fg">
+                <span aria-hidden="true">{recordText(pr)}</span>
+                <span className="sr-only">{recordText(pr, { spoken: true })}</span>
+              </p>
+            )}
             {c && c.signal !== 'first' && (
               <p className="text-caption text-muted">
                 {c.detail}{planned && c.signal === 'down' ? (log.suggestion?.source === 'return' ? ' · volta de pausa' : ' · ajuste do dia') : ''}

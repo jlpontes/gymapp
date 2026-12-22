@@ -15,7 +15,7 @@ Código: `src/domain/retorno.ts` (regras), `src/domain/suggest.ts` (junta tudo),
 
 ## Regra de ouro: o recorde nunca cai
 
-O recorde de cada exercício é calculado do histórico (`src/domain/signals.ts`) e **nunca é apagado nem rebaixado**
+O recorde de cada exercício é calculado do histórico (`src/domain/records.ts`) e **nunca é apagado nem rebaixado**
 por sugestão, pausa, lesão ou troca de ficha. Treinos com carga reduzida só somam ao histórico; o recorde continua
 o mesmo. A sugestão leva o recorde junto (`LoadSuggestion.pr`) e o botão mostra:
 
