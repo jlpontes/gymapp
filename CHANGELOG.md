@@ -7,7 +7,21 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 ## [Não lançado]
 
-Nada ainda.
+Formato dos dados: continua **3** (só campos opcionais novos).
+
+- **Peso de hoje em 1 a 3 toques**: o campo mostra a última pesagem e os botões **−0,1** e **+0,1** partem dela.
+  Um número longe da tendência (ex.: 8,2 no lugar de 82) pede **"Confere?"** antes de salvar; fora de 20–400 kg não salva.
+- **"Colar do Saúde"** não confunde mais a data ("20/12") com o peso.
+- Cartão **Peso**: a **tendência** (sem o sobe e desce de água e sal) e o **ritmo por semana** em kg e %, com gráfico de
+  3 meses, 6 meses, 1 ano ou tudo e uma faixa clara com a variação normal. Com meta, mostra "No ritmo", "Devagar"…
+  e quantas semanas faltam para o peso-alvo.
+- **Ajustes › Corpo**: altura, sexo (só para a estimativa de gordura da próxima etapa) e **meta de peso**
+  (ganhar, manter ou perder, com o ritmo e o peso-alvo opcional).
+- **Medidas novas** (todas opcionais): pescoço, ombros, antebraço, panturrilha e **% de gordura** com o método
+  (bioimpedância, adipômetro, DEXA). Cada medida mostra a variação em ~8 semanas e abre um **gráfico** ao toque.
+- **Como medir**: onde passar a fita em cada medida (cintura **na altura do umbigo**), quando medir e as fontes.
+- "+ Registrar" abre o registro de hoje se ele já existir. **Excluir** um registro do corpo agora pede confirmação,
+  e excluir ou editar guarda antes uma cópia interna (Ajustes › Cópias automáticas).
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 

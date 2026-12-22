@@ -9,6 +9,7 @@ import { initialState } from '../lib/storage'
 import { BackupCard, SnapshotsCard } from '../components/BackupCard'
 import { CoachSetting } from '../components/CoachSetting'
 import { SoundModeSetting } from '../components/SoundModeSetting'
+import { BodySettings } from '../components/BodySettings'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -88,6 +89,8 @@ export function Settings() {
           </>
         )}
       </Card>
+
+      <BodySettings />
 
       <Card className="space-y-3">
         <h2 className="font-bold">Peso do app Saúde</h2>

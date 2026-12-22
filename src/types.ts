@@ -197,17 +197,56 @@ export interface Settings {
   weeklyGoal: number
   /** Mostrar "Colar do Saúde" no peso (atalho que copia o último peso do app Saúde) */
   healthPaste?: boolean
+  /** Altura (cm), digitada uma vez em Ajustes › Corpo. Usada na estimativa de gordura (0.5). */
+  heightCm?: number
+  /** Sexo, só para a estimativa de gordura pela fita (a fórmula da Marinha muda entre homens e mulheres) */
+  sex?: Sex
+  /** Meta de peso atual (Ajustes › Corpo) */
+  bodyGoal?: BodyGoal
 }
 
+export type Sex = 'm' | 'f'
+
+export type BodyGoalKind = 'gain' | 'maintain' | 'lose'
+
+export interface BodyGoal {
+  kind: BodyGoalKind
+  /** Ritmo-alvo em % do peso por semana, sempre positivo (o sentido vem de `kind`). Manter: ignorado (faixa ±0,2%). */
+  ratePct: number
+  /** Peso-alvo (kg), opcional */
+  targetWeight?: number
+  /** Início da meta (ms) */
+  since: number
+}
+
+/** Como o % de gordura foi medido (o gráfico nunca mistura métodos). A estimativa pela fita é calculada, não guardada. */
+export type BodyFatMethod = 'bioimpedance' | 'caliper' | 'dexa' | 'other'
+
+/** Registro do corpo. Tudo opcional; pesos em kg, medidas em cm (protocolo em "Como medir"). */
 export interface BodyEntry {
   id: string
+  /** Início do dia, hora local (ms). Um registro por dia é o normal; as contas toleram dois. */
   date: number
   weight?: number
+  /** Cintura na altura do umbigo */
   waist?: number
   chest?: number
+  /** Braço direito contraído, na maior volta */
   arm?: number
   thigh?: number
   hip?: number
+  /** Pescoço, logo abaixo do pomo de adão (0.5) */
+  neck?: number
+  /** Ombros, a maior volta pelos deltoides (0.5) */
+  shoulders?: number
+  /** Antebraço, a maior volta (0.5) */
+  forearm?: number
+  /** Panturrilha, a maior volta (0.5) */
+  calf?: number
+  /** % de gordura medido por um aparelho ou adipômetro (0.5) */
+  bodyFat?: number
+  /** Método do % de gordura; ausente = 'other' (0.5) */
+  bodyFatMethod?: BodyFatMethod
   note?: string
 }
 
