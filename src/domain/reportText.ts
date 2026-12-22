@@ -249,7 +249,7 @@ export function periodReportText(r: PeriodReport): string {
   const lines = [`# ${periodTitle(r.period)} (${periodSubtitle(r)})`, `- ${summaryLine(r)}`]
   const started = startedNote(r)
   if (started) lines.push(`- ${started}`)
-  lines.push(`- Sequência: ${streakText(r.streak)}`)
+  if (r.inProgress) lines.push(`- Sequência (hoje): ${streakText(r.streak)}`)
   if (r.highlight) lines.push(`- Destaque: ${highlightText(r.highlight)}`)
   for (const n of contextNotes(r)) lines.push(`- ${n}`)
   const cap = compareCaption(r)

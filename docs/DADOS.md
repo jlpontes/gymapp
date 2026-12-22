@@ -99,6 +99,9 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
   de uma versão antiga cria `Workout`/`Block` comuns com **id novo** (ficha e bloco), mas os exercícios mantêm o **id da
   biblioteca**, então o histórico, os recordes e as sugestões continuam valendo (contas em `src/domain/routine.ts`).
   A mescla de backup não muda: as cópias têm id próprio.
+- Relatórios, sequência de semanas na meta e Jornada (0.5) **não acrescentam campo nenhum**: tudo é calculado na hora a
+  partir de `sessions`, `body`, `events`, `routines` e das fotos. Os marcos automáticos não são gravados. A imagem do
+  relatório é gerada no aparelho e não fica guardada. O único dado continua sendo `meta.dismissedReports`.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
 - "Aviso com o app fechado" (Ajustes › Timer): a inscrição de push do iPhone e se a última tentativa falhou ficam só no
   aparelho (`localStorage` `gymapp:aviso-fechado`), fora do estado e do backup. O formato dos dados não muda.

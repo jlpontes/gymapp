@@ -275,7 +275,7 @@ export function ReportSheet({ initial, initialPeriod, onClose }: { initial: Repo
         <div className="space-y-1">
           <p className="text-body font-semibold">{summaryLine(r)}</p>
           {started && <p className="text-footnote text-muted">{started}</p>}
-          <p className="text-footnote font-semibold text-accent-fg">Sequência: {streakText(r.streak)}</p>
+          {r.inProgress && <p className="text-footnote font-semibold text-accent-fg">Sequência: {streakText(r.streak)}</p>}
         </div>
 
         {notes.map((n) => (

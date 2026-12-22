@@ -200,11 +200,13 @@ export function buildJourney(input: JourneyInput, now: number): JourneyItem[] {
       })
     }
   }
-  if (input.meta.routineStartedAt && (sorted.length || input.meta.routineName))
+  // a ficha atual só vira item quando há versões antigas (senão repete o "Primeiro treino")
+  if (input.meta.routineStartedAt && sorted.length)
     items.push({ id: 'r-start-current', kind: 'routine', ts: input.meta.routineStartedAt, text: `Começou “${input.meta.routineName ?? 'Ficha 1'}”` })
 
   for (const b of trainingBreaks(input.sessions, now, BREAK_DAYS)) {
-    const during = input.events.filter((e) => e.date >= dayStart(b.from) && e.date <= b.to).map((e) => e.title).filter(Boolean)
+    // o que aconteceu durante a pausa (o dia da volta não conta: "Volta aos treinos" é a volta, não a pausa)
+    const during = input.events.filter((e) => e.date >= dayStart(b.from) && e.date < dayStart(b.to)).map((e) => e.title).filter(Boolean)
     const ongoing = b.to === now
     items.push({
       id: `break-${b.from}`, kind: 'break', ts: b.from + 1,

@@ -33,7 +33,9 @@ export function reportImageModel(r: PeriodReport, opts: ImageOptions = {}): Imag
   tiles.push({ value: String(r.prs.length), label: r.prs.length === 1 ? 'recorde' : 'recordes' })
   tiles.push({ value: num(Math.round(s.sets)), label: 'séries' })
 
-  const lines: ImageModel['lines'] = [{ text: summaryLine(r), tone: 'fg' }, { text: streakText(r.streak), tone: 'accent' }]
+  const lines: ImageModel['lines'] = [{ text: summaryLine(r), tone: 'fg' }]
+  // a sequência é de hoje: só faz sentido no período em andamento
+  if (r.inProgress) lines.push({ text: streakText(r.streak), tone: 'accent' })
   if (r.highlight) lines.push({ text: `Destaque: ${highlightText(r.highlight)}`, tone: 'fg' })
   // pausa: só quantos dias (nada de lesão, que é dado de saúde)
   if (r.pausedDays > 0) lines.push({ text: `Inclui ${r.pausedDays} dias de pausa`, tone: 'muted' })

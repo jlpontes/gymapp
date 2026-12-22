@@ -1,90 +1,97 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
+import { useNow } from '../lib/useNow'
 import { Button, Field, Segmented, Sheet, Switch } from './ui'
 import { CHOSEN, UNCHOSEN } from './tones'
-import { prEvents } from '../domain/signals'
-import { recordShort } from '../domain/records'
-import { finishedSessions } from '../lib/progress'
 import { usePhotos } from '../db/photos'
-import { dateLabel, num } from '../lib/format'
+import { num } from '../lib/format'
 import { BODY_PARTS, BODY_PART_LABEL, bodyPartInput, usesBodyPart } from '../domain/bodyParts'
+import { dayStart } from '../domain/dates'
+import {
+  buildJourney, groupJourney, journeyHeadline, JOURNEY_FILTERS, type JourneyFilter, type JourneyGroup, type JourneyInput, type JourneyItem,
+  type PhotoDay, type Pose,
+} from '../domain/journey'
 import { ReturnPlanSheet } from './ReturnBanner'
+import { PhotoCompareSheet, PhotoThumbs } from './JourneyPhotos'
 import type { BodyPart, TimelineEvent } from '../types'
 
-type Item =
-  | { kind: 'pr'; ts: number; text: string; exerciseId: string }
-  | { kind: 'routine'; ts: number; text: string }
-  | { kind: 'event'; ts: number; text: string; note?: string; ev: TimelineEvent }
-  | { kind: 'photo'; ts: number; text: string }
-  | { kind: 'first'; ts: number; text: string }
-
-const monthKey = (ts: number) => { const d = new Date(ts); return d.getFullYear() * 12 + d.getMonth() }
-const monthLabel = (k: number) => {
-  const s = new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
-  return s[0].toUpperCase() + s.slice(1)
-}
-
-/** Detalhe da lesão numa linha: parte do corpo, imobilização e liberação. */
-const injuryDetail = (ev: TimelineEvent) =>
-  [ev.bodyPart && BODY_PART_LABEL[ev.bodyPart], ev.immobilized && 'imobilizada', ev.clearedAt && `liberada em ${dateLabel(ev.clearedAt)}`]
-    .filter(Boolean)
-    .join(' · ')
-
-const DOT: Record<Item['kind'], string> = {
-  pr: 'bg-accent',
+/** Ponto colorido de cada tipo (a cor nunca é o único sinal: o texto diz o que é). */
+const DOT: Record<JourneyItem['kind'], string> = {
+  first: 'bg-fg',
+  pr: 'bg-fg',
+  milestone: 'bg-accent',
   routine: 'bg-soft',
+  break: 'bg-line-strong',
+  injury: 'bg-injury',
+  cleared: 'bg-injury',
   event: 'bg-info',
   photo: 'bg-photo',
-  first: 'bg-fg',
+  measure: 'bg-measure',
 }
 
-/** Progresso › Linha do tempo: recordes, fichas, peso médio, fotos e marcos. */
+/** Quantos grupos (meses ou fichas) aparecem por vez. */
+const PAGE = 12
+
+const signed = (n: number) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(-n)}` : '=')
+
+/** Resumo do grupo: "13 treinos · peso médio 83,0 kg (−0,6) · cintura 85 cm (−1) · 27 recordes". */
+function groupLine(g: JourneyGroup): string {
+  const parts = [`${g.workouts} treino${g.workouts === 1 ? '' : 's'}`]
+  if (g.weight != null) parts.push(`peso médio ${num(g.weight)} kg${g.weightDelta != null ? ` (${signed(g.weightDelta)})` : ''}`)
+  if (g.waist != null) parts.push(`cintura ${num(g.waist)} cm${g.waistDelta != null ? ` (${signed(g.waistDelta)})` : ''}`)
+  if (g.records) parts.push(`${g.records} recorde${g.records === 1 ? '' : 's'}`)
+  return parts.join(' · ')
+}
+
+/** Progresso › Jornada: a história por mês ou por ficha, com filtros, marcos automáticos, pausas, lesões e fotos. */
 export function TimelinePanel() {
   const { state, update, checkpoint } = useStore()
   const nav = useNav()
+  const now = useNow()
   const photos = usePhotos()
   const [editing, setEditing] = useState<TimelineEvent | null>(null)
-  const [expanded, setExpanded] = useState<number | null>(null)
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [planOpen, setPlanOpen] = useState(false)
+  const [by, setBy] = useState<'month' | 'routine'>('month')
+  const [filter, setFilter] = useState<JourneyFilter>('all')
+  const [limit, setLimit] = useState(PAGE)
+  const [compare, setCompare] = useState<{ day: number; pose: Pose } | null>(null)
 
-  const months = useMemo(() => {
-    const items: Item[] = []
-    const done = finishedSessions(state.sessions)
-    const first = done.at(-1)
-    if (first) items.push({ kind: 'first', ts: first.startedAt, text: 'Primeiro treino registrado no GymApp' })
-    for (const ex of state.library)
-      for (const p of prEvents(state.sessions, ex.id, ex.name))
-        items.push({ kind: 'pr', ts: p.ts, exerciseId: ex.id, text: `${p.name}: ${recordShort(p)}` })
-    for (const r of state.routines) items.push({ kind: 'routine', ts: r.startedAt, text: `Começou “${r.name}”` })
-    if (state.meta.routineStartedAt && state.routines.length)
-      items.push({ kind: 'routine', ts: state.meta.routineStartedAt, text: `Começou “${state.meta.routineName ?? 'Ficha'}”` })
-    for (const ev of state.events) items.push({ kind: 'event', ts: ev.date, text: ev.title, note: ev.note, ev })
-    const photoDays = new Set((photos ?? []).map((p) => new Date(p.date).toDateString()))
-    for (const d of photoDays) items.push({ kind: 'photo', ts: new Date(d).getTime(), text: 'Fotos de progresso' })
+  // dias com foto e as poses de cada um (as fotos em si continuam no banco de fotos)
+  const photoDays = useMemo<PhotoDay[]>(() => {
+    const m = new Map<number, Set<Pose>>()
+    for (const p of photos ?? []) m.set(dayStart(p.date), (m.get(dayStart(p.date)) ?? new Set()).add(p.pose))
+    const order: Pose[] = ['front', 'side', 'back']
+    return [...m.entries()].map(([day, poses]) => ({ day, poses: order.filter((x) => poses.has(x)) })).sort((a, b) => a.day - b.day)
+  }, [photos])
+  const input = useMemo<JourneyInput>(
+    () => ({ sessions: state.sessions, library: state.library, events: state.events, routines: state.routines, meta: state.meta, body: state.body, photoDays }),
+    [state.sessions, state.library, state.events, state.routines, state.meta, state.body, photoDays],
+  )
+  const items = useMemo(() => buildJourney(input, now), [input, now])
+  const groups = useMemo(() => groupJourney(items, input, by, filter, now), [items, input, by, filter, now])
+  const headline = useMemo(() => journeyHeadline(input, items, now), [input, items, now])
+  const eventsById = useMemo(() => new Map(state.events.map((e) => [e.id, e])), [state.events])
 
-    const byMonth = new Map<number, Item[]>()
-    for (const it of items) byMonth.set(monthKey(it.ts), [...(byMonth.get(monthKey(it.ts)) ?? []), it])
-    const workoutsByMonth = new Map<number, number>()
-    for (const s of done) workoutsByMonth.set(monthKey(s.startedAt), (workoutsByMonth.get(monthKey(s.startedAt)) ?? 0) + 1)
-    const weightByMonth = new Map<number, number[]>()
-    for (const b of state.body) if (b.weight != null) weightByMonth.set(monthKey(b.date), [...(weightByMonth.get(monthKey(b.date)) ?? []), b.weight])
-
-    const keys = [...new Set([...byMonth.keys(), ...workoutsByMonth.keys(), ...weightByMonth.keys()])].sort((a, b) => b - a)
-    return keys.map((k) => {
-      const w = weightByMonth.get(k)
-      const prevW = weightByMonth.get(k - 1)
-      const avg = w ? w.reduce((a, x) => a + x, 0) / w.length : undefined
-      const prevAvg = prevW ? prevW.reduce((a, x) => a + x, 0) / prevW.length : undefined
-      return {
-        k,
-        workouts: workoutsByMonth.get(k) ?? 0,
-        weight: avg != null ? Math.round(avg * 10) / 10 : undefined,
-        weightDelta: avg != null && prevAvg != null ? Math.round((avg - prevAvg) * 10) / 10 : undefined,
-        items: (byMonth.get(k) ?? []).sort((a, b) => b.ts - a.ts),
-      }
+  const toggle = (key: string) =>
+    setExpanded((s) => {
+      const n = new Set(s)
+      if (n.has(key)) n.delete(key)
+      else n.add(key)
+      return n
     })
-  }, [state.sessions, state.library, state.routines, state.meta, state.events, state.body, photos])
+
+  const open = (it: JourneyItem) => {
+    if (it.exerciseId) return () => nav.openExercise(it.exerciseId!)
+    const ev = it.eventId ? eventsById.get(it.eventId) : undefined
+    if (ev) return () => setEditing(ev)
+    if (it.photoDay != null && photos?.length) {
+      const pose = photoDays.find((d) => d.day === it.photoDay)?.poses[0]
+      if (pose) return () => setCompare({ day: it.photoDay!, pose })
+    }
+    return null
+  }
 
   return (
     <div className="space-y-4">
@@ -97,61 +104,92 @@ export function TimelinePanel() {
       </button>
       {planOpen && <ReturnPlanSheet onClose={() => setPlanOpen(false)} />}
 
-      {months.length === 0 && <p className="px-1 text-footnote text-subtle">Recordes, trocas de ficha, peso médio e fotos aparecem aqui mês a mês.</p>}
+      {headline && (
+        <section className="rounded-card bg-surface p-4 ring-1 ring-line">
+          <h2 className="text-caption font-bold uppercase tracking-wider text-subtle">Sua história até aqui</h2>
+          <p className="mt-1 text-footnote text-soft">{headline}</p>
+        </section>
+      )}
 
-      {months.map((m) => {
-        const prs = m.items.filter((i) => i.kind === 'pr')
-        const others = m.items.filter((i) => i.kind !== 'pr')
-        const showAll = expanded === m.k
+      {items.length > 0 && (
+        <div className="space-y-2">
+          <Segmented options={[{ value: 'month', label: 'Por mês' }, { value: 'routine', label: 'Por ficha' }]} value={by} onChange={(v) => { setBy(v); setLimit(PAGE) }} />
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Mostrar na Jornada">
+            {JOURNEY_FILTERS.map((f) => (
+              <button
+                key={f.value}
+                aria-pressed={filter === f.value}
+                onClick={() => { setFilter(f.value); setLimit(PAGE) }}
+                className={`min-h-11 rounded-control px-3 text-footnote ${filter === f.value ? CHOSEN : `${UNCHOSEN} font-semibold`}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {items.length === 0 && <p className="px-1 text-footnote text-subtle">Recordes, trocas de ficha, pausas, marcos, peso, medidas e fotos aparecem aqui mês a mês.</p>}
+      {items.length > 0 && groups.length === 0 && <p className="px-1 text-footnote text-subtle">Nada deste tipo ainda.</p>}
+
+      {groups.slice(0, limit).map((g) => {
+        const showAll = expanded.has(g.key)
+        const list = showAll ? [...g.items, ...g.moreRecords].sort((a, b) => b.ts - a.ts) : g.items
         return (
-          <section key={m.k} className="rounded-card bg-surface p-4 ring-1 ring-line">
-            <h2 className="font-bold">{monthLabel(m.k)}</h2>
-            <p className="mb-3 text-footnote text-muted">
-              {m.workouts} treino{m.workouts === 1 ? '' : 's'}
-              {m.weight != null && <> · peso médio {num(m.weight)} kg{m.weightDelta != null && <> ({m.weightDelta > 0 ? '+' : ''}{num(m.weightDelta)})</>}</>}
-              {prs.length > 0 && <> · {prs.length} recorde{prs.length > 1 ? 's' : ''}</>}
-            </p>
-            <ol className="space-y-2 border-l border-line-strong pl-4">
-              {[...others, ...(showAll ? prs : prs.slice(0, 4))].sort((a, b) => b.ts - a.ts).map((it, i) => (
-                <li key={i} className="relative">
-                  <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${it.kind === 'event' && it.ev.kind === 'injury' ? 'bg-injury' : DOT[it.kind]}`} />
-                  {(() => {
-                    const body = (
-                      <>
-                        <span className="block text-footnote">
-                          {it.kind === 'pr' ? <span aria-hidden>🏆 </span> : null}
-                          {it.kind === 'event' && it.ev.kind === 'injury' ? <span aria-hidden>🩹 </span> : null}
-                          {it.text}
-                        </span>
-                        {it.kind === 'event' && it.ev.kind === 'injury' && <span className="block text-caption text-injury">Lesão · {injuryDetail(it.ev)}</span>}
-                        <span className="block text-caption text-subtle">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
-                      </>
-                    )
-                    // Só recordes e marcos abrem algo; o resto é texto (o VoiceOver não anuncia como botão)
-                    if (it.kind !== 'pr' && it.kind !== 'event') return <div className="py-1">{body}</div>
-                    return (
-                      <button
-                        className="min-h-11 w-full text-left"
-                        onClick={() => {
-                          if (it.kind === 'pr') nav.openExercise(it.exerciseId)
-                          if (it.kind === 'event') setEditing(it.ev)
-                        }}
-                      >
-                        {body}
-                      </button>
-                    )
-                  })()}
-                </li>
-              ))}
-            </ol>
-            {prs.length > 4 && (
-              <button className="mt-1 min-h-11 text-footnote font-semibold text-accent-fg" onClick={() => setExpanded(showAll ? null : m.k)}>
-                {showAll ? 'Mostrar menos' : `Ver os ${prs.length} recordes`}
+          <section key={g.key} className="rounded-card bg-surface p-4 ring-1 ring-line">
+            <h2 className="font-bold">{g.title}</h2>
+            {g.subtitle && <p className="text-caption text-subtle">{g.subtitle}</p>}
+            <p className="mb-3 text-footnote text-muted">{groupLine(g)}</p>
+            {photos && g.photoDay != null && (filter === 'all' || filter === 'body') && (
+              <PhotoThumbs photos={photos} day={g.photoDay} onOpen={(pose) => setCompare({ day: g.photoDay!, pose })} />
+            )}
+            {list.length > 0 && (
+              <ol className="space-y-2 border-l border-line-strong pl-4">
+                {list.map((it) => {
+                  const action = open(it)
+                  const star = it.kind === 'pr' || it.milestone === 'load'
+                  const body = (
+                    <>
+                      <span className="block text-footnote">
+                        {star && <span aria-hidden>★ </span>}
+                        {it.kind === 'break' && <span aria-hidden>⏸ </span>}
+                        {it.text}
+                      </span>
+                      {it.detail && <span className={`block text-caption ${it.kind === 'injury' ? 'text-injury' : 'text-muted'}`}>{it.detail}</span>}
+                      <span className="block text-caption text-subtle">{new Date(it.ts).toLocaleDateString('pt-BR')}</span>
+                    </>
+                  )
+                  return (
+                    <li key={it.id} className="relative">
+                      <span aria-hidden className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${DOT[it.kind]}`} />
+                      {action ? (
+                        <button className="min-h-11 w-full text-left active:bg-fg/5" onClick={action}>{body}</button>
+                      ) : (
+                        <div className="py-1">{body}</div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+            {g.moreRecords.length > 0 && (
+              <button className="mt-1 min-h-11 text-footnote font-semibold text-accent-fg" onClick={() => toggle(g.key)}>
+                {showAll ? 'Mostrar só os principais' : `Ver todos os ${g.moreRecords.length + list.filter((i) => i.kind === 'pr' || i.milestone === 'load').length} recordes`}
               </button>
             )}
           </section>
         )
       })}
+
+      {groups.length > limit && (
+        <Button className="w-full" onClick={() => setLimit(limit + PAGE)}>
+          {by === 'month' ? 'Mostrar meses anteriores' : 'Mostrar fichas anteriores'}
+        </Button>
+      )}
+
+      {compare && photos && (
+        <PhotoCompareSheet photos={photos} days={photoDays} after={compare.day} pose={compare.pose} input={input} items={items} onClose={() => setCompare(null)} />
+      )}
 
       {editing && (
         <EventSheet
