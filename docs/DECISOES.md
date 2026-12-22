@@ -45,6 +45,25 @@ continua **GymApp**. Valores em `src/index.css`; estudo completo da força-taref
 | Ícone "anilha em três tempos": anilha cortada em 3 (a semana de 3 treinos), terço de cima em lima; cortes retos, sem anéis concêntricos | Original, legível a 60 pt, não lembra os anéis de Atividade da Apple. O ícone já instalado no iPhone não muda sozinho (`docs/IOS.md`) |
 | Endereço, banco, chaves `gymapp:*` e formato do backup não mudam | Trocar a cara não pode mexer nos dados |
 
+## Peso e medidas (21/12/2026, versão 0.5)
+
+Padrões escolhidos na 0.5 (padrão de 21/12/2026; o dono pode mudar depois).
+
+| Decisão | Por quê |
+|---|---|
+| O número principal do peso é a **tendência**: média móvel exponencial de 10% por dia que respeita o intervalo entre pesagens (1 − 0,9^dias) | Com 2–3 pesagens por semana a "média de 7 dias" pulava; a tendência tira o ruído de água e sal (J. Walker, *The Hacker's Diet*) |
+| Ritmo = reta (mínimos quadrados) das pesagens dos últimos 28 dias, em kg e % por semana; só com 4 pesagens cobrindo 10 dias | Menos que isso é ruído; o app diz quantas pesagens faltam |
+| Faixa clara no gráfico = tendência ± variação típica das pesagens dos últimos 14 dias (precisa de 3) | Mostra o "sobe e desce" normal sem área enganosa até o zero (linguagem D4) |
+| Meta em Ajustes › Corpo: ganhar 0,25 ou 0,5%/sem; perder 0,5, 0,75 ou 1%/sem; manter ±0,2%/sem; peso-alvo opcional. "No ritmo" = alvo × 0,5 a × 1,5; menos de 0,1%/sem para o lado errado conta como "devagar" | Iraki e outros (2019) para ganho; Helms e outros (2014) e Garthe e outros (2011) para perda |
+| "Confere?" (não bloqueia): peso > 3% longe da tendência, medida > 5% da última, % de gordura > 5 pontos. Fora da faixa (peso 20–400 kg, medidas e gordura com faixas próprias) não salva | Pega 8,2 no lugar de 82 sem impedir uma mudança real |
+| "Colar do Saúde" ignora datas e horas do texto copiado e prefere o número antes de "kg" | "20/12" virava 20 kg |
+| Cintura **na altura do umbigo**; braço **contraído**; lado direito; medir 2 vezes e usar a média; menos de 0,5 cm aparece como "=" | O umbigo é o ponto da fórmula da Marinha dos EUA (Hodgdon e Beckett, 1984) e fácil de achar sozinho; pontos dos membros pela ISAK |
+| % de gordura guarda só o **medido** (bioimpedância, adipômetro, DEXA, outro) e nunca mistura métodos no gráfico; a estimativa pela fita é calculada, não guardada | Aparelhos diferentes dão números diferentes |
+| Altura e sexo ficam em Ajustes (`settings`), uma vez só; sem IMC | Usados só na estimativa de gordura pela fita; IMC confunde músculo com gordura |
+| Excluir ou editar um registro do corpo pede confirmação (excluir) e guarda uma cópia interna antes | Regra das ações destrutivas |
+| Dois registros no mesmo dia continuam existindo (os gráficos usam a média do dia); "+ Registrar" abre o de hoje se já existir | Juntar registros poderia perder uma nota; Mesclar backup já criava esse caso |
+| O que vai para o Coach sobre o corpo não mudou nesta etapa | A frente do Coach muda isso depois, junto com as análises novas |
+
 ## Hospedagem (decidido em 15/12/2026)
 
 | Decisão | Por quê |

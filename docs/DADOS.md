@@ -13,10 +13,10 @@ AppState
 ├─ sessions[]       treinos finalizados: Session → blocks[] (BlockLog) → exercises[] (ExerciseLog) → sets[] (SetLog)
 ├─ active           treino em andamento (Session) ou null
 ├─ timer            timer rodando (endAt, total, tipo) ou null
-├─ settings         som, atalho GymTimer, meta semanal, colar do Saúde
+├─ settings         som, atalho GymTimer, meta semanal, colar do Saúde, altura, sexo, meta de peso
 ├─ meta             último backup, nome/início da ficha atual, relatórios dispensados
 ├─ library[]        biblioteca de exercícios (id estável, músculo, secundários, por lado)
-├─ body[]           peso e medidas
+├─ body[]           peso, medidas e % de gordura (um registro por dia, normalmente)
 ├─ events[]         marcos da Jornada
 └─ routines[]       versões antigas das fichas (mesociclos)
 ```
@@ -36,6 +36,8 @@ Pontos importantes:
 | 1 | 0.1, 0.2, 0.2.1 (antes v1, v2, v2.1) | `localStorage['gymapp:v1']`; `ExerciseLog.bumped` (carga já subida) | — |
 | 2 | P0, 0.3 (antes v3) | IndexedDB; `bumped` → `suggestApplied`; bloco `meta` | `v1toV2` |
 | 3 | 0.4.0 em diante (antes v4) | biblioteca, corpo, jornada, versões de fichas | `v2toV3` (monta a biblioteca a partir de fichas e histórico) |
+
+Exemplos do formato 3: `backup-formato3-app-v4.json` (0.4.0) e `backup-formato3-app-v0.4.2.json` (0.4.2, com 3 meses de peso e medidas).
 
 Versões do **banco** (Dexie, em `src/db/db.ts`), diferentes do formato acima:
 - `version(1)`: `kv`, `sessions`, `snapshots`, `quarantine`
@@ -84,6 +86,15 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
 - Campos opcionais acrescentados em dezembro de 2026 (formato continua 3): `Session.checkin`, `ExerciseLog.suggestion`,
   `TimelineEvent.kind/bodyPart/immobilized/clearedAt`, `LibraryExercise.pattern/ratio/compound`,
   `Meta.returnPlan`, `Meta.lastPhotoBackupAt`.
+- Campos opcionais da 0.5 (formato continua 3), corpo:
+  `BodyEntry.neck/shoulders/forearm/calf` (cm), `BodyEntry.bodyFat` (% medido) e `BodyEntry.bodyFatMethod`
+  (`bioimpedance` | `caliper` | `dexa` | `other`; ausente = `other`); `Settings.heightCm`, `Settings.sex` (`m` | `f`) e
+  `Settings.bodyGoal` (`{ kind: gain | maintain | lose, ratePct, targetWeight?, since }`). O exemplo
+  `backup-formato3-app-v0.4.2.json` (fictício, exportado com o código da 0.4.2) tem o corpo variado; o teste confere que
+  `body` sobrevive à importação e que um backup com os campos novos volta igual (JSON, banco e Mesclar).
+  `validateState` não valida o corpo por dentro (um registro estranho não pode mandar tudo para a quarentena): as contas de
+  `src/domain/body.ts` ignoram valores inválidos. Ao **Mesclar**, registros do corpo com id novo entram e `settings`
+  (altura, sexo, meta) fica o do iPhone; ao **Substituir**, vem do arquivo.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
 - Endereço e token do Coach (IA) ficam só no aparelho (`localStorage` `gymapp:coach`), fora do estado e do backup
   (JSON e ZIP): o formato dos dados não muda e o token nunca vai parar num arquivo. Ver `docs/COACH.md`.

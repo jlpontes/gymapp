@@ -7,7 +7,7 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 ## [Não lançado]
 
-Formato dos dados: continua **3**.
+Formato dos dados: continua **3** (só campos opcionais novos).
 
 - **Treinos por semana** (Progresso): as barras voltam a aparecer na cor do app. Elas saíam pretas por um erro de cor.
 - **Lixeira do exercício na ficha** (Rotina › Fichas): o primeiro toque só mostra "Remover?" (some sozinho em 4 segundos);
@@ -32,6 +32,19 @@ Formato dos dados: continua **3**.
 - **Ícone novo**: a "anilha em três tempos". O ícone que já está na Tela de Início **não muda sozinho**: para trocar,
   siga o passo a passo seguro em `docs/IOS.md` (backup antes; o ícone novo fica ao lado do antigo até você conferir).
   Não trocar também é opção: tudo dentro do app já muda com a atualização normal.
+- **Peso de hoje em 1 a 3 toques**: o campo mostra a última pesagem e os botões **−0,1** e **+0,1** partem dela.
+  Um número longe da tendência (ex.: 8,2 no lugar de 82) pede **"Confere?"** antes de salvar; fora de 20–400 kg não salva.
+- **"Colar do Saúde"** não confunde mais a data ("20/12") com o peso.
+- Cartão **Peso**: a **tendência** (sem o sobe e desce de água e sal) e o **ritmo por semana** em kg e %, com gráfico de
+  3 meses, 6 meses, 1 ano ou tudo e uma faixa clara com a variação normal. Com meta, mostra "No ritmo", "Devagar"…
+  e quantas semanas faltam para o peso-alvo.
+- **Ajustes › Corpo**: altura, sexo (só para a estimativa de gordura da próxima etapa) e **meta de peso**
+  (ganhar, manter ou perder, com o ritmo e o peso-alvo opcional).
+- **Medidas novas** (todas opcionais): pescoço, ombros, antebraço, panturrilha e **% de gordura** com o método
+  (bioimpedância, adipômetro, DEXA). Cada medida mostra a variação em ~8 semanas e abre um **gráfico** ao toque.
+- **Como medir**: onde passar a fita em cada medida (cintura **na altura do umbigo**), quando medir e as fontes.
+- "+ Registrar" abre o registro de hoje se ele já existir. **Excluir** um registro do corpo agora pede confirmação,
+  e excluir ou editar guarda antes uma cópia interna (Ajustes › Cópias automáticas).
 - Progresso › Painel: o cartão "Séries por músculo" virou **Músculos**: mapa do corpo (frente e costas) pintado
   pelas séries por semana de cada músculo, com filtros **Semana · Mês · Ano · Tudo**, a lista com o número e o nível
   em palavras (pouco, moderado, na faixa comum, acima) e o **equilíbrio** empurrar × puxar, superior × inferior
