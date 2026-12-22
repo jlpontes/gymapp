@@ -113,7 +113,7 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | Alvo para sair do estagnado = a meta da ficha na carga atual (a mesma de `metGoal`, que faz o motor sugerir +incremento) e a menor série nessa carga que supera a melhor marca desde a volta (padrão de 21/12/2026) | Nenhuma regra nova de progressão: só explica as que existem. Não é ordem de subir carga |
 | Sinal de fadiga só com RIR 0 ou 1 na última série: reps da última série ≥ 25% abaixo da 1ª (com a mesma carga; com 3+ treinos anteriores, 10 pontos acima do seu normal) ou total de reps caindo 3 treinos seguidos na mesma carga (padrão de 21/12/2026) | Queda de reps com reps sobrando é escolha, não fadiga. É só informação: não muda a sugestão |
 | Esforço: o RIR continua um só, depois da última série; o RPE é só outro jeito de mostrar (RPE = 10 − RIR; RIR 3+ = RPE ≤ 7), nada novo é guardado; "mais fácil/difícil" só compara 3+ treinos seguidos com a mesma carga (padrão de 21/12/2026) | Com outra carga o RIR não é comparável. Não muda o formato dos dados nem a decisão "RIR só depois da última série" |
-| Laranja (`warning`) também marca **atenção** (Estagnado, alvo, fadiga, treinos seguidos no limite), sempre com ícone ou texto; caindo também é atenção, nunca vermelho (decisão do dono, 22/12/2026) | O vermelho é só para apagar e erro |
+| Na tela do exercício, o laranja de **atenção** (decisão do dono de 22/12/2026) marca Estagnado, Caindo, o alvo, a fadiga e "no limite", sempre com ícone (◆, ▼) e texto; "Caindo" nunca é vermelho (padrão de 21/12/2026) | O vermelho é só para apagar e erro; cair força é aviso, não falha |
 
 ## Volume por músculo (21/12/2026, versão 0.5)
 
