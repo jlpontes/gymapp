@@ -29,6 +29,13 @@ export async function addPhoto(file: Blob, pose: Pose, date: number) {
   changed()
 }
 
+/** Corrige a data de uma foto (ex.: foto antiga). A data vai no manifesto do backup completo: o formato não muda. */
+export async function setPhotoDate(id: string, date: number, database: GymDB = db): Promise<boolean> {
+  const n = await database.photos.update(id, { date })
+  if (n) changed()
+  return n > 0
+}
+
 export async function deletePhoto(id: string) {
   await db.photos.delete(id)
   changed()

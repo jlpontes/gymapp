@@ -36,7 +36,9 @@ import {
   type MeasureKey,
 } from '../domain/body'
 import { PhotosCard } from './Photos'
-import { dateLabel, num } from '../lib/format'
+import { MeasureFigure } from './MeasureFigure'
+import { BodyAlertsCard, CompositionCard } from './CompositionCard'
+import { dateLabel, fromInputDate, num, toInputDate } from '../lib/format'
 import type { BodyEntry, BodyFatMethod } from '../types'
 
 const DAY = 86_400_000
@@ -427,15 +429,6 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
   )
 }
 
-const toInputDate = (ts: number) => {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-const fromInputDate = (s: string) => {
-  const [y, m, d] = s.split('-').map(Number)
-  return new Date(y, m - 1, d).getTime()
-}
-
 const changeText = (c: NonNullable<ReturnType<typeof measureChange>>, unit: string) => {
   if (c.diff == null || c.prevDate == null) return '1º registro'
   const weeks = Math.max(1, Math.round((c.lastDate - c.prevDate) / (7 * DAY)))
@@ -454,16 +447,19 @@ export function BodyPanel() {
   // variação de cada medida na comparação mais próxima de 8 semanas
   const rows = useMemo(() => {
     const out: { key: string; label: string; metric: MeasureKey | 'bodyFat'; method?: BodyFatMethod; unit: string; c: NonNullable<ReturnType<typeof measureChange>> }[] = []
-    for (const m of MEASURES) {
-      const c = measureChange(state.body, m.key, now, 56)
-      if (c) out.push({ key: m.key, label: m.label, metric: m.key, unit: 'cm', c })
-    }
     for (const f of BODY_FAT_METHODS) {
       const c = measureChange(state.body, 'bodyFat', now, 56, f.value)
       if (c) out.push({ key: `bf-${f.value}`, label: `Gordura (${f.label.toLowerCase()})`, metric: 'bodyFat', method: f.value, unit: '%', c })
     }
     return out
   }, [state.body, now])
+  // medidas da fita na ordem do formulário; as que faltam aparecem apagadas ("— medir")
+  const measures = useMemo(() => MEASURES.map((m) => ({ ...m, c: measureChange(state.body, m.key, now, 56) })), [state.body, now])
+  const measured = useMemo(() => new Set(measures.filter((m) => m.c).map((m) => m.key)), [measures])
+  const figureLabel = `Medidas no corpo: ${measures
+    .filter((m) => m.c)
+    .map((m) => `${m.label} ${num(r1(m.c!.last))} cm`)
+    .join('; ')}.`
 
   const openNew = () => {
     const ts = Date.now()
@@ -487,30 +483,71 @@ export function BodyPanel() {
             </button>
           </div>
         </div>
-        {rows.length === 0 ? (
+        {measured.size === 0 && rows.length === 0 ? (
           <EmptyState icon={IconRuler} title="Nenhuma medida ainda" className="!border-0 !px-2 !py-3">
             Com uma fita métrica, a cada 2 a 4 semanas, de manhã e antes de treinar. Veja em Como medir onde passar a fita e toque em + Registrar para anotar.
           </EmptyState>
         ) : (
-          <div className="-mx-1">
-            {rows.map((r) => (
-              <button
-                key={r.key}
-                onClick={() => setChart({ metric: r.metric, method: r.method })}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-footnote active:bg-fg/5"
-              >
-                <span className="min-w-0 truncate text-soft">{r.label}</span>{' '}
-                <span className="flex shrink-0 items-center gap-2 tabular-nums">
-                  <b>{num(r1(r.c.last))} {r.unit}</b>{' '}
-                  <span className="text-subtle">{changeText(r.c, r.unit)}</span>
-                  <IconChevron size={16} className="text-subtle" aria-hidden />
-                </span>
-              </button>
-            ))}
-            <p className="px-1 pt-1 text-caption text-subtle">Comparação com a medida mais próxima de 8 semanas antes. Toque para ver o gráfico.</p>
-          </div>
+          <>
+            {measured.size > 0 && (
+              <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-2">
+                <MeasureFigure measured={measured} label={figureLabel} />
+                <div className="-mr-1">
+                  {measures.map((m) =>
+                    m.c ? (
+                      <button
+                        key={m.key}
+                        onClick={() => setChart({ metric: m.key })}
+                        className="flex min-h-11 w-full items-center justify-between gap-1 rounded-control px-1 py-1 text-left text-footnote active:bg-fg/5"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-soft">{m.label}</span>{' '}
+                          <span className="block tabular-nums">
+                            <b>{num(r1(m.c.last))} cm</b> <span className="whitespace-nowrap text-subtle">{changeText(m.c, 'cm')}</span>
+                          </span>
+                        </span>
+                        <IconChevron size={16} className="shrink-0 text-subtle" aria-hidden />
+                      </button>
+                    ) : (
+                      <button
+                        key={m.key}
+                        onClick={openNew}
+                        className="flex min-h-11 w-full items-center justify-between gap-1 rounded-control px-1 text-left text-footnote text-subtle active:bg-fg/5"
+                      >
+                        <span className="min-w-0">{m.label} — medir</span>
+                      </button>
+                    ),
+                  )}
+                </div>
+              </div>
+            )}
+            {rows.length > 0 && (
+              <div className="-mx-1 border-t border-line pt-1">
+                {rows.map((r) => (
+                  <button
+                    key={r.key}
+                    onClick={() => setChart({ metric: r.metric, method: r.method })}
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-footnote active:bg-fg/5"
+                  >
+                    <span className="min-w-0 truncate text-soft">{r.label}</span>{' '}
+                    <span className="flex shrink-0 items-center gap-2 tabular-nums">
+                      <b>{num(r1(r.c.last))} {r.unit}</b>{' '}
+                      <span className="text-subtle">{changeText(r.c, r.unit)}</span>
+                      <IconChevron size={16} className="text-subtle" aria-hidden />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="px-1 pt-1 text-caption text-subtle">
+              Comparação com a medida mais próxima de 8 semanas antes. Toque para ver o gráfico. A figura mostra onde passar a fita; a forma do corpo não muda com os números.
+            </p>
+          </>
         )}
       </Card>
+
+      <CompositionCard onRegister={openNew} />
+      <BodyAlertsCard />
 
       <PhotosCard />
 

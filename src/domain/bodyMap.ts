@@ -1,4 +1,5 @@
 import type { Muscle } from '../types'
+import type { MeasureKey } from './body'
 
 /*
  * Desenho do mapa do corpo (frente e costas) em placas geométricas: desenho original da identidade visual 0.5
@@ -85,4 +86,21 @@ export const BODY_PLATES: BodyPlate[] = [
 export const BODY_DETAILS: Record<BodyView, string[]> = {
   front: ['M100,88 L100,127', 'M78,222 L88,280', 'M74,340 L78,385', 'M122,222 L112,280', 'M126,340 L122,385'],
   back: ['M78,264 L80,306', 'M76,334 L76,372', 'M48,96 L56,108', 'M122,264 L120,306', 'M124,334 L124,372', 'M152,96 L144,108'],
+}
+
+/**
+ * Onde a fita passa no desenho de frente (modo medidas do Corpo): linha horizontal na altura `y`, de `x1` a `x2`,
+ * nas coordenadas da vista (200 × 440). Tronco centrado no eixo; membros do lado direito do corpo (esquerda da tela),
+ * como no protocolo "Como medir". Só desenho: a forma do corpo nunca muda com as medidas.
+ */
+export const BODY_MEASURE_LINES: Record<MeasureKey, { y: number; x1: number; x2: number }> = {
+  neck: { y: 71, x1: 89, x2: 111 },
+  shoulders: { y: 100, x1: 42, x2: 158 },
+  chest: { y: 118, x1: 58, x2: 142 },
+  arm: { y: 142, x1: 37, x2: 58 },
+  waist: { y: 184, x1: 66, x2: 134 },
+  forearm: { y: 196, x1: 34, x2: 52 },
+  hip: { y: 226, x1: 60, x2: 140 },
+  thigh: { y: 262, x1: 61, x2: 94 },
+  calf: { y: 356, x1: 63, x2: 87 },
 }

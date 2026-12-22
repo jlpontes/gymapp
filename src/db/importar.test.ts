@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
 import { GymDB } from './db'
 import { addSnapshot, listSnapshots, loadAll, writeAll } from './repo'
-import { importPhotos, listPhotoIndex, photosForBackup } from './photos'
+import { importPhotos, listPhotoIndex, photosForBackup, setPhotoDate } from './photos'
 import { buildBackupZip, readBackupZip, ZIP_MANIFEST, type ZipPhoto } from '../lib/zip'
 import {
   applyImport,
@@ -88,6 +88,19 @@ describe('backup completo (ZIP)', () => {
     expect((await readBackupFile(blob(zipSync({ 'backup.json': strToU8(v4) })))).photos).toEqual([])
     const nested = zipSync({ 'GymApp/backup.json': strToU8(v4), '__MACOSX/GymApp/._backup.json': strToU8('x') })
     expect((await readBackupFile(blob(nested))).state.sessions).toHaveLength(5)
+  })
+
+  it('foto com a data corrigida volta igual pelo backup completo (a data vai no manifesto; formato continua 3)', async () => {
+    await importPhotos([photo('a', 10, 7), photo('b', 20, 8)], db)
+    const antiga = new Date(2026, 8, 14).getTime()
+    expect(await setPhotoDate('a', antiga, db)).toBe(true)
+    expect(await setPhotoDate('nao-existe', antiga, db)).toBe(false)
+    const z = readBackupZip(buildBackupZip(v4, await photosForBackup(db)))
+    const outro = new GymDB(`importar-${n++}`)
+    await importPhotos(z.photos, outro)
+    const datas = Object.fromEntries((await listPhotoIndex(outro)).map((p) => [p.id, p.date]))
+    expect(datas).toEqual({ a: antiga, b: 20 })
+    expect(Object.fromEntries((await listPhotoIndex(db)).map((p) => [p.id, p.date]))).toEqual(datas)
   })
 
   it('exporta do banco e devolve as fotos iguais', async () => {

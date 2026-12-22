@@ -67,3 +67,14 @@ export function shortPrescription(ex: Exercise): string {
       return `${ex.sets} × ${ex.duration}s`
   }
 }
+
+/** Data para `<input type="date">` (AAAA-MM-DD, hora local). */
+export const toInputDate = (ts: number) => {
+  const d = new Date(ts)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+/** Início do dia (hora local) de um valor de `<input type="date">`. */
+export const fromInputDate = (s: string) => {
+  const [y, m, d] = s.split('-').map(Number)
+  return new Date(y, m - 1, d).getTime()
+}

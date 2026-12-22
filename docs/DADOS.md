@@ -95,6 +95,12 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
   `validateState` não valida o corpo por dentro (um registro estranho não pode mandar tudo para a quarentena): as contas de
   `src/domain/body.ts` ignoram valores inválidos. Ao **Mesclar**, registros do corpo com id novo entram e `settings`
   (altura, sexo, meta) fica o do iPhone; ao **Substituir**, vem do arquivo.
+- Composição corporal (0.5): a % de gordura estimada pela fita, massa magra, FFMI, cintura ÷ altura e os avisos de
+  "O que mudou" são **calculados** a cada vez (`src/domain/composition.ts`) e nunca guardados: não existe método
+  `navy` em `bodyFatMethod`. Nenhum campo novo.
+- Fotos: a **data** de uma foto pode ser escolhida ao adicionar e corrigida depois (`setPhotoDate` em `src/db/photos.ts`).
+  É o mesmo campo `date` de sempre, que já vai no `fotos/manifesto.json` do backup completo; o teste confere que uma
+  foto com a data corrigida volta igual pelo ZIP. Formato dos dados e do manifesto continuam iguais.
 - Modelos e rotinas (0.5) **não acrescentam campo nenhum**: duplicar uma ficha, copiar um exercício ou trazer um treino
   de uma versão antiga cria `Workout`/`Block` comuns com **id novo** (ficha e bloco), mas os exercícios mantêm o **id da
   biblioteca**, então o histórico, os recordes e as sugestões continuam valendo (contas em `src/domain/routine.ts`).
