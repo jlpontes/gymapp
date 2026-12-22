@@ -44,7 +44,7 @@ export function LibraryPicker({
   const shown = new Set(similar?.list.map((e) => e.id))
   const groups = MUSCLES.map((m) => ({ m, items: items.filter((e) => e.muscle === m && !shown.has(e.id)) })).filter((g) => g.items.length)
   const row = (e: LibraryExercise) => (
-    <button key={e.id} onClick={() => onPick(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left active:bg-white/5">
+    <button key={e.id} onClick={() => onPick(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left active:bg-fg/5">
       <span className="font-semibold">{e.name}</span>
       <span className="shrink-0 text-caption text-subtle">{EQUIPMENT_LABEL[e.equipment]}</span>
     </button>

@@ -113,7 +113,7 @@ function Versions() {
           <SectionTitle>Anteriores</SectionTitle>
           <ListGroup>
             {[...state.routines].reverse().map((v) => (
-              <button key={v.id} onClick={() => setViewing(v)} className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2.5 text-left active:bg-white/5">
+              <button key={v.id} onClick={() => setViewing(v)} className="flex min-h-14 w-full items-center justify-between gap-2 px-4 py-2.5 text-left active:bg-fg/5">
                 <span>
                   <span className="block font-semibold">{v.name}</span>
                   <span className="block text-caption text-subtle">{dateLabel(v.startedAt)} → {dateLabel(v.endedAt)} · {sessionsIn(v.startedAt, v.endedAt)} treinos</span>

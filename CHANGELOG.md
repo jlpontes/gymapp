@@ -7,7 +7,19 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 ## [Não lançado]
 
-Nada ainda.
+Formato dos dados: continua **3**.
+
+- **Cara nova (identidade visual 0.5, parte 1)**: paleta "Giz e Lima" (grafite, texto cor de giz e verde-lima para ação
+  e "feito"), cantos mais redondos e concêntricos, e uma fonte própria nos títulos e números (funciona sem internet).
+  Os números têm largura fixa no app inteiro: carga, reps e timer não "pulam" ao mudar.
+- **Uma cor, um significado**: o laranja fica só para o descanso; a opção escolhida (abas, filtros, check-in, nota do
+  exercício, músculos) agora é cinza-claro com contorno, não mais amarelo; dor e lesão têm cor própria; o vermelho fica
+  só para apagar e erro.
+- Barra de abas flutuante ("ilha") com a aba ativa marcada por um traço verde-lima. Interruptores iguais em todo o app.
+- Botão de apagar pressionado com texto legível (antes o contraste caía para 3,76:1).
+- **Ícone novo**: a "anilha em três tempos". O ícone que já está na Tela de Início **não muda sozinho**: para trocar,
+  siga o passo a passo seguro em `docs/IOS.md` (backup antes; o ícone novo fica ao lado do antigo até você conferir).
+  Não trocar também é opção: tudo dentro do app já muda com a atualização normal.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Adversity, BodyPart, DayCheckIn } from '../types'
 import { ADVERSITY_INFO, ADVERSITY_ORDER, BODY_PARTS, BODY_PART_LABEL, dayPlan, pct } from '../domain/dayState'
 import { NumField, Sheet } from './ui'
+import { CHOSEN, UNCHOSEN } from './tones'
 
 /**
  * "Como você está hoje?" — check-in opcional antes do treino (docs/ESTADO-DO-DIA.md).
@@ -48,7 +49,7 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
               aria-pressed={on}
               onClick={() => toggle(a)}
               className={`min-h-12 rounded-control px-3 text-left text-footnote font-semibold leading-tight ${
-                on ? 'bg-warning text-black' : 'bg-surface-2 text-neutral-200 active:bg-surface-3'
+                on ? CHOSEN : UNCHOSEN
               }`}
             >
               {ADVERSITY_INFO[a].label}
@@ -67,7 +68,7 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
                 aria-pressed={painPart === p}
                 onClick={() => setPainPart(painPart === p ? undefined : p)}
                 className={`min-h-11 rounded-control px-2 text-footnote font-semibold ${
-                  painPart === p ? 'bg-warning text-black' : 'bg-surface-2 text-neutral-200 active:bg-surface-3'
+                  painPart === p ? CHOSEN : UNCHOSEN
                 }`}
               >
                 {BODY_PART_LABEL[p]}
@@ -91,7 +92,7 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
           onChange={(e) => setNote(e.target.value)}
           placeholder="opcional"
           enterKeyHint="done"
-          className="h-12 min-w-0 rounded-control bg-black px-3 text-white ring-1 ring-white/20 outline-none placeholder:text-subtle focus:ring-2 focus:ring-accent"
+          className="h-12 min-w-0 rounded-control bg-field px-3 text-fg ring-1 ring-fg/20 outline-none placeholder:text-subtle focus:ring-2 focus:ring-accent"
         />
       </div>
 
@@ -117,7 +118,7 @@ export function CheckInSheet({ onStart, onClose }: { onStart: (checkin: DayCheck
         </p>
         <button
           onClick={start}
-          className="min-h-12 w-full rounded-control bg-accent px-4 text-lg font-bold text-black active:bg-accent-press"
+          className="min-h-12 w-full rounded-control bg-accent px-4 text-lg font-bold text-on-accent active:bg-accent-press"
         >
           {empty ? 'Estou bem · começar' : adjusts ? 'Começar com ajuste' : 'Salvar e começar'}
         </button>

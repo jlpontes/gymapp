@@ -3,6 +3,7 @@ import { useNow } from '../lib/useNow'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { PageHeader } from '../components/PageHeader'
+import { IconAnilha } from '../components/icons'
 import { ReportCard } from '../components/ReportCard'
 import { QuickWeight } from '../components/BodyPanel'
 import { inRange, monthStart, monthlyReport, weekStart, weeklyReport } from '../domain/analytics'
@@ -64,9 +65,9 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   return (
     <div className="space-y-5 pb-6">
       <div>
-        <PageHeader title={<>Gym<span className="text-accent-fg">App</span></>} settings />
+        <PageHeader title={<span className="inline-flex items-center gap-2"><IconAnilha size={26} top="var(--color-accent)" className="shrink-0 text-fg" />GymApp</span>} settings />
         <p className="text-footnote text-muted">
-          Esta semana: <b className={weekCount >= state.settings.weeklyGoal ? 'text-accent-fg' : 'text-white'}>{weekCount}</b> de {state.settings.weeklyGoal} treinos
+          Esta semana: <b className={weekCount >= state.settings.weeklyGoal ? 'text-accent-fg' : 'text-fg'}>{weekCount}</b> de {state.settings.weeklyGoal} treinos
         </p>
       </div>
 
@@ -77,7 +78,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
       {next && (
         <Card className="ring-accent/40">
           <p className="text-caption font-bold uppercase tracking-wider text-accent-fg">Próximo treino</p>
-          <h2 className="mt-1 text-2xl font-bold">{next.name}</h2>
+          <h2 className="mt-1 font-display text-2xl font-extrabold">{next.name}</h2>
           <div className="mt-4">
             <WorkoutPreview workout={next} />
           </div>

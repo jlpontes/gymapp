@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { TextSizeSetting } from '../components/TextSizeSetting'
 import { useStore } from '../store'
-import { Button, Card, Field, NumField, Segmented } from '../components/ui'
+import { Button, Card, Field, NumField, Segmented, Switch } from '../components/ui'
 import { PageHeader } from '../components/PageHeader'
 import { useNav } from '../nav'
 import { buildLibrary } from '../domain/library'
@@ -12,14 +12,7 @@ import { SoundModeSetting } from '../components/SoundModeSetting'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-12 w-full items-center justify-between gap-3 text-left">
-      <span>{label}</span>
-      <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-surface-3'}`}>
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
-      </span>
-    </button>
-  )
+  return <Switch on={on} onChange={onChange}>{label}</Switch>
 }
 
 export function Settings() {

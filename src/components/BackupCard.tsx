@@ -117,7 +117,7 @@ export function BackupCard() {
       </div>
 
       {confirmEmpty && (
-        <div role="alert" className="space-y-2 rounded-control bg-black p-3 text-footnote ring-1 ring-warning/40">
+        <div role="alert" className="space-y-2 rounded-control bg-field p-3 text-footnote ring-1 ring-warning/40">
           <p className="font-semibold text-warning-fg">Esta cópia do app não tem nenhum treino.</p>
           <p className="text-soft">
             Se você treina pelo ícone da Tela de Início, abra o app por lá e faça o backup de lá: no iPhone, o Safari e o
@@ -159,7 +159,7 @@ export function BackupCard() {
         }}
       />
       {incoming && (
-        <div className="space-y-3 rounded-control bg-black p-3 ring-1 ring-warning/40">
+        <div className="space-y-3 rounded-control bg-field p-3 ring-1 ring-warning/40">
           <p className="text-footnote">
             <b>Arquivo{incoming.kind === 'zip' ? ' (backup completo)' : ''}:</b> {summary(incoming.state)}
             {incoming.kind === 'zip' && ` · ${fotos(incoming.photos.length)}`}

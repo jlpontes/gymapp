@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { Button, Field, Segmented, Sheet } from './ui'
+import { Button, Field, Segmented, Sheet, Switch } from './ui'
+import { CHOSEN, UNCHOSEN } from './tones'
 import { prEvents } from '../domain/signals'
 import { finishedSessions } from '../lib/progress'
 import { usePhotos } from '../db/photos'
@@ -31,10 +32,10 @@ const injuryDetail = (ev: TimelineEvent) =>
 
 const DOT: Record<Item['kind'], string> = {
   pr: 'bg-accent',
-  routine: 'bg-warning',
+  routine: 'bg-soft',
   event: 'bg-info',
-  photo: 'bg-fuchsia-400',
-  first: 'bg-white',
+  photo: 'bg-photo',
+  first: 'bg-fg',
 }
 
 /** Progresso › Linha do tempo: recordes, fichas, peso médio, fotos e marcos. */
@@ -109,10 +110,10 @@ export function TimelinePanel() {
               {m.weight != null && <> · peso médio {num(m.weight)} kg{m.weightDelta != null && <> ({m.weightDelta > 0 ? '+' : ''}{num(m.weightDelta)})</>}</>}
               {prs.length > 0 && <> · {prs.length} recorde{prs.length > 1 ? 's' : ''}</>}
             </p>
-            <ol className="space-y-2 border-l border-white/10 pl-4">
+            <ol className="space-y-2 border-l border-line-strong pl-4">
               {[...others, ...(showAll ? prs : prs.slice(0, 4))].sort((a, b) => b.ts - a.ts).map((it, i) => (
                 <li key={i} className="relative">
-                  <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${it.kind === 'event' && it.ev.kind === 'injury' ? 'bg-rose-400' : DOT[it.kind]}`} />
+                  <span className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full ${it.kind === 'event' && it.ev.kind === 'injury' ? 'bg-injury' : DOT[it.kind]}`} />
                   {(() => {
                     const body = (
                       <>
@@ -121,7 +122,7 @@ export function TimelinePanel() {
                           {it.kind === 'event' && it.ev.kind === 'injury' ? <span aria-hidden>🩹 </span> : null}
                           {it.text}
                         </span>
-                        {it.kind === 'event' && it.ev.kind === 'injury' && <span className="block text-caption text-rose-300">Lesão · {injuryDetail(it.ev)}</span>}
+                        {it.kind === 'event' && it.ev.kind === 'injury' && <span className="block text-caption text-injury">Lesão · {injuryDetail(it.ev)}</span>}
                         <span className="block text-caption text-subtle">{dateLabel(it.ts)}{it.kind === 'event' && it.note ? ` · ${it.note}` : ''}</span>
                       </>
                     )
@@ -223,24 +224,16 @@ function EventSheet({ ev, exists, onClose, onSave, onDelete }: { ev: TimelineEve
                     key={p}
                     aria-pressed={e.bodyPart === p}
                     onClick={() => setE({ ...e, bodyPart: p })}
-                    className={`min-h-11 rounded-control px-1 text-footnote font-semibold ${e.bodyPart === p ? 'bg-rose-400 text-black' : 'bg-surface-2 text-soft'}`}
+                    className={`min-h-11 rounded-control px-1 text-footnote font-semibold ${e.bodyPart === p ? CHOSEN : UNCHOSEN}`}
                   >
                     {BODY_PART_LABEL[p]}
                   </button>
                 ))}
               </div>
             </div>
-            <button
-              role="switch"
-              aria-checked={!!e.immobilized}
-              onClick={() => setE({ ...e, immobilized: !e.immobilized || undefined })}
-              className="flex min-h-12 w-full items-center justify-between rounded-control bg-surface-2 px-3 text-left text-base"
-            >
-              <span>Imobilizado (gesso, tala)</span>
-              <span aria-hidden className={`flex h-7 w-12 items-center rounded-full p-0.5 ${e.immobilized ? 'justify-end bg-rose-400' : 'justify-start bg-neutral-600'}`}>
-                <span className="h-6 w-6 rounded-full bg-white" />
-              </span>
-            </button>
+            <Switch on={!!e.immobilized} onChange={(v) => setE({ ...e, immobilized: v || undefined })} className="rounded-control bg-surface-2 px-3 text-base">
+              Imobilizado (gesso, tala)
+            </Switch>
             <Field label="Liberado para treinar em" hint="Pode deixar em branco e preencher depois.">
               <input
                 type="date"

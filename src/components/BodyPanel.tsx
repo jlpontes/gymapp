@@ -221,7 +221,7 @@ export function BodyPanel() {
           <SectionTitle>Registros</SectionTitle>
           <ListGroup>
             {entries.slice(0, 60).map((e) => (
-              <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2 text-left active:bg-white/5">
+              <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2 text-left active:bg-fg/5">
                 <span className="shrink-0 text-footnote text-muted">{dateLabel(e.date)}</span>
                 <span className="min-w-0 truncate text-footnote">
                   {e.weight != null && <b>{num(e.weight)} kg</b>}

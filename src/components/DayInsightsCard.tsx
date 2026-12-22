@@ -35,7 +35,7 @@ export function DayInsightsCard() {
                 const what = v === 0 ? 'praticamente igual' : `${v}% ${i.diff! < 0 ? 'menor' : 'maior'}`
                 return (
                   <li key={i.key} className="text-footnote">
-                    Nos dias de <b className="text-white">{dayKeyShort(i.key)}</b>, seu desempenho foi <b className={tone}>{what}</b>
+                    Nos dias de <b className="text-fg">{dayKeyShort(i.key)}</b>, seu desempenho foi <b className={tone}>{what}</b>
                     <span className="text-subtle"> ({i.n} treinos)</span>
                   </li>
                 )
