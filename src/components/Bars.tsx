@@ -63,7 +63,7 @@ export function Bars({
         return (
           <g key={i}>
             {current && (
-              <rect x={pad.l + i * bw + bw * 0.18} y={y(ref)} width={bw * 0.64} height={base - y(ref)} rx="3" fill="none" stroke="var(--color-accent)99" strokeDasharray="3 3" />
+              <rect x={pad.l + i * bw + bw * 0.18} y={y(ref)} width={bw * 0.64} height={base - y(ref)} rx="3" fill="none" stroke="var(--color-accent)" strokeOpacity={0.6} strokeDasharray="3 3" />
             )}
             <rect
               x={pad.l + i * bw + bw * 0.18}
@@ -71,7 +71,9 @@ export function Bars({
               width={bw * 0.64}
               height={Math.max(0, base - y(v))}
               rx="3"
-              fill={current ? 'var(--color-accent)' : 'var(--color-accent)99'}
+              /* semanas passadas: a mesma cor, 60% opaca ("var(...)99" não é cor válida e o SVG pintava de preto) */
+              fill="var(--color-accent)"
+              fillOpacity={current ? 1 : 0.6}
             />
             {marks[i] !== 'paused' && (
               <text x={cx} y={y(v) - 3} textAnchor="middle" fontSize="10" fill="#a3a3a3">{v}</text>

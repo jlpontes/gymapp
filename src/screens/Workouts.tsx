@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../store'
 import { Button, Card, EmptyState, Field, NumField, Sheet } from '../components/ui'
 import { IconBack, IconDumbbell, IconTrash } from '../components/icons'
@@ -62,14 +62,31 @@ export function Workouts() {
 }
 
 function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => void }) {
-  const { update } = useStore()
+  const { update, checkpoint } = useStore()
   const [exEdit, setExEdit] = useState<{ bi: number; ei: number } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // Lixeira do bloco: o 1º toque arma ("Remover?") por 4 s; só o 2º remove
+  const [armed, setArmed] = useState<string | null>(null)
+  useEffect(() => {
+    if (!armed) return
+    const t = window.setTimeout(() => setArmed(null), 4000)
+    return () => clearTimeout(t)
+  }, [armed])
   const w = (fn: (w: Workout) => void) =>
     update((d) => {
       const x = d.workouts.find((x) => x.id === workout.id)
       if (x) fn(x)
     })
+  const removeBlock = async (blockId: string, label: string) => {
+    setArmed(null)
+    await checkpoint(`Antes de remover “${label}” do ${workout.name}`)
+    w((x) => { x.blocks = x.blocks.filter((b) => b.id !== blockId) })
+  }
+  const deleteWorkout = async () => {
+    await checkpoint(`Antes de excluir “${workout.name}”`)
+    update((d) => { d.workouts = d.workouts.filter((x) => x.id !== workout.id) })
+    onBack()
+  }
 
   return (
     <div className="space-y-4 pb-32">
@@ -88,7 +105,10 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
         label={(b) => b.exercises.map((e) => e.name || 'Sem nome').join(' + ')}
         onMove={(from, to) => w((x) => moveItem(x.blocks, from, to))}
       >
-      {(b, bi, handle) => (
+      {(b, bi, handle) => {
+        const blockName = b.exercises.map((e) => e.name || 'Sem nome').join(' + ')
+        const isArmed = armed === b.id
+        return (
         <Card className={`space-y-3 ${b.exercises.length > 1 ? 'ring-warning/30' : ''}`}>
           {b.exercises.map((e, ei) => (
             <button key={e.id} onClick={() => setExEdit({ bi, ei })} className="block w-full rounded-xl bg-surface-2/60 p-3 text-left active:bg-surface-2">
@@ -105,8 +125,12 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             <NumField label="Descanso em segundos" value={b.rest} decimal={false} onChange={(v) => w((x) => { x.blocks[bi].rest = v ?? 0 })} className="!h-11 w-20 text-base" />
             <span className="text-footnote text-muted">s</span>
             <div className="flex-1" />
-            <button className={`${iconBtn} text-danger-fg`} aria-label="Remover exercício da ficha" onClick={() => w((x) => { x.blocks.splice(bi, 1) })}>
-              <IconTrash size={20} className="mx-auto" />
+            <button
+              className={isArmed ? 'h-11 shrink-0 rounded-control bg-danger px-3 font-semibold text-white' : `${iconBtn} text-danger-fg`}
+              aria-label={isArmed ? `Remover? Toque de novo para tirar ${blockName} da ficha` : 'Remover exercício da ficha'}
+              onClick={() => (isArmed ? void removeBlock(b.id, blockName) : setArmed(b.id))}
+            >
+              {isArmed ? 'Remover?' : <IconTrash size={20} className="mx-auto" />}
             </button>
           </div>
           <div className="flex flex-wrap gap-2 text-footnote">
@@ -134,7 +158,8 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             </button>
           </div>
         </Card>
-      )}
+        )
+      }}
       </SortableList>
 
       <Button
@@ -151,7 +176,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
       {!confirmDelete ? (
         <button className="min-h-11 w-full py-3 text-footnote text-danger-fg" onClick={() => setConfirmDelete(true)}>Excluir este treino</button>
       ) : (
-        <Button variant="danger" className="w-full" onClick={() => { update((d) => { d.workouts = d.workouts.filter((x) => x.id !== workout.id) }); onBack() }}>
+        <Button variant="danger" className="w-full" onClick={() => void deleteWorkout()}>
           Confirmar exclusão (o histórico é mantido)
         </Button>
       )}
