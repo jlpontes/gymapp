@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { COACH_ANALYSIS, fixture, mockCoach, openApp, presetCoach, restoreSampleBackup, skipTimer } from './helpers.ts'
+import { COACH_ANALYSIS, fakePush, fixture, mockCoach, mockTimer, openApp, presetCoach, restoreSampleBackup, skipTimer } from './helpers.ts'
 
 /**
  * Revisão de acessibilidade automática:
@@ -194,6 +194,42 @@ for (const scale of [null, '1.3']) {
     await expect(page.getByRole('alert')).toBeVisible()
     await audit(page, 'Coach · erro')
     if (scale) await fitsWidth(page, 'Coach · erro')
+  })
+}
+
+/** Aviso com o app fechado (Ajustes › Timer): sem Coach, ligado, com falha e testado. Também com texto em 130%. */
+for (const scale of [null, '1.3']) {
+  test(`Aviso com o app fechado${scale ? ' com texto em 130%' : ''}: Ajustes passa na revisão`, async ({ page }) => {
+    if (scale) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await fakePush(page)
+    let mode: 'ok' | 'abort' = 'ok'
+    await mockTimer(page, () => mode)
+    await openApp(page)
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    const aviso = page.getByRole('switch', { name: 'Aviso com o app fechado' })
+    await aviso.click()
+    await expect(page.getByText('Configure o Coach (IA), mais abaixo nesta tela, e ligue de novo.')).toBeVisible()
+    await audit(page, 'Ajustes · aviso sem Coach')
+    if (scale) await fitsWidth(page, 'Ajustes · aviso sem Coach')
+
+    await page.evaluate(({ url, token }) => {
+      localStorage.setItem('gymapp:coach', JSON.stringify({ url, token }))
+      window.dispatchEvent(new Event('gymapp:coach-config'))
+    }, { url: 'https://coach.exemplo.dev', token: 'token-de-teste-e2e-1234567890abcdef' })
+    await aviso.click()
+    await expect(aviso).toHaveAttribute('aria-checked', 'true')
+    mode = 'abort'
+    await page.getByRole('button', { name: 'Testar aviso (10 s)' }).click()
+    await expect(page.getByText('Não foi possível falar com o Coach. Confira a internet e tente de novo.')).toBeVisible()
+    // a falha discreta aparece com a última tentativa do treino (simulada aqui)
+    await page.evaluate(() => {
+      const cfg = JSON.parse(localStorage.getItem('gymapp:aviso-fechado')!)
+      localStorage.setItem('gymapp:aviso-fechado', JSON.stringify({ ...cfg, falhouEm: Date.now() }))
+      window.dispatchEvent(new Event('gymapp:aviso-fechado'))
+    })
+    await expect(page.getByText(/A última tentativa de marcar o aviso não deu certo/)).toBeVisible()
+    await audit(page, 'Ajustes · aviso ligado, com falha')
+    if (scale) await fitsWidth(page, 'Ajustes · aviso ligado, com falha')
   })
 }
 
