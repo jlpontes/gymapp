@@ -3,22 +3,13 @@ import { finishedSessions, setReps } from '../lib/progress'
 import { MUSCLES } from './muscles'
 import { trainingBreaks, type TrainingBreak } from './breaks'
 import { BREAK_DAYS, comebacks, compare, entriesFor, prEvents, progressState, type PrEvent, type ProgressState, type Signal } from './signals'
+import { dayStart, monthStart, weekStart } from './dates'
+import { muscleSets } from './volume'
+
+// weekStart e monthStart moraram aqui até a 0.4.2; continuam saindo daqui para quem já importa
+export { monthStart, weekStart }
 
 const DAY = 86_400_000
-
-/** Segunda-feira 00:00 da semana do timestamp (hora local). */
-export function weekStart(ts: number): number {
-  const d = new Date(ts)
-  d.setHours(0, 0, 0, 0)
-  const dow = (d.getDay() + 6) % 7
-  d.setDate(d.getDate() - dow)
-  return d.getTime()
-}
-
-export function monthStart(ts: number): number {
-  const d = new Date(ts)
-  return new Date(d.getFullYear(), d.getMonth(), 1).getTime()
-}
 
 export function inRange(sessions: Session[], from: number, to: number) {
   return finishedSessions(sessions).filter((s) => s.startedAt >= from && s.startedAt < to)
@@ -48,29 +39,12 @@ export function weeklyCounts(sessions: Session[], weeks = 12, now = Date.now()):
 }
 
 /**
- * Séries por grupo muscular. Regra: cada série válida conta 1 para o músculo principal
- * e 0,5 para os secundários. Myo-Reps: ativação = 1, cada 2 mini-séries = 1.
- * Aquecimento não conta.
+ * Séries por grupo muscular: 1 para o músculo principal e 0,5 para os secundários.
+ * Quanto cada execução vale segue a regra única `countSets` (src/domain/volume.ts).
  */
 export function setsPerMuscle(sessions: Session[], library: LibraryExercise[]): Record<Muscle, number> {
-  const lib = new Map(library.map((e) => [e.id, e]))
-  const out = Object.fromEntries(MUSCLES.map((m) => [m, 0])) as Record<Muscle, number>
-  for (const s of sessions)
-    for (const b of s.blocks) {
-      if (b.warmup) continue
-      for (const e of b.exercises) {
-        const info = lib.get(e.exerciseId)
-        if (!info || e.def.type === 'isometric') continue
-        let n = 0
-        if (e.def.type === 'myo') {
-          const [act, ...minis] = e.sets
-          n = (act?.done ? 1 : 0) + minis.filter((x) => x.done).length / 2
-        } else n = e.sets.filter((x) => x.done).length
-        out[info.muscle] += n
-        for (const m of info.secondary) out[m] += n / 2
-      }
-    }
-  return out
+  const sets = muscleSets(sessions, library)
+  return Object.fromEntries(MUSCLES.map((m) => [m, sets[m].total])) as Record<Muscle, number>
 }
 
 /**
@@ -87,12 +61,6 @@ export function consistency(sessions: Session[], weeklyGoal: number, days: numbe
   const planned = Math.max(1, Math.round((weeklyGoal * effectiveDays) / 7))
   const pausedDays = overlapDays(trainingBreaks(sessions, now, BREAK_DAYS), from, now)
   return { done, planned, pct: Math.min(100, Math.round((done / planned) * 100)), from, days: effectiveDays, clipped: from !== windowStart, pausedDays }
-}
-
-function dayStart(ts: number): number {
-  const d = new Date(ts)
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
 }
 
 /** Dias de afastamento dentro do período [from, to). */
@@ -164,8 +132,11 @@ export interface ReportOptions {
   period?: Report['period']
 }
 
-/** Séries válidas de trabalho (sem aquecimento). Cada mini-série do Myo conta como uma. */
-function countSets(sessions: Session[]) {
+/**
+ * Séries MARCADAS (caixinhas) e reps do relatório, sem aquecimento: cada mini-série do Myo conta como uma.
+ * Não é o volume por músculo (esse segue `countSets` em src/domain/volume.ts).
+ */
+function markedSetsAndReps(sessions: Session[]) {
   let sets = 0
   let reps = 0
   for (const s of sessions)
@@ -185,7 +156,7 @@ export function buildReport(all: Session[], library: LibraryExercise[], from: nu
   const now = opts.now ?? to
   const cur = inRange(all, from, to)
   const prev = inRange(all, prevFrom, from)
-  const { sets, reps } = countSets(cur)
+  const { sets, reps } = markedSetsAndReps(cur)
   const prs: PrEvent[] = []
   let best: Report['best']
   let worst: Report['worst']

@@ -79,6 +79,23 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | RIR pode ser marcado junto com o último toque do exercício; o bloco só avança depois do RIR | Um toque a menos e o RIR nunca some antes de ser anotado |
 | Estagnação recomeça depois de 14+ dias sem o exercício ou de lesão registrada; "voltando" dura até 8 sessões ou até igualar o recorde | Queda depois de pausa é esperada, não regressão |
 
+## Volume por músculo (21/12/2026, versão 0.5)
+
+Padrões de 21/12/2026 escolhidos pela coordenação da força-tarefa 0.5 (o dono pode mudar depois).
+
+| Decisão | Por quê |
+|---|---|
+| Uma regra só para contar séries de volume: `countSets` em `src/domain/volume.ts`, usada pelo painel, mapa, relatórios (por músculo) e Coach | Antes a conta existia em mais de um lugar; agora um número igual em toda tela |
+| Tradicional e Cluster: 1 por série marcada. Série de Cluster incompleta (miniblocos tocados, série não fechada) continua não contando | Mantém a regra "só séries válidas (marcadas)". Padrão de 21/12/2026 |
+| Myo-Reps: ativação = 1 e cada 2 mini-séries = 1; isometria e aquecimento = 0 | Como já era. Isometria progride por tempo e não tem equivalência com série |
+| Músculo principal = 1 série, secundário = 0,5 | Contagem "fracionada", a que melhor previu hipertrofia na meta-regressão de Pelland e outros (dose-resposta) |
+| Faixas de séries por semana: < 6 pouco · 6–9 moderado · 10–20 faixa comum · > 20 acima da faixa comum | Mesmos números da base do Coach (`gymcoach/conhecimento/volume-semanal.md`; Schoenfeld 2017, Baz-Valle 2022). Descrevem quantidade, não são meta |
+| Mapa do corpo pintado por faixas FIXAS (6 cores: 0 · < 6 · 6–9 · 10–14 · 15–20 · > 20), nunca relativo ao músculo mais treinado; "> 20" é listrado | Compara períodos sem o mapa mentir. A faixa comum ganha 2 cores; cada cor cabe num nível. Padrão de 21/12/2026 |
+| Mapa nunca sozinho: sempre com a lista de números e o nível em texto; o vermelho não é usado | Não depender de cor (daltonismo, VoiceOver). Músculo sem séries pode ser escolha, não falha |
+| Ombro é um músculo só (sem dividir anterior/lateral/posterior) | Dividir mudaria o formato dos dados. Padrão de 21/12/2026 |
+| Períodos: Semana = últimos 7 dias; Mês/Ano/Tudo = média das semanas completas (segunda a domingo) com treino | Na segunda-feira a Semana ainda mostra o treino de sábado; nas médias, a semana em andamento e as semanas paradas não puxam o número para baixo, e a média bate com as barras do detalhe |
+| Equilíbrio (empurrar × puxar, superior × inferior, frente × trás) só com séries diretas e sem alerta | Não existe proporção ideal comprovada. Ombro vai para "trás" só em exercício de puxar (crucifixo inverso, face pull) |
+
 ## Técnica
 
 | Decisão | Por quê |

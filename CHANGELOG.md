@@ -32,6 +32,14 @@ Formato dos dados: continua **3**.
 - **Ícone novo**: a "anilha em três tempos". O ícone que já está na Tela de Início **não muda sozinho**: para trocar,
   siga o passo a passo seguro em `docs/IOS.md` (backup antes; o ícone novo fica ao lado do antigo até você conferir).
   Não trocar também é opção: tudo dentro do app já muda com a atualização normal.
+- Progresso › Painel: o cartão "Séries por músculo" virou **Músculos**: mapa do corpo (frente e costas) pintado
+  pelas séries por semana de cada músculo, com filtros **Semana · Mês · Ano · Tudo**, a lista com o número e o nível
+  em palavras (pouco, moderado, na faixa comum, acima) e o **equilíbrio** empurrar × puxar, superior × inferior
+  e frente × trás. As cores seguem faixas fixas (0 · < 6 · 6–9 · 10–14 · 15–20 · > 20 séries por semana).
+- Tocar num músculo do desenho destaca o músculo; tocar na linha abre o **detalhe**: as últimas 12 semanas em barras
+  sobre a faixa de 10 a 20 séries, quais exercícios dão o volume (toque abre o exercício), quantos dias por semana
+  e o último treino.
+- Uma regra só para contar séries em todo o app (painel, relatórios e Coach). Os números de antes não mudam.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 
