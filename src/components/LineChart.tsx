@@ -92,7 +92,7 @@ export function LineChart({
         </g>
       ))}
       {bridges.map(([a, b]) => (
-        <g key={a.ts} stroke="var(--color-subtle)" strokeWidth="1.5" strokeDasharray="1 4">
+        <g key={a.ts} stroke="var(--color-chart-axis)" strokeWidth="1.5" strokeDasharray="1 4">
           <line x1={x(a.ts)} y1={y(a.maxLoad)} x2={x(b.ts)} y2={y(b.maxLoad)} />
           <line x1={x(a.ts)} y1={y(a.e1rm)} x2={x(b.ts)} y2={y(b.e1rm)} />
         </g>

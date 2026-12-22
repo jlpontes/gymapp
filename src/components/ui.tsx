@@ -1,5 +1,6 @@
 import { useId, useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react'
 import { num, parseNum } from '../lib/format'
+import { usePopWhenDone } from '../lib/motion'
 import { IconCheck, IconClose } from './icons'
 import { CHOSEN, UNCHOSEN } from './tones'
 
@@ -72,6 +73,7 @@ export function NumField({
   decimal = true,
   label,
   id,
+  quiet = false,
 }: {
   value: number | null
   onChange: (v: number | null) => void
@@ -80,6 +82,8 @@ export function NumField({
   decimal?: boolean
   label?: string
   id?: string
+  /** Série já feita: o número continua editável, mas sai da chapa escura e fica em `soft` (sem "buraco preto"). */
+  quiet?: boolean
 }) {
   // O texto digitado ("7," enquanto digita 7,5) fica aqui; se o valor mudar por fora
   // (botões −/+, série 1 propagando a carga), o texto acompanha. Ajuste durante o render,
@@ -106,22 +110,31 @@ export function NumField({
         setText(t)
         onChange(parseNum(t))
       }}
-      className={`h-12 min-w-0 shrink-0 rounded-control bg-field text-center font-display text-lg font-extrabold text-fg ring-1 ring-fg/20 placeholder:text-faint outline-none focus:ring-2 focus:ring-accent ${className}`}
+      className={`h-12 min-w-0 shrink-0 rounded-control text-center font-display text-lg font-extrabold ring-1 ring-fg/20 placeholder:text-faint outline-none transition-colors focus:bg-field focus:text-fg focus:ring-2 focus:ring-accent ${quiet ? 'bg-transparent text-soft' : 'bg-field text-fg'} ${className}`}
     />
   )
 }
 
-/** O disco de concluir: anel vazio quando falta, disco cheio de lima com ✓ quando feito. */
-export function CheckButton({ done, onClick, label }: { done: boolean; onClick: () => void; label?: string }) {
+/**
+ * O disco de concluir: anel quando falta (anel lima na série atual), disco cheio de lima com ✓ quando feito.
+ * Ao concluir, só o desenho do disco enche a partir do centro (src/lib/motion.ts); o botão não muda de tamanho.
+ */
+export function CheckButton({ done, onClick, label, current = false }: { done: boolean; onClick: () => void; label?: string; current?: boolean }) {
+  const disc = usePopWhenDone<HTMLSpanElement>(done)
   return (
     <button
       aria-label={label ?? (done ? 'Desmarcar série' : 'Concluir série')}
       onClick={onClick}
-      className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl font-black transition-colors ${
-        done ? 'bg-accent text-on-accent' : 'bg-surface-2 text-subtle ring-1 ring-inset ring-fg/25 active:bg-surface-3'
+      className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl font-black transition-colors ${
+        done
+          ? 'text-on-accent'
+          : current
+            ? 'bg-surface-2 text-accent-fg ring-2 ring-inset ring-accent active:bg-surface-3'
+            : 'bg-surface-2 text-subtle ring-1 ring-inset ring-fg/25 active:bg-surface-3'
       }`}
     >
-      <IconCheck size={22} />
+      {done && <span ref={disc} aria-hidden className="absolute inset-0 rounded-full bg-accent" />}
+      <IconCheck size={22} className="relative" />
     </button>
   )
 }
@@ -286,9 +299,10 @@ export function Switch({
  */
 export function Fio({ value, className = '' }: { value: number; className?: string }) {
   const v = Math.max(0, Math.min(1, value))
+  // Animação 2 da identidade (D5): o fio avança deslizando (240 ms). Some com Reduzir movimento (index.css).
   return (
     <span aria-hidden className={`block h-[3px] overflow-hidden rounded-full bg-fg/10 ${className}`}>
-      <span className="block h-full origin-left rounded-full bg-accent transition-transform duration-200" style={{ transform: `scaleX(${v})` }} />
+      <span className="block h-full origin-left rounded-full bg-accent transition-transform duration-[240ms] ease-out-soft" style={{ transform: `scaleX(${v})` }} />
     </span>
   )
 }

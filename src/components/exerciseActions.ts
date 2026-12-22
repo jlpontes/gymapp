@@ -8,13 +8,14 @@ import { suggestContext } from '../domain/suggest'
 import { afterClusterBlock, afterSet, blockRest, MYO_PAUSE_LABEL, rirCanFinish } from '../lib/flow'
 import { completeActivation, doMini, editStep, endMyo, reopenMyo, setMyoLoad, undoLast, type MyoResult } from '../lib/myo'
 import { unlockAudio } from '../lib/device'
+import { prefersReducedMotion } from '../lib/motion'
 
 /** Toque com resposta visual imediata (o Safari do iPhone ignora vibração). */
 export const PRESS = 'transition-transform duration-100 active:scale-[0.96]'
 
 /** Entrada suave de um passo novo (use em ref de elemento com key do passo). */
 export function enterFx(el: HTMLElement | null) {
-  if (!el?.animate || matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  if (!el?.animate || prefersReducedMotion()) return
   el.animate([{ opacity: 0.2, transform: 'scale(0.97)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' })
 }
 
@@ -59,8 +60,8 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
   const needReps = (si: number) => {
     const el = document.getElementById(repsFieldId(bi, ei, si)) as HTMLInputElement | null
     el?.focus()
-    el?.classList.add('ring-amber-400!', 'ring-2!')
-    setTimeout(() => el?.classList.remove('ring-amber-400!', 'ring-2!'), 1200)
+    el?.classList.add('ring-warning!', 'ring-2!')
+    setTimeout(() => el?.classList.remove('ring-warning!', 'ring-2!'), 1200)
   }
 
   /** Marca/desmarca uma série tradicional. Devolve true se a série ficou feita. */

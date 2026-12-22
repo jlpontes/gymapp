@@ -40,7 +40,7 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
         <div className="grid grid-cols-2 gap-2">
           {pairs.map(([log, a, tag]) => (
             <div key={tag} className="min-w-0 space-y-1 text-footnote">
-              {hasChip(log) && <span className="text-caption font-bold text-warning-fg">{tag}</span>}
+              {hasChip(log) && <span className="text-caption font-black text-soft">{tag}</span>}
               <SuggestionChip log={log} onApply={a.applySuggestion} />
               {metGoal(log) && <Badge>✓ Meta batida</Badge>}
             </div>
@@ -56,12 +56,14 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
           const isCurrent = r === current
           const roundDone = pairs.every(([l]) => !l.sets[r] || l.sets[r].done)
           return (
+            // Rodada atual = chapa erguida com contorno lima; rodada feita mostra as linhas no estado "feita"
+            // (sem esmaecer: opacidade baixava o contraste do texto). Mesmo espaço em todas: nada pula.
             <div
               key={r}
-              className={`space-y-2 rounded-control p-2 ${isCurrent ? 'bg-white/[0.04] ring-1 ring-warning/40' : roundDone ? 'opacity-60' : ''}`}
+              className={`space-y-1 rounded-card p-2 ring-[1.5px] ring-inset ${isCurrent ? 'bg-surface-2 ring-accent/70' : 'ring-transparent'}`}
             >
-              <div className="text-caption font-semibold uppercase tracking-wide text-subtle">
-                Rodada {r + 1}
+              <div className={`px-1 text-caption font-semibold uppercase tracking-wide ${isCurrent ? 'text-accent-fg' : 'text-subtle'}`}>
+                {roundDone && <span aria-hidden>✓ </span>}Rodada {r + 1}
                 {r === 0 && <span className="ml-3 text-faint">kg · reps</span>}
               </div>
               {pairs.map(([log, a, tag, prev], ei) =>
@@ -75,6 +77,8 @@ export function SupersetCard({ block, bi, letter, prevs }: Props) {
                     hint={prevText(prev, r)}
                     repsId={repsFieldId(bi, ei, r)}
                     predicted={predictedReps(prev, r)}
+                    inRound
+                    current={isCurrent && pairs.findIndex(([l]) => l.sets[r] && !l.sets[r].done) === ei}
                     onLoad={(v) => a.editLoad(r, v)}
                     onReps={(v) => a.editSet(r, { reps: v })}
                     onToggle={() => a.toggleTraditional(r)}

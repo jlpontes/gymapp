@@ -118,7 +118,7 @@ export function SortableList<T>({
             ref={(el) => { refs.current[i] = el }}
             data-dragging={dragging || undefined}
             style={{ transform: offset ? `translateY(${offset}px)` : undefined }}
-            className={`relative ${dragging ? 'z-20 scale-[1.02] rounded-card shadow-2xl shadow-black ring-2 ring-accent' : drag ? 'transition-transform duration-150' : ''}`}
+            className={`relative ${dragging ? 'z-20 scale-[1.02] rounded-card shadow-2xl shadow-bg ring-2 ring-accent' : drag ? 'transition-transform duration-150' : ''}`}
           >
             {children(item, i, handle)}
           </div>
