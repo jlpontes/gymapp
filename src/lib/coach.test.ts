@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   COACH_CONFIG_KEY,
   CoachError,
+  coachContext,
   coachEndpoint,
   gymcoachProvider,
   parseCoachAnalysis,
@@ -9,6 +10,7 @@ import {
   saveCoachConfig,
   type CoachAnalysis,
 } from './coach'
+import { initialState } from './defaults'
 
 const ANALYSIS: CoachAnalysis = {
   resumo: 'Bom treino.',
@@ -136,5 +138,13 @@ describe('gymcoachProvider', () => {
   it('resposta fora do formato vira erro "invalid"', async () => {
     const { fn } = fakeFetch(Response.json({ resumo: 'só isso' }))
     expect(await gymcoachProvider(CONFIG, fn).analyze('x').catch((e: CoachError) => e.kind)).toBe('invalid')
+  })
+})
+
+describe('coachContext', () => {
+  it('diz que o RIR é o da última série (como o app pede), não o da série mais pesada', () => {
+    const text = coachContext(initialState(), undefined, Date.UTC(2026, 11, 21))
+    expect(text).toContain('RIR anotado só uma vez, depois da última série.')
+    expect(text).not.toContain('mais pesada')
   })
 })

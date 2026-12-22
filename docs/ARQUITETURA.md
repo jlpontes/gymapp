@@ -18,7 +18,7 @@ iPhone (ícone na Tela de Início) ◄── service worker baixa e guarda ─�
 | Banco | `src/db/` | Dexie (`db.ts`), abrir/gravar/quarentena/cópias (`repo.ts`), migrações (`migrate.ts`), fotos (`photos.ts`) | modelo |
 | Regras | `src/lib/progress.ts`, `flow.ts`, `format.ts`, `coach.ts` | Progressão, volume, 1RM, qual timer vem depois, textos; `coach.ts` também fala com a API do Coach (só leitura, `docs/COACH.md`) | modelo |
 | Fatos do Coach | `src/domain/coachFacts.ts` | Contas exatas para o Coach (IA): pausa, frequência, volume, check-in, lesões, peso e a decisão do motor de carga com as ações permitidas por exercício (função pura; `coach.ts` a usa) | domínio |
-| Domínio | `src/domain/` | Biblioteca, músculos, sinais (subiu/caiu), recordes, painel, relatórios, descanso real; `volume.ts` = regra única de séries (`countSets`), volume por músculo e período, faixas, equilíbrio; `bodyMap.ts` = desenho do mapa do corpo; `dates.ts` = semanas e dias na hora local | modelo, regras |
+| Domínio | `src/domain/` | Biblioteca, músculos, sinais (subiu/caiu), recordes, painel, relatórios, descanso real, versões da ficha (`routine.ts`: guardar as fichas atuais em Versões); `volume.ts` = regra única de séries (`countSets`), volume por músculo e período, faixas, equilíbrio; `bodyMap.ts` = desenho do mapa do corpo; `dates.ts` = semanas e dias na hora local | modelo, regras |
 | Estado | `src/store.tsx` | Carrega, guarda o estado em memória, grava por diferença, timer | banco |
 | Interface | `src/screens/`, `src/components/`, `App.tsx`, `nav.tsx` | Telas e peças | tudo acima |
 | Dados iniciais | `src/data/seed.ts` | Fichas A/B/C padrão e incrementos por equipamento | modelo |
@@ -38,7 +38,7 @@ As telas só exibem e chamam `update`.
 3. **Gravar** — um efeito no store percebe o estado novo e chama `persistDiff(salvo, novo)`:
    só as chaves e os treinos que mudaram são gravados, numa transação. As gravações entram numa fila
    (uma de cada vez). Se falhar, aparece a faixa vermelha (`SaveErrorBanner`) com "tentar de novo".
-4. **Ações destrutivas** (importar, restaurar, editar treino salvo, finalizar treino) chamam
+4. **Ações destrutivas** (importar, restaurar, editar treino salvo, finalizar treino, excluir ou restaurar fichas, remover exercício da ficha) chamam
    `checkpoint()` ou `replaceAll()`, que guardam uma cópia interna antes (até 10).
 
 ### Onde cada coisa fica no IndexedDB
