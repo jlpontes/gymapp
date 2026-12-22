@@ -167,3 +167,28 @@ Padrões de 21/12/2026 escolhidos pela coordenação da força-tarefa 0.5 (o don
 | Texto escala com o Dynamic Type via `--font-scale`, de 90% a 130%, só o texto (espaços e botões não) | As linhas do treino precisam caber em 440 pt |
 | Testes de ponta a ponta com service worker ligado (`e2e/pwa.e2e.ts`), só no Chromium | Garante abrir sem internet e atualização sem interromper o treino; o Playwright não controla service worker no WebKit |
 | Trabalho em branch + PR, merge pelo dono | Cada push na `main` publica no iPhone; o dono controla o que entra |
+
+## Relatórios e Jornada (22/12/2026, versão 0.5)
+
+Padrões de 22/12/2026 escolhidos pela coordenação da força-tarefa 0.5 (o dono pode mudar depois). Contas em
+`src/domain/reports.ts`, `src/domain/reportText.ts` (frases) e `src/domain/journey.ts`; imagem em `src/lib/reportImage.ts`.
+
+| Decisão | Por quê |
+|---|---|
+| Relatórios Semana (segunda a domingo), Mês, Ano e Ficha (cada versão da ficha = um mesociclo), com setas para períodos antigos | Ver a história, não só o último período. Ficha usa Rotina › Versões + a ficha atual |
+| Comparação justa: período em andamento × o mesmo número de dias do anterior (1 a 22/12 × 1 a 22/11); tamanhos diferentes (fevereiro × janeiro, fichas) comparam **por semana**; sem treino antes do período = "nada para comparar" (nunca "+∞%") | "−1 treino" em fevereiro com a meta cumprida não é piora; mês pela metade contra mês inteiro também não |
+| Pausa de 14+ dias e lesão registrada são ditas em texto ("Pausa: 24 dias sem treinar… não é piora"); com elas, a queda é cinza (▽). Queda sem pausa é laranja (▼, atenção). Vermelho nunca aparece em relatório | Regra de cores do dono (22/12/2026): laranja = descanso e atenção; afastamento em cor neutra; vermelho só para apagar e erro |
+| Séries do relatório = regra única `countSets` (`volume.ts`); volume em kg = a mesma conta do Histórico (halter em dobro); recordes = `records.ts` | Um número igual em toda tela; nenhuma conta nova de série ou recorde |
+| Semana na meta = semana com pelo menos a meta de treinos (Ajustes). Sequência conta semanas seguidas na meta; a semana em andamento não quebra; semana com lesão registrada (da data até a liberação, ou até o próximo treino) sem bater a meta fica **congelada** (não quebra nem conta); pausa e semana sem bater quebram. A melhor sequência fica sempre à vista | Semana, não dia: quem treina 3x descansa de propósito (Lally e outros, 2010). Sequência quebrada desanima (Silverman e Barasch, 2023): por isso a semana atual não quebra e a melhor sequência não some. A meta usada é a de hoje para todo o histórico (não há histórico da meta) |
+| A sequência só aparece no período em andamento (é "hoje"); num período passado, as marcas de semana (✓, número, –) contam a história | Evita dizer "2 semanas seguidas" num relatório de novembro, quando o número é de hoje |
+| Semanas de um mês ou ano = as que começam (segunda-feira) dentro dele | Cada semana entra em um mês só |
+| Destaque: um só, nesta ordem: exercício com 2+ recordes; maior sequência de todas batida no período (3+ semanas); mês com mais treinos desde o começo; volta de pausa com todas as semanas seguintes na meta; o recorde de maior ganho | Uma coisa para lembrar, sem lista de prêmios |
+| Ficha: 1RM estimado do exercício = melhor dos 2 primeiros treinos × melhor dos 2 últimos (precisa de 3 treinos) | Um treino ruim no começo ou no fim não decide sozinho |
+| Imagem para compartilhar desenhada no próprio iPhone (canvas, 1080 × 1350, PNG sem EXIF), pela folha de compartilhar ou baixando o arquivo; sem serviço externo nem dependência nova | Dados só no aparelho: a imagem só sai quando você escolhe para onde |
+| A imagem leva só números de treino (treinos, semanas na meta, recordes, séries, destaque, dias de pausa). Nunca: fotos, notas, check-in, dor, lesão, Body Battery, nome. Peso e cintura só com a opção ligada, desligada a cada vez | Privacidade por padrão; um teste confere que nada disso entra |
+| Jornada calculada na hora do histórico, nada gravado: recordes, fichas (começo e fim com treinos e recordes), pausas (com o que aconteceu durante), liberação da lesão, medidas, fotos e marcos automáticos | Se a regra mudar, a história se refaz sozinha, sem migração |
+| Marcos automáticos: 10º, 25º, 50º, 100º e a cada 50 treinos; 6 meses e cada ano desde o primeiro treino; "Primeira vez com X kg" a cada degrau redondo (halteres 5 kg por halter, barra/polia/máquina 10 kg, leg press 50 kg; peso do corpo e isometria fora), só quando bate recorde de carga (voltar a 30 kg depois de uma pausa não repete); "Voltou ao nível de antes" na primeira sessão depois da pausa ou lesão em que o 1RM estimado iguala o de antes | Marcos raros o bastante para valerem; o marco de carga substitui o recorde do mesmo treino (uma linha só) |
+| Recordes que importam: no máximo 4 por mês ou ficha à vista, por carga > reps > 1RM, multiarticular primeiro, depois o maior ganho; os outros em "Ver todos" | Antes eram 27 num mês em ordem de data. Nenhum recorde some |
+| Jornada por mês ou por ficha; filtros Tudo · Fotos e corpo · Recordes · Fichas · Pausas e lesões · Marcos (não ficam guardados); 12 meses por vez | Filtros simples, sem mudar o formato dos dados |
+| Antes e depois a partir da Jornada: anterior da mesma pose, há ~3 meses ou a primeira; peso = média dos dias com pesagem até 3 dias antes ou depois; medida = registro mais perto até 7 dias | Peso varia 1–2 kg por dia com água e comida (Turicchi e outros, 2020) |
+| Miniaturas da Jornada usam as fotos já comprimidas (1280 px), com carregamento preguiçoso; nenhum banco novo | Uma tabela de miniaturas seria um `db.version(3)` novo; fica para quando o número de fotos pesar (ver o PR) |
