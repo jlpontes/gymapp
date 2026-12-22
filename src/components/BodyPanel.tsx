@@ -130,7 +130,7 @@ export function QuickWeight({ compact = false }: { compact?: boolean }) {
         >
           +0,1
         </button>
-        <Button variant={askConfirm ? 'amber' : 'primary'} className="!min-h-12 shrink-0 px-3" disabled={!check?.ok} onClick={save}>
+        <Button variant={askConfirm ? 'ghost' : 'primary'} className="!min-h-12 shrink-0 px-3" disabled={!check?.ok} onClick={save}>
           {askConfirm ? `Confere? ${num(v!)} kg` : 'Salvar'}
         </Button>
       </div>
@@ -396,7 +396,7 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
           <input value={e.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} className="h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none" />
         </Field>
         {confirmSuspect && <p className="text-footnote text-warning-fg">Há valores longe dos anteriores (marcados acima). Se estiverem certos, toque em Salvar mesmo assim.</p>}
-        <Button variant={confirmSuspect ? 'amber' : 'primary'} className="w-full text-lg" disabled={hasError} onClick={() => void save()}>
+        <Button variant={confirmSuspect ? 'ghost' : 'primary'} className="w-full text-lg" disabled={hasError} onClick={() => void save()}>
           {confirmSuspect ? 'Salvar mesmo assim' : 'Salvar'}
         </Button>
         {exists &&
