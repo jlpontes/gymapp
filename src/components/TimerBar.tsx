@@ -8,6 +8,7 @@ import { lateFinish } from '../lib/timerPush'
 import { useTimerPushConfig } from '../lib/useTimerPush'
 import { useCoachConfig } from '../lib/useCoachConfig'
 import { IconWatch } from './icons'
+import { upNext } from '../lib/upNext'
 
 /** Timer fixo no rodapé. Usa horário de término, então sobrevive a recarregar o app. */
 export function TimerBar({ focus = false }: { focus?: boolean }) {
@@ -63,15 +64,18 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   const live = <p className="sr-only" role="status" aria-live="polite">{spoken}</p>
 
   // Pausa do Myo-Reps: o relógio aparece no lugar do passo, dentro do cartão do exercício
+  const bottom = focus ? 'bottom-[calc(env(safe-area-inset-bottom)+8px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'
   if (!timer || myoPauseInPlace(state)) {
+    // Fim do descanso: a doca enche de lima por 1,5 s ("BORA"), só ela, nunca a tela inteira (ofusca à noite)
     return flash ? (
-      <>{live}<div aria-hidden className={`pointer-events-none fixed inset-x-3 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+12px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+76px)]'} z-40 rounded-card bg-accent py-4 text-center text-2xl font-black text-black`}>
+      <>{live}<div aria-hidden className={`pointer-events-none fixed inset-x-2 ${bottom} z-40 rounded-card bg-accent py-5 text-center font-display text-3xl font-black text-on-accent`}>
         BORA!
       </div></>
     ) : live
   }
 
   const pct = Math.max(0, Math.min(1, remaining / timer.total))
+  // Uma cor, um significado: descanso = laranja; micropausa (Cluster) = lima; isometria = pervinca
   const color = timer.kind === 'rest' ? 'bg-warning' : timer.kind === 'micro' ? 'bg-accent' : 'bg-info'
   const text = timer.kind === 'rest' ? 'text-warning-fg' : timer.kind === 'micro' ? 'text-accent-fg' : 'text-info-fg'
   const adjust = (delta: number) =>
@@ -84,23 +88,31 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   // Micropausa (15 s): −15/+15 zeraria ou dobraria a pausa, então só "Pular"
   const micro = timer.kind === 'micro'
   const showShortcut = settings.shortcutEnabled && timer.kind === 'rest' && timer.total >= settings.shortcutMinRest
+  // Isometria: o tempo é a própria série; nos descansos, a doca diz o que vem depois
+  const next = timer.kind !== 'work' && state.active ? upNext(state.active) : null
+  const dockBtn = 'h-14 rounded-control bg-surface-2 font-display text-lg font-extrabold active:bg-surface-3'
 
   return (
     <>
     {live}
-    <div className={`fixed inset-x-2 ${focus ? 'bottom-[calc(env(safe-area-inset-bottom)+8px)]' : 'bottom-[calc(env(safe-area-inset-bottom)+68px)]'} z-40 overflow-hidden rounded-card bg-surface shadow-2xl ring-1 ring-line-strong`}>
-      <div className={`h-1.5 ${color} transition-[width] duration-200`} style={{ width: `${pct * 100}%` }} />
+    {/* Doca do polegar: flutua embaixo (onde a mão alcança), opaca (o número muda várias vezes por segundo:
+        desfoque atrás dele custaria a cada quadro). Entra subindo (animate-dock-in) quando o descanso começa. */}
+    <div className={`fixed inset-x-2 ${bottom} z-40 animate-dock-in overflow-hidden rounded-card bg-surface shadow-2xl ring-1 ring-line-strong`}>
+      {/* o fio do descanso: esvazia por transform (o iPhone faz sem recalcular a tela) */}
+      <div aria-hidden className="h-1 bg-fg/10">
+        <div className={`h-full origin-left ${color} transition-transform duration-200 ease-linear`} style={{ transform: `scaleX(${pct})` }} />
+      </div>
       <div className="flex items-center gap-2 p-3">
         <div className="min-w-0 flex-1">
           <div className={`text-caption font-bold uppercase tracking-wider ${text}`}>{timer.label}</div>
-          <div role="timer" aria-label={`${clock(remaining)} restantes`} className={`text-5xl font-black tabular-nums leading-none ${text}`}>{clock(remaining)}</div>
+          <div role="timer" aria-label={`${clock(remaining)} restantes`} className={`font-display text-5xl font-black tabular-nums leading-none ${text}`}>{clock(remaining)}</div>
         </div>
         {!micro && (
           <>
-            <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className="h-14 w-14 rounded-control bg-surface-2 font-bold active:bg-surface-3">
+            <button onClick={() => adjust(-15)} aria-label="Menos 15 segundos" className={`${dockBtn} w-14`}>
               −15
             </button>
-            <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className="h-14 w-14 rounded-control bg-surface-2 font-bold active:bg-surface-3">
+            <button onClick={() => adjust(15)} aria-label="Mais 15 segundos" className={`${dockBtn} w-14`}>
               +15
             </button>
           </>
@@ -122,10 +134,15 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
           Pular
         </button>
       </div>
+      {next && (
+        <p className="truncate border-t border-line px-3 py-2 text-footnote text-muted">
+          A seguir: <b className="font-semibold text-fg">{next.detail}</b> · {next.name}
+        </p>
+      )}
       {showShortcut && (
         <button
           onClick={() => openShortcut(settings.shortcutName, Math.ceil(remaining))}
-          className="flex w-full items-center justify-center gap-2 border-t border-line py-2.5 text-footnote font-semibold text-warning-fg active:bg-white/5"
+          className="flex min-h-11 w-full items-center justify-center gap-2 border-t border-line py-2.5 text-footnote font-semibold text-warning-fg active:bg-fg/5"
         >
           <IconWatch size={16} /> Timer no relógio (Atalhos)
         </button>

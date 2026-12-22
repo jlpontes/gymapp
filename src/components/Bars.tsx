@@ -3,7 +3,7 @@ type Mark = 'current' | 'paused' | undefined
 
 /**
  * Barras verticais simples (ex: treinos por semana).
- * Semanas paradas aparecem como uma faixa cinza "parado"; a semana atual, com contorno tracejado até a meta.
+ * Cores só dos tokens chart-* (src/index.css). Semanas paradas aparecem como uma faixa tracejada "parado"; a semana atual, com contorno tracejado até a meta.
  */
 export function Bars({
   values,
@@ -44,8 +44,8 @@ export function Bars({
         const x1 = pad.l + (r.to + 1) * bw - bw * 0.08
         return (
           <g key={r.from}>
-            <rect x={x0} y={y(ref)} width={x1 - x0} height={base - y(ref)} rx="4" fill="#ffffff0d" stroke="#525252" strokeDasharray="3 3" />
-            <text x={(x0 + x1) / 2} y={(y(ref) + base) / 2 + 4} textAnchor="middle" fontSize="11" fill="#a3a3a3">
+            <rect x={x0} y={y(ref)} width={x1 - x0} height={base - y(ref)} rx="4" fill="var(--color-line)" stroke="var(--color-chart-pause-hatch)" strokeDasharray="2 3" />
+            <text x={(x0 + x1) / 2} y={(y(ref) + base) / 2 + 4} textAnchor="middle" fontSize="11" fill="var(--color-chart-axis)">
               {r.to > r.from ? 'parado' : 'pausa'}
             </text>
           </g>
@@ -53,8 +53,8 @@ export function Bars({
       })}
       {goal != null && (
         <>
-          <line x1={pad.l} x2={W - pad.r} y1={y(goal)} y2={y(goal)} stroke="var(--color-warning)" strokeDasharray="4 4" strokeWidth="1" />
-          <text x={W - pad.r} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="var(--color-warning)">meta {goal}</text>
+          <line x1={pad.l} x2={W - pad.r} y1={y(goal)} y2={y(goal)} stroke="var(--color-chart-axis)" strokeDasharray="4 4" strokeWidth="1" />
+          <text x={W - pad.r} y={y(goal) - 4} textAnchor="end" fontSize="10" fill="var(--color-chart-axis)">meta {goal}</text>
         </>
       )}
       {values.map((v, i) => {
@@ -63,7 +63,7 @@ export function Bars({
         return (
           <g key={i}>
             {current && (
-              <rect x={pad.l + i * bw + bw * 0.18} y={y(ref)} width={bw * 0.64} height={base - y(ref)} rx="3" fill="none" stroke="var(--color-accent)" strokeOpacity={0.6} strokeDasharray="3 3" />
+              <rect x={pad.l + i * bw + bw * 0.18} y={y(ref)} width={bw * 0.64} height={base - y(ref)} rx="3" fill="none" stroke="var(--color-chart-series-1)" strokeOpacity={0.6} strokeDasharray="3 3" />
             )}
             <rect
               x={pad.l + i * bw + bw * 0.18}
@@ -72,14 +72,14 @@ export function Bars({
               height={Math.max(0, base - y(v))}
               rx="3"
               /* semanas passadas: a mesma cor, 60% opaca ("var(...)99" não é cor válida e o SVG pintava de preto) */
-              fill="var(--color-accent)"
+              fill="var(--color-chart-series-1)"
               fillOpacity={current ? 1 : 0.6}
             />
             {marks[i] !== 'paused' && (
-              <text x={cx} y={y(v) - 3} textAnchor="middle" fontSize="10" fill="#a3a3a3">{v}</text>
+              <text x={cx} y={y(v) - 3} textAnchor="middle" fontSize="10" fill="var(--color-chart-axis)">{v}</text>
             )}
             {labels[i] && (
-              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill={current ? 'var(--color-accent-fg)' : 'var(--color-subtle)'}>{labels[i]}</text>
+              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill={current ? 'var(--color-accent-fg)' : 'var(--color-chart-axis)'}>{labels[i]}</text>
             )}
           </g>
         )

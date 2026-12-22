@@ -9,6 +9,7 @@ import { editChoices, lastDoneIndex, myoDoneSteps, myoStep, myoSumText, shortCho
 import { enterFx, PRESS, repsFieldId, type ExerciseActions } from './exerciseActions'
 import { NumField, Sheet } from './ui'
 import { IconCheck, IconMinus, IconPlus } from './icons'
+import { CHOSEN, UNCHOSEN } from './tones'
 
 interface Props {
   log: ExerciseLog
@@ -37,17 +38,17 @@ export function MyoFlow({ log, prev, bi, ei, actions }: Props) {
           <span className="flex-1">
             Uma série longa até quase a falha e depois mini-séries de {def.miniReps} reps com só {def.microRest} s de pausa.
           </span>
-          <button onClick={() => setHelp(true)} className={`-my-2 min-h-11 shrink-0 rounded-full px-3 text-footnote font-bold text-warning-fg ring-1 ring-warning/40 ${PRESS}`}>
+          <button onClick={() => setHelp(true)} className={`-my-2 min-h-11 shrink-0 rounded-full px-3 text-footnote font-bold text-soft ring-1 ring-line-strong active:bg-fg/5 ${PRESS}`}>
             ? Como funciona
           </button>
         </p>
       )}
 
       {step.kind === 'activation' && (
-        <section key="act" ref={enterFx} aria-label="Ativação" className="space-y-3 rounded-card bg-white/[0.04] p-3 ring-1 ring-warning/50">
+        <section key="act" ref={enterFx} aria-label="Ativação" className="space-y-3 rounded-card bg-surface-2 p-3 ring-[1.5px] ring-inset ring-accent/70">
           <div>
-            <p className="text-caption font-bold uppercase tracking-wide text-warning-fg">Passo 1 · Ativação</p>
-            <p className="text-lg font-bold leading-snug">Faça {def.repMin}–{def.repMax} reps, até quase a falha</p>
+            <p className="text-caption font-bold uppercase tracking-wide text-accent-fg">Passo 1 · Ativação</p>
+            <p className="font-display text-lg font-extrabold leading-snug">Faça {def.repMin}–{def.repMax} reps, até quase a falha</p>
           </div>
           <div className="flex gap-3">
             <Stepper label="Carga" unit="kg" value={load} step={def.increment || 0} onChange={actions.myo.load} decimal />
@@ -62,7 +63,7 @@ export function MyoFlow({ log, prev, bi, ei, actions }: Props) {
             />
           </div>
           {prev && <p className="text-footnote text-muted">Última vez: {prevLoad(prev)}{myoSumText(prev)}</p>}
-          <button onClick={actions.myo.activate} className={`h-14 w-full rounded-card bg-accent text-lg font-black text-black active:bg-accent-press ${PRESS}`}>
+          <button onClick={actions.myo.activate} className={`h-14 w-full rounded-control bg-accent text-lg font-black text-on-accent active:bg-accent-press ${PRESS}`}>
             Concluir ativação{activationReps(log, prev) != null ? ` · ${activationReps(log, prev)} reps` : ''}
           </button>
         </section>
@@ -71,7 +72,7 @@ export function MyoFlow({ log, prev, bi, ei, actions }: Props) {
       {step.kind === 'mini' && <MiniStep log={log} si={step.si} n={step.n} total={step.total} target={step.target} loadText={loadText} actions={actions} />}
 
       {step.kind === 'done' && (
-        <section key="done" ref={enterFx} className="rounded-card bg-white/[0.04] p-3 ring-1 ring-line-strong">
+        <section key="done" ref={enterFx} className="rounded-card bg-surface-2 p-3 ring-1 ring-line-strong">
           {step.reason === 'complete' && (
             <p className="flex items-center gap-2 text-lg font-bold text-accent-fg">
               <IconCheck size={20} /> Myo-Reps completo
@@ -88,7 +89,7 @@ export function MyoFlow({ log, prev, bi, ei, actions }: Props) {
           {step.reason === 'ended' && (
             <div className="flex items-center gap-2">
               <p className="flex-1 text-lg font-bold">Myo-Reps encerrado</p>
-              <button onClick={actions.myo.reopen} className={`min-h-11 rounded-control px-3 text-footnote font-semibold text-soft ring-1 ring-white/15 ${PRESS}`}>
+              <button onClick={actions.myo.reopen} className={`min-h-11 rounded-control px-3 text-footnote font-semibold text-soft ring-1 ring-line-strong ${PRESS}`}>
                 Continuar
               </button>
             </div>
@@ -123,7 +124,7 @@ function MiniStep({ log, si, n, total, target, loadText, actions }: { log: Exerc
           <p className="text-caption font-bold uppercase tracking-wide text-accent-fg">Pausa curta</p>
           <p className="text-footnote text-soft">A seguir: mini {n} de {total}</p>
         </div>
-        <p className="text-6xl font-black tabular-nums leading-none text-accent-fg" aria-hidden>{clock((t.endAt - now) / 1000)}</p>
+        <p className="font-display text-6xl font-black tabular-nums leading-none text-accent-fg" aria-hidden>{clock((t.endAt - now) / 1000)}</p>
         <p className="text-lg font-semibold leading-snug">Respire 3 a 5 vezes. Mesma carga: {loadText}.</p>
         <button onClick={() => update((d) => { d.timer = null })} className={`h-12 w-full rounded-control bg-surface-2 font-bold active:bg-surface-3 ${PRESS}`}>
           Pular pausa
@@ -134,19 +135,19 @@ function MiniStep({ log, si, n, total, target, loadText, actions }: { log: Exerc
 
   return (
     <>
-      <section key={`mini-${si}`} ref={enterFx} aria-label={`Mini ${n} de ${total}`} className="space-y-3 rounded-card bg-white/[0.04] p-3 ring-1 ring-warning/50">
+      <section key={`mini-${si}`} ref={enterFx} aria-label={`Mini ${n} de ${total}`} className="space-y-3 rounded-card bg-surface-2 p-3 ring-[1.5px] ring-inset ring-accent/70">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-caption font-bold uppercase tracking-wide text-warning-fg">Mini {n} de {total}</p>
+          <p className="text-caption font-bold uppercase tracking-wide text-accent-fg">Mini {n} de {total}</p>
           <p className="text-footnote text-soft">mesma carga · {loadText}</p>
         </div>
-        <p className="text-2xl font-black">Faça {target} reps</p>
-        <button onClick={() => actions.myo.mini(target)} className={`h-16 w-full rounded-card bg-accent text-2xl font-black text-black active:bg-accent-press ${PRESS}`}>
+        <p className="font-display text-2xl font-black">Faça {target} reps</p>
+        <button onClick={() => actions.myo.mini(target)} className={`h-16 w-full rounded-control bg-accent font-display text-2xl font-black text-on-accent active:bg-accent-press ${PRESS}`}>
           Fiz {target}
         </button>
         <div className="flex items-center gap-2">
           <span className="text-footnote text-soft">Saiu menos?</span>
           {shortChoices(log.def).map((r) => (
-            <button key={r} onClick={() => actions.myo.mini(r)} className={`h-11 flex-1 rounded-control bg-surface-2 font-bold active:bg-surface-3 ${PRESS}`}>
+            <button key={r} onClick={() => actions.myo.mini(r)} className={`h-11 flex-1 rounded-control bg-surface-3 font-bold active:bg-fg/15 ${PRESS}`}>
               Fiz {r}
             </button>
           ))}
@@ -180,8 +181,9 @@ function MyoProgress({ log, onEdit }: { log: ExerciseLog; onEdit: (si: number) =
               ref={enterFx}
               onClick={() => onEdit(d.si)}
               aria-label={`${d.si === 0 ? 'Ativ. ' : ''}${d.reps} reps ${d.si === 0 ? 'na ativação' : `na mini ${d.si}`}: corrigir`}
-              className={`h-11 min-w-11 rounded-control px-2.5 font-black tabular-nums ${PRESS} ${
-                d.short ? 'bg-warning text-black' : 'bg-accent text-black'
+              // feito = disco cheio; saiu menos = anel lima (a forma muda, não só a cor), como no Cluster
+              className={`h-11 min-w-11 rounded-full px-2.5 font-display font-black tabular-nums ${PRESS} ${
+                d.short ? 'bg-accent/15 text-accent-fg ring-2 ring-inset ring-accent' : 'bg-accent text-on-accent'
               }`}
             >
               {d.si === 0 && <span className="mr-1 text-caption font-bold">Ativ.</span>}
@@ -192,7 +194,7 @@ function MyoProgress({ log, onEdit }: { log: ExerciseLog; onEdit: (si: number) =
         {pending.map(({ si }) => (
           <span key={si} aria-hidden className="flex items-center gap-1">
             {(done.length > 0 || si > pending[0].si) && <span className="text-faint">+</span>}
-            <span className={`grid h-8 w-8 place-items-center rounded-full text-caption font-bold ${si === current ? 'ring-2 ring-warning text-warning-fg' : 'ring-1 ring-white/15 text-subtle'}`}>
+            <span className={`grid h-8 w-8 place-items-center rounded-full text-caption font-bold ${si === current ? 'ring-2 ring-accent text-accent-fg' : 'ring-1 ring-line-strong text-subtle'}`}>
               {si === 0 ? 'A' : si}
             </span>
           </span>
@@ -230,7 +232,7 @@ function MyoEdit({ log, si, actions, onClose }: { log: ExerciseLog; si: number; 
             key={r}
             aria-pressed={r === reps}
             onClick={() => { actions.myo.edit(si, r); onClose() }}
-            className={`h-12 rounded-control text-lg font-black ${r === reps ? 'bg-warning text-black' : 'bg-surface-2 active:bg-surface-3'}`}
+            className={`h-12 rounded-control text-lg font-black ${r === reps ? CHOSEN : UNCHOSEN}`}
           >
             {r}
           </button>
@@ -238,7 +240,7 @@ function MyoEdit({ log, si, actions, onClose }: { log: ExerciseLog; si: number; 
       </div>
       {si > 0 && <p className="mt-3 text-caption text-muted">Na última mini feita, menos de {def.miniReps} encerra o Myo; voltar para {def.miniReps} reabre.</p>}
       {isLast && (
-        <button onClick={() => { actions.myo.undo(); onClose() }} className="mt-4 min-h-12 w-full rounded-control font-semibold text-danger-fg ring-1 ring-red-400/40">
+        <button onClick={() => { actions.myo.undo(); onClose() }} className="mt-4 min-h-12 w-full rounded-control font-semibold text-danger-fg ring-1 ring-danger/50">
           Desfazer {name}
         </button>
       )}
@@ -249,7 +251,7 @@ function MyoEdit({ log, si, actions, onClose }: { log: ExerciseLog; si: number; 
 function MyoHelp({ def, onClose }: { def: Exercise; onClose: () => void }) {
   return (
     <Sheet title="Como funciona o Myo-Reps" onClose={onClose}>
-      <ol className="list-decimal space-y-3 pl-5 text-base leading-snug text-neutral-200">
+      <ol className="list-decimal space-y-3 pl-5 text-base leading-snug text-soft">
         <li><b>Ativação:</b> uma série de {def.repMin} a {def.repMax} reps, até quase a falha (sobra 0 ou 1 rep).</li>
         <li><b>Pausa curta:</b> só {def.microRest} s, o tempo de respirar 3 a 5 vezes. Não troque a carga.</li>
         <li><b>Mini-série:</b> {def.miniReps} reps com a mesma carga. Toque em <b>Fiz {def.miniReps}</b>.</li>
@@ -281,7 +283,7 @@ function Stepper({
   // Campo vazio: o 1º toque preenche a sugestão (o número do placeholder), sem pular um a mais
   const bump = (d: number) =>
     onChange(value == null && base != null ? base : Math.max(0, Math.round(((value ?? 0) + d) * 100) / 100))
-  const btn = `grid h-14 w-11 shrink-0 place-items-center rounded-control bg-surface-2/70 text-neutral-200 active:bg-surface-3 ${PRESS}`
+  const btn = `grid h-14 w-11 shrink-0 place-items-center rounded-control bg-fg/5 text-soft active:bg-surface-3 ${PRESS}`
   const stepText = unit ? `${num(step)} ${unit}` : `${num(step)} rep`
   return (
     <div className="min-w-0 flex-1">

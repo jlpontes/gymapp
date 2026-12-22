@@ -105,7 +105,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
         <div className="grid grid-cols-3 gap-2">
           {freq.map((c) => {
             // abaixo da meta por causa de afastamento: cor neutra, não vermelha
-            const tone = c.pct >= 80 ? 'text-accent-fg' : c.pausedDays > 0 ? 'text-neutral-200' : c.pct >= 50 ? 'text-warning-fg' : 'text-danger-fg'
+            const tone = c.pct >= 80 ? 'text-accent-fg' : c.pausedDays > 0 ? 'text-soft' : c.pct >= 50 ? 'text-warning-fg' : 'text-danger-fg'
             return (
               <Explain
                 key={c.d}
@@ -155,7 +155,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
             {returning.length} exercício{returning.length > 1 ? 's estão' : ' está'} abaixo do recorde de antes: em média{' '}
             <b className="text-info-fg">{Math.round(returning.reduce((a, s) => a + s.returning!.pct, 0) / returning.length)}%</b>. É normal nas primeiras semanas; os recordes continuam valendo.
           </p>
-          <button onClick={onExercises} className="flex min-h-11 w-full items-center justify-between rounded-control bg-white/5 px-3 text-left text-footnote font-semibold active:bg-white/10">
+          <button onClick={onExercises} className="flex min-h-11 w-full items-center justify-between rounded-control bg-fg/5 px-3 text-left text-footnote font-semibold active:bg-fg/10">
             <span>Ver cada exercício</span>
             <span className="text-info-fg" aria-hidden="true">↺ %</span>
           </button>
@@ -179,7 +179,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
                 Evoluindo no último treino
               </Explain>
               {progressing.map((s) => (
-                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-footnote active:bg-white/5">
+                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-footnote active:bg-fg/5">
                   <span className="truncate">{s.name}</span>
                   <span className="shrink-0 text-muted">{s.detail}</span>
                 </button>
@@ -201,7 +201,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
                 Sem melhorar há {STAGNATION_SESSIONS}+ sessões
               </Explain>
               {stagnant.map((s) => (
-                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-footnote active:bg-white/5">
+                <button key={s.id} onClick={() => nav.openExercise(s.id)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-footnote active:bg-fg/5">
                   <span className="truncate">{s.name}</span>
                   <span className="shrink-0 text-muted">{s.sincePR} sessões</span>
                 </button>
@@ -256,7 +256,7 @@ function ExerciseList() {
             {items.map((e) => {
               const s = byId.get(e.id)
               return (
-                <button key={e.id} onClick={() => nav.openExercise(e.id)} className="flex min-h-14 w-full items-center gap-2 px-4 py-2.5 text-left active:bg-white/5">
+                <button key={e.id} onClick={() => nav.openExercise(e.id)} className="flex min-h-14 w-full items-center gap-2 px-4 py-2.5 text-left active:bg-fg/5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{e.name}</p>
                     <p className="text-caption text-subtle">{s ? `1RM est. ${kg(s.e1rm)}` : treinos(exerciseLogs(state.sessions, e.id).length)}</p>

@@ -60,6 +60,13 @@ continua **GymApp**. Valores em `src/index.css`; estudo completo da força-taref
 | Barra de abas "ilha" flutuante, com vidro (o único desfoque do app) e a lingueta lima na aba ativa | Fica fora do caminho do conteúdo; some no treino, como antes |
 | Ícone "anilha em três tempos": anilha cortada em 3 (a semana de 3 treinos), terço de cima em lima; cortes retos, sem anéis concêntricos | Original, legível a 60 pt, não lembra os anéis de Atividade da Apple. O ícone já instalado no iPhone não muda sozinho (`docs/IOS.md`) |
 | Endereço, banco, chaves `gymapp:*` e formato do backup não mudam | Trocar a cara não pode mexer nos dados |
+| Tela de treino (padrão de 22/12/2026): a **série da vez** é a chapa clara com contorno lima e anel lima no disco; **feita** = disco lima cheio com ✓ e números em giz suave (sem caixa preta); toda linha tem o mesmo espaço em volta, então **nada muda de lugar ao concluir** | O olho acha a próxima série sem procurar, e o polegar não erra o alvo porque nada pula |
+| **Fio** (padrão de 22/12/2026): o progresso do bloco aparece na borda de cima do cartão aberto, embaixo de cada passo do topo ("2/3 Supino…") e na base da linha de um bloco começado | Um sinal só para "quanto falta", igual em todo lugar |
+| **Doca do descanso** (padrão de 22/12/2026): flutua embaixo, opaca, tempo grande em laranja, −15/+15/Pular de 56 pt e "A seguir: …" (o próximo passo do bloco aberto ou do que abre sozinho; só leitura, `src/lib/upNext.ts`). **Sem** botão "Concluir série" na doca | Tudo o que se toca no descanso fica onde o polegar alcança; concluir continua no disco da linha (decisão de 21/12/2026) |
+| Supersérie, Cluster e Myo sem laranja fora do descanso (padrão de 22/12/2026): rodada/passo atual em lima, A1/A2 em etiqueta neutra, "saiu menos reps" = anel lima com o número (a forma muda, não só a cor); nada esmaecido por opacidade | Laranja é só descanso e atenção; opacidade baixa o contraste do texto |
+| 3 animações (padrão de 22/12/2026): disco enche ao concluir (160 ms, só o desenho; o botão não encolhe), fio desliza (240 ms) e a doca sobe ao começar o descanso (240 ms). Só `transform`/`opacity`. Com Reduzir movimento, nenhuma | Dão retorno sem atrasar nenhum toque; o fio do descanso deixou de animar a largura (`scaleX`, sem recalcular a tela) |
+| Confirmações do treino ("Finalizar", "Descartar") sobem de baixo (padrão de 22/12/2026) | Os botões ficam perto do polegar; mesmos 2 toques |
+| Gráficos só com os tokens `chart-*` (padrão de 22/12/2026); a linha da meta é cinza tracejada com o texto "meta N" | O laranja é do descanso e da atenção; trocar a paleta troca todos os gráficos |
 
 ## Peso e medidas (21/12/2026, versão 0.5)
 

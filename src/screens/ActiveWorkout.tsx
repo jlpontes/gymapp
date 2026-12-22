@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { ExerciseCard } from '../components/ExerciseCard'
 import { SupersetCard } from '../components/SupersetCard'
-import { Badge, Button, Card } from '../components/ui'
+import { Badge, Button, Card, Fio } from '../components/ui'
 import { IconCheck, IconChevron, IconClock } from '../components/icons'
 import { blockProgress, findPrevLog } from '../lib/progress'
 import { blockFinished } from '../lib/flow'
@@ -99,10 +99,11 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
 
   return (
     <div className="space-y-3 pb-56">
-      <div className="sticky top-0 z-30 -mx-4 space-y-3 bg-sheet/95 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)] backdrop-blur">
+      {/* Cabeçalho opaco (a lista rola por baixo: desfoque aqui recalcularia a cada quadro) */}
+      <div className="sticky top-0 z-30 -mx-4 space-y-3 border-b border-line bg-sheet px-4 pb-3 pt-[calc(env(safe-area-inset-top)+12px)]">
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-bold">{session.workoutName}</h1>
+            <h1 className="truncate text-title-3 font-extrabold">{session.workoutName}</h1>
             <p className="flex items-center gap-1 text-footnote text-muted tabular-nums">
               <IconClock size={14} /> <Elapsed since={session.startedAt} /> · {volume(session)} kg
             </p>
@@ -110,32 +111,39 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
           <button
             onClick={() => setConfirm('finish')}
             className={`h-11 rounded-control px-4 text-footnote font-bold transition-colors ${
-              allDone ? 'bg-accent text-black' : 'text-muted ring-1 ring-white/15'
+              allDone ? 'bg-accent text-on-accent active:bg-accent-press' : 'bg-surface-2 text-soft ring-1 ring-line-strong active:bg-surface-3'
             }`}
           >
             Finalizar
           </button>
         </div>
+        {/* Passos com fio: cada bloco mostra quanto já foi feito; o atual é a chapa erguida com contorno lima */}
         <div className="flex gap-1.5">
           {session.blocks.map((b, i) => {
             const p = progress[i]
             const done = p.done === p.total
+            const on = i === current
             return (
               <button
                 key={b.blockId}
                 onClick={() => setCurrent(i)}
-                aria-label={`${i + 1}/${session.blocks.length}: ${blockTitle(b)}${done ? ', concluído' : ''}`}
-                aria-current={i === current ? 'step' : undefined}
-                className={`flex h-11 flex-1 items-center justify-center gap-1 rounded-lg text-footnote font-bold ${
-                  i === current
-                    ? 'bg-warning text-black'
-                    : done
-                      ? 'bg-accent/20 text-accent-fg'
-                      : 'bg-surface text-subtle'
+                aria-current={on ? 'step' : undefined}
+                className={`relative flex h-11 min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden rounded-control px-2 pb-1 text-footnote font-bold ring-inset ${
+                  on ? 'bg-surface-2 text-fg ring-[1.5px] ring-accent' : done ? 'bg-surface text-accent-fg' : 'bg-surface text-subtle active:bg-surface-2'
                 }`}
               >
-                {done && i !== current ? <IconCheck size={14} /> : null}
-                {i + 1}/{session.blocks.length}
+                {done && <IconCheck size={14} className="shrink-0" />}
+                {/* O nome lido pelo VoiceOver é o próprio texto: "2/3: Supino… + Puxada…, concluído". Tudo inline numa
+                    linha só (filhos de flex ganham espaço no nome); o ":" fica sem tamanho na tela. Com mais de 4 blocos
+                    o nome não cabe e fica só para o VoiceOver. */}
+                <span className="min-w-0 truncate">
+                  {i + 1}/{session.blocks.length}<span className="text-[0px]">:</span>{' '}
+                  <span className={session.blocks.length <= 4 ? `font-semibold ${on ? 'text-soft' : 'text-subtle'}` : 'sr-only'}>
+                    {blockTitle(b)}
+                  </span>
+                  {done && <span className="sr-only">, concluído</span>}
+                </span>
+                <Fio value={p.total ? p.done / p.total : 0} className="absolute inset-x-2 bottom-1" />
               </button>
             )
           })}
@@ -155,9 +163,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               id={`block-${bi}`}
               key={b.blockId}
               onClick={() => setCurrent(bi)}
-              className="flex min-h-14 w-full scroll-mt-36 items-center gap-3 rounded-card bg-surface px-4 py-3 text-left ring-1 ring-line active:bg-surface-2"
+              className="relative flex min-h-14 w-full scroll-mt-36 items-center gap-3 overflow-hidden rounded-card bg-surface px-4 py-3 text-left ring-1 ring-line active:bg-surface-2"
             >
-              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-accent text-black' : 'ring-1 ring-white/15 text-transparent'}`}>
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${done ? 'bg-accent text-on-accent' : 'ring-1 ring-line-strong text-transparent'}`}>
                 <IconCheck size={14} />
               </span>
               {superset ? (
@@ -165,7 +173,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
                 <span className={`min-w-0 flex-1 space-y-0.5 font-semibold ${done ? 'text-muted' : ''}`}>
                   {b.exercises.map((e, ei) => (
                     <span key={ei} className="flex min-w-0 items-baseline gap-1.5">
-                      <span className="shrink-0 text-caption font-black text-warning-fg">{letter}{ei + 1}</span>
+                      <span className="shrink-0 text-caption font-black text-soft">{letter}{ei + 1}</span>
                       <span className="truncate">{e.def.name}</span>
                     </span>
                   ))}
@@ -175,17 +183,21 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
               )}
               <span className="text-footnote tabular-nums text-subtle">{p.done}/{p.total}</span>
               <IconChevron size={16} className="text-faint" />
+              {/* o fio na base da linha: quanto do bloco já foi feito */}
+              {p.done > 0 && !done && <Fio value={p.done / p.total} className="absolute inset-x-4 bottom-1" />}
             </button>
           )
         }
 
         const roundBased = superset && b.exercises.length === 2 && b.exercises.every((e) => e.def.type === 'traditional')
         return (
-          <Card key={b.blockId} className={`${superset ? 'ring-warning/30' : ''}`}>
+          // Bloco aberto: chapa com contorno lima e o fio na borda de cima (a assinatura do app)
+          <Card key={b.blockId} className="relative overflow-hidden ring-accent/35">
+            <Fio value={p.total ? p.done / p.total : 0} className="absolute inset-x-0 top-0 !rounded-none" />
             <div id={`block-${bi}`} className="scroll-mt-36" />
             {(superset || b.warmup) && (
               <div className="mb-3 flex gap-2">
-                {superset && <Badge tone="amber">Supersérie · descanso {b.rest}s após {letter}2</Badge>}
+                {superset && <Badge tone="gray">Supersérie · descanso {b.rest}s após {letter}2</Badge>}
                 {b.warmup && <Badge tone="gray">Aquecimento</Badge>}
               </div>
             )}
@@ -205,7 +217,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
       {finished.every(Boolean) && !empty && (
         // Tudo feito: salvar direto daqui, sem subir até o topo nem confirmar
         <Card className="space-y-3 text-center ring-accent/40">
-          <p className="text-lg font-bold">Tudo feito <span aria-hidden>💪</span></p>
+          <p className="font-display text-lg font-extrabold">Tudo feito <span aria-hidden>💪</span></p>
           <Button variant="primary" className="h-14 w-full text-lg" onClick={finish}>
             Salvar treino
           </Button>
@@ -217,8 +229,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
       </button>
 
       {confirm && (
-        <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-6" onClick={() => setConfirm(null)}>
-          <Card className="w-full max-w-sm space-y-4">
+        // Confirmação embaixo, onde o polegar já está (mesmos 2 botões; tocar fora volta)
+        <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-field/75 px-3 pb-[calc(env(safe-area-inset-bottom)+12px)]" onClick={() => setConfirm(null)}>
+          <section className="w-full max-w-lg animate-sheet-in space-y-4 rounded-sheet bg-sheet p-5 ring-1 ring-line-strong" onClick={(e) => e.stopPropagation()}>
             <p id="confirm-title" className="text-lg font-semibold">
               {confirm === 'discard'
                 ? 'Descartar este treino? Nada será salvo.'
@@ -238,7 +251,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
                 {confirm === 'finish' && !empty ? 'Salvar' : 'Descartar'}
               </Button>
             </div>
-          </Card>
+          </section>
         </div>
       )}
     </div>
