@@ -91,6 +91,23 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - **"Próxima vez" no resumo do treino**: embaixo de cada exercício, o que o app vai sugerir no próximo treino e o
   porquê ("Bateu 3×8 com 24 kg.", "Faltou 1 rep na 3ª série para subir.", "Faltou anotar o RIR: sem ele o Cluster não
   sobe."). As regras de progressão **não mudaram**: o texto sai da mesma conta que monta o treino.
+- Tela do exercício: novo cartão **Como está**, logo no topo, com uma frase: **subindo**, **estável**, **caindo**,
+  **estagnado** ou **voltando** de afastamento (ex.: "Força +3% por mês nas últimas 8 sessões"). Mostra a tendência da
+  força (1RM estimado) e do volume por mês, a consistência (quantas vezes por semana, intervalo típico e séries feitas
+  da ficha) e, quando aparecer, um **sinal de fadiga** (reps caindo com RIR 0 ou 1).
+- Quando o exercício está **estagnado**, o cartão diz o **alvo para sair**: a meta da ficha com a carga atual
+  (ex.: "3×10 com 50 kg") e a menor série que já supera a sua melhor marca. É a regra de sempre explicada; nada muda
+  na sugestão de carga.
+- Novo cartão **Esforço**: o RIR que você anota depois da última série, nos últimos 8 treinos, com o **RPE**
+  equivalente (RPE = 10 − RIR), a média, quantas vezes deu cada RIR, treinos seguidos no limite (RIR 0) e se, com a
+  mesma carga, ficou mais fácil ou mais difícil.
+- Gráfico **Evolução** com o botão **Volume** (carga × reps de cada treino) e as cores novas: 1RM estimado em giz
+  tracejado (antes amarelo), recorde com ★, lesão em rosa.
+- Isometria só no aquecimento (Wall Sit) mostra a frequência em vez de nada. Etiquetas no histórico do exercício
+  aparecem em português ("Dor", não "pain").
+- Treino: o seletor de RIR ficou mais claro: "Sobrou quantas reps?" com botões **0 · 1 · 2 · 3+** iguais, botões maiores
+  (56 pt) quando o toque conclui a última série, "antes: RIR 1 com 24 kg" e, no VoiceOver, o significado de cada botão
+  ("1, sobrava 1 rep, RPE 9"). O RIR continua um só, depois da última série.
 - Progresso › Corpo › **Medidas**: uma **figura do corpo de frente** mostra onde a fita passa em cada medida, ao lado
   da lista com os números (a forma do corpo não muda com os números). As medidas que você ainda não tirou aparecem
   como "— medir" e abrem o registro.

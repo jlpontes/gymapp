@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { useNow } from '../lib/useNow'
-import { Card } from '../components/ui'
+import { Card, Segmented } from '../components/ui'
 import { PageHeader } from '../components/PageHeader'
 import { LineChart } from '../components/LineChart'
+import { EffortStrip, VolumeBars } from '../components/ExerciseCharts'
 import { SignalChip } from '../components/SignalChip'
 import { Explain, InfoDot, type ExplainText } from '../components/Explain'
 import { BREAK_DAYS, STAGNATION_SESSIONS, adviceFor, comebacks, compare, entriesFor, progressState, type Comeback, type Entry } from '../domain/signals'
@@ -11,6 +12,9 @@ import { exerciseLogs, exerciseRecords, isCelebrated, logSetsText, recordChange,
 import { suggestContext, suggestLoad } from '../domain/suggest'
 import { MUSCLE_LABEL } from '../domain/muscles'
 import { restStats } from '../domain/rest'
+import { TAG_LABEL } from '../domain/tags'
+import { STATUS_LABEL, analyzeExercise, volumeSeries, type StatusKind } from '../domain/exerciseAnalysis'
+import { effortSpoken, rirLabel } from '../domain/effort'
 import { dateLabel, kg, num } from '../lib/format'
 import { useNav } from '../nav'
 import type { Exercise, TimelineEvent } from '../types'
@@ -33,6 +37,19 @@ function goalText(def: Exercise): string {
       return `${def.repMax} reps em todas as ${def.sets} séries`
   }
 }
+
+/** Selo do "Como está": sempre símbolo + palavra (nunca só cor). Laranja = atenção (decisão do dono, 22/12/2026). */
+const STATUS_CHIP: Record<StatusKind, { icon: string; tone: string }> = {
+  subindo: { icon: '▲', tone: 'bg-accent/15 text-accent-fg ring-accent/40' },
+  estavel: { icon: '=', tone: 'bg-fg/5 text-soft ring-line-strong' },
+  caindo: { icon: '▼', tone: 'bg-warning/15 text-warning-fg ring-warning/40' },
+  estagnado: { icon: '◆', tone: 'bg-warning/15 text-warning-fg ring-warning/40' },
+  voltando: { icon: '↺', tone: 'bg-info/10 text-info-fg ring-info/30' },
+  'poucos-dados': { icon: '…', tone: 'bg-fg/5 text-muted ring-line-strong' },
+  'sem-carga': { icon: '◷', tone: 'bg-info/10 text-info-fg ring-info/30' },
+}
+
+const signedPct = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(Math.abs(n))}%`
 
 /** "28 dias sem este exercício" ou "a lesão (Dor no ombro)". */
 const afterWhat = (c: Comeback) => (c.gapDays >= BREAK_DAYS || !c.injury ? `${c.gapDays} dias sem este exercício` : `a lesão (${c.injury.title})`)
@@ -85,6 +102,15 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
   const maxLoad = rec?.maxLoad
   const lastLog = logs[logs.length - 1]
   const prevLog = logs[logs.length - 2]
+  const perSide = !!info?.perSide
+  const an = useMemo(
+    () => analyzeExercise({ sessions, events, exerciseId: id, def, perSide, now, suggestedLoad: suggestion?.load }),
+    [sessions, events, id, def, perSide, now, suggestion],
+  )
+  const volumes = useMemo(() => volumeSeries(logs, perSide), [logs, perSide])
+  const [view, setView] = useState<'carga' | 'volume'>('carga')
+  const effort = an.effort
+  const chip = STATUS_CHIP[an.status.kind]
 
   const chart = useMemo(() => {
     const pts = entries.slice(-24)
@@ -150,6 +176,86 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
         </Card>
       ) : (
         <>
+          <Card className="space-y-2">
+            <div className="-mt-2 flex items-center justify-between gap-2">
+              <Explain
+                heading
+                title="Como está"
+                className="font-bold"
+                text={{
+                  what: 'Uma frase sobre a direção deste exercício: subindo, estável, caindo, estagnado ou voltando de afastamento.',
+                  how: `Primeiro vem "voltando" (depois de ${BREAK_DAYS}+ dias sem o exercício ou de uma lesão, até igualar o recorde ou por 8 treinos). Depois "estagnado" (${STAGNATION_SESSIONS} ou mais treinos seguidos sem superar o melhor 1RM estimado desde a última volta). Se não, a tendência do 1RM estimado: a inclinação das últimas 8 sessões (método de Theil–Sen, que ignora um dia ruim isolado), em % por mês. A partir de +1% = subindo; −1% ou menos = caindo; entre os dois = estável.`,
+                  period: 'Últimas 8 sessões desde a última volta. A tendência precisa de 4 sessões cobrindo pelo menos 3 semanas.',
+                  note: 'Só explica: não muda a sugestão de carga, o selo nem o recorde.',
+                }}
+              >
+                Como está
+              </Explain>
+              <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-caption font-bold ring-1 ${chip.tone}`}>
+                <span aria-hidden="true">{chip.icon}&nbsp;</span>{STATUS_LABEL[an.status.kind]}
+              </span>
+            </div>
+            <p className="text-body font-semibold text-fg">{an.status.text}</p>
+            {an.target && (
+              <Explain
+                title="Alvo para sair do estagnado"
+                className="w-full rounded-control bg-warning/10 p-3 text-footnote text-soft ring-1 ring-warning/30"
+                text={{
+                  what: 'O que tira o exercício do estagnado, pelas regras de hoje. Não é uma ordem de subir carga.',
+                  how: `A meta da ficha na carga atual (${an.target.goal}): batendo a meta, o motor de carga sugere subir, como sempre. E a menor série nessa carga cujo 1RM estimado (Epley) passa a sua melhor marca desde a última volta (${kg(an.target.best)}): isso zera as "sessões sem melhorar".`,
+                  period: prog.comeback ? `Melhor marca desde a volta em ${short(prog.comeback.ts)}.` : 'Melhor marca de todo o histórico.',
+                }}
+              >
+                <b className="text-warning-fg"><span aria-hidden="true">◆ </span>Alvo</b> {an.target.text}
+              </Explain>
+            )}
+            {(an.strength || an.volume) && (
+              <div className="grid grid-cols-2 gap-2">
+                {an.strength &&
+                  tile('trend-rm', 'Força (1RM est.)', `${signedPct(an.strength.pctPerMonth)}/mês`, `${an.strength.sessions} sessões · ${num(an.strength.first)} → ${num(an.strength.last)} kg`, {
+                    what: 'Quanto o seu 1RM estimado está mudando por mês.',
+                    how: 'Inclinação de Theil–Sen (a mediana das inclinações entre todos os pares de treinos) do melhor 1RM estimado de cada treino, dividida pela mediana do período. Uma sessão ruim isolada quase não mexe no resultado.',
+                    period: `De ${short(an.strength.from)} a ${short(an.strength.to)} (${an.strength.sessions} sessões desde a última volta).`,
+                    note: trend ? 'Em Cluster e Myo-Reps o 1RM estimado serve como tendência, não como valor absoluto.' : undefined,
+                  })}
+                {an.volume &&
+                  tile('trend-vol', 'Volume por treino', `${signedPct(an.volume.pctPerMonth)}/mês`, `${an.volume.sessions} sessões · último ${num(an.volume.last)} kg`, {
+                    what: 'Quanto o volume deste exercício (carga × reps de todas as séries) está mudando por mês.',
+                    how: `Mesma conta da força, com o volume de cada treino.${perSide ? ' Halter conta em dobro, como no volume do treino.' : ''} Aquecimento não conta. O volume sobe também só por fazer mais séries.`,
+                    period: `De ${short(an.volume.from)} a ${short(an.volume.to)}.`,
+                  })}
+              </div>
+            )}
+            {an.fatigue && (
+              <Explain
+                title="Sinal de fadiga"
+                className="w-full text-footnote text-soft"
+                text={{
+                  what: 'Reps caindo com pouca sobra (RIR 0 ou 1 na última série).',
+                  how: 'Dentro do treino: com a mesma carga em todas as séries, a última teve 25% menos reps que a 1ª (com 3 ou mais treinos anteriores, precisa passar o seu normal em 10 pontos). Entre treinos: na mesma carga, o total de reps caiu 3 treinos seguidos.',
+                  note: 'É informação, não muda a sugestão de carga. O descanso real, o sono e o check-in do dia ajudam a entender.',
+                }}
+              >
+                <b className="text-warning-fg"><span aria-hidden="true">▼ </span>Fadiga</b> {an.fatigue.text}
+              </Explain>
+            )}
+            {an.consistency && (
+              <Explain
+                title="Consistência"
+                className="w-full text-footnote text-muted"
+                text={{
+                  what: 'Com que frequência você faz este exercício e quantas séries da ficha completa.',
+                  how: `Treinos com o exercício nas últimas 4 semanas ÷ 4. Intervalo típico = mediana dos dias entre os últimos treinos (uma pausa isolada não pesa). Séries marcadas como feitas ÷ séries da ficha (Myo-Reps: ativação + minis). ${an.consistency.warmupOnly ? 'Este exercício só aparece no aquecimento, então o aquecimento conta.' : 'Aquecimento não conta.'}`,
+                  period: `Últimas 4 semanas; séries dos últimos ${an.consistency.recentSessions} treinos.`,
+                }}
+              >
+                <span className="text-soft">Consistência:</span> {num(an.consistency.perWeek)} por semana
+                {an.consistency.medianGapDays != null && ` · intervalo típico ${an.consistency.medianGapDays} dia${an.consistency.medianGapDays === 1 ? '' : 's'}`}
+                {` · ${an.consistency.setsDone} de ${an.consistency.setsPlanned} séries`}
+              </Explain>
+            )}
+          </Card>
+
           {!last ? (
             <Card className="space-y-3">
               <Explain
@@ -212,12 +318,12 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
           </Card>
           )}
 
-          {(!noLoad || advice) && (
-            <Card className="space-y-2 ring-warning/30">
+          {(!noLoad || (advice && !prog.returning)) && (
+            <Card className="space-y-2">
               <Explain
                 heading
                 title="Próximo treino"
-                className="-mt-2 font-bold text-warning-fg"
+                className="-mt-2 font-bold"
                 text={{
                   what: 'Com quanto começar este exercício na próxima vez. É a mesma sugestão que aparece como botão durante o treino.',
                   how: def && !noLoad
@@ -242,7 +348,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                   </p>
                 )
               )}
-              {advice && <p className="text-footnote text-soft">{advice}</p>}
+              {advice && !prog.returning && <p className="text-footnote text-soft">{advice}</p>}
               <p className="text-caption text-subtle">Nada é alterado sozinho. Você decide no próximo treino.</p>
             </Card>
           )}
@@ -312,21 +418,90 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 title="Evolução"
                 className="-mt-2 font-bold"
                 text={{
-                  what: 'A maior carga de cada treino (linha verde) e o 1RM estimado (linha amarela tracejada).',
-                  how: `O eixo do tempo segue as datas: uma pausa aparece como um vão com faixa cinza, ligado por pontinhos. A linha clara pontilhada é o seu recorde de carga. Lesões registradas na Jornada aparecem como linha vermelha.`,
-                  period: `Últimos ${chart.points.length} treinos com este exercício.`,
+                  what: 'A maior carga de cada treino (linha cheia) e o 1RM estimado (linha clara tracejada). Em "Volume", carga × reps de todas as séries de cada treino.',
+                  how: `O eixo do tempo segue as datas: uma pausa aparece como um vão com faixa clara, ligado por pontinhos. A linha pontilhada com ★ é o seu recorde de carga. Lesões registradas na Jornada aparecem como fio rosa tracejado. No volume, a barra mais forte é o último treino${perSide ? ' e o halter conta em dobro' : ''}.`,
+                  period: `Últimos ${chart.points.length} treinos com este exercício (volume: últimos ${volumes.length}).`,
                   note: trend ? 'Em Cluster e Myo-Reps o 1RM estimado serve como tendência, não como valor absoluto.' : undefined,
                 }}
               >
                 Evolução
               </Explain>
-              <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-footnote" aria-hidden="true">
-                <span className="font-semibold text-accent-fg">━ Carga máxima</span>
-                <span className="font-semibold text-warning-fg">┅ 1RM estimado</span>
-                <span className="text-soft">┄ recorde</span>
-                {chart.breaks.length > 0 && <span className="text-muted"><span className="mr-1 inline-block h-3 w-3 translate-y-0.5 rounded-sm bg-white/15" />pausa</span>}
-              </div>
-              <LineChart points={chart.points} breaks={chart.breaks} markers={chart.markers} record={maxLoad?.value} label={chart.label} />
+              {volumes.length > 1 && (
+                <div className="mb-3">
+                  <Segmented
+                    options={[{ value: 'carga' as const, label: 'Carga e 1RM' }, { value: 'volume' as const, label: 'Volume' }]}
+                    value={view}
+                    onChange={setView}
+                  />
+                </div>
+              )}
+              {view === 'volume' && volumes.length > 1 ? (
+                <VolumeBars
+                  points={volumes}
+                  label={`Volume por treino de ${short(volumes[0].ts)} a ${short(volumes[volumes.length - 1].ts)}: ${volumes.map((v) => `${num(v.v)} kg`).join(', ')}.`}
+                />
+              ) : (
+                <>
+                  <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-footnote" aria-hidden="true">
+                    <span className="font-semibold text-accent-fg">━ Carga máxima</span>
+                    <span className="font-semibold text-soft">┅ 1RM estimado</span>
+                    <span className="text-soft">★ recorde</span>
+                    {chart.breaks.length > 0 && <span className="text-muted"><span className="mr-1 inline-block h-3 w-3 translate-y-0.5 rounded-sm bg-fg/15" />pausa</span>}
+                  </div>
+                  <LineChart points={chart.points} breaks={chart.breaks} markers={chart.markers} record={maxLoad?.value} label={chart.label} />
+                </>
+              )}
+            </Card>
+          )}
+
+          {effort && (
+            <Card className="space-y-2">
+              <Explain
+                heading
+                title="Esforço"
+                className="-mt-2 font-bold"
+                text={{
+                  what: 'Quanto sobrou na última série de cada treino: o RIR (reps em reserva) que você anota depois da última série, e o RPE equivalente.',
+                  how: 'RPE = 10 − RIR. RIR 0 = RPE 10 (nada sobrando); RIR 1 = RPE 9; RIR 2 = RPE 8; RIR 3+ = RPE 7 ou menos. A placa é mais alta quanto mais perto do limite. A média usa os 4 últimos treinos com RIR (3+ conta como 3). "Ficou mais fácil/difícil" só compara treinos seguidos com a mesma carga (3 ou mais).',
+                  period: `Últimos ${effort.points.length} treinos com este exercício.`,
+                  note: 'O RIR é anotado uma vez, depois da última série (decisão sua). É um palpite: em média as pessoas acham que sobra cerca de 1 rep a menos do que sobra de verdade. Nada aqui muda a sugestão de carga.',
+                }}
+              >
+                Esforço
+              </Explain>
+              {effort.withRir > 0 ? (
+                <>
+                  <EffortStrip points={effort.points} label={effortSpoken(effort.points)} />
+                  <p className="text-footnote text-soft tabular-nums">
+                    RIR médio <b className="text-fg">{num(effort.avgRir!)}</b> · RPE médio <b className="text-fg">{num(effort.avgRpe!)}</b>
+                    <span className="text-muted"> (últimos treinos com RIR)</span>
+                  </p>
+                  <p className="text-caption text-muted tabular-nums">
+                    {([0, 1, 2, 3] as const).map((r) => `RIR ${rirLabel(r)}: ${effort.distribution[r]}`).join(' · ')}
+                  </p>
+                  {effort.zeroStreak >= 2 && (
+                    <p className="text-footnote text-soft">
+                      <b className="text-warning-fg"><span aria-hidden="true">◆ </span>No limite:</b> {effort.zeroStreak} treinos seguidos com RIR 0 (RPE 10).
+                    </p>
+                  )}
+                  {effort.trendAtLoad && (
+                    <p className="text-footnote text-soft">
+                      Com {kg(effort.trendAtLoad.load)}, o RIR foi de {rirLabel(effort.trendAtLoad.from)} para {rirLabel(effort.trendAtLoad.to)} em {effort.trendAtLoad.sessions} treinos:{' '}
+                      <b className="text-fg">{effort.trendAtLoad.direction === 'easier' ? 'ficou mais fácil' : 'ficou mais difícil'}</b>.
+                    </p>
+                  )}
+                  {effort.withRir < effort.points.length && (
+                    <p className="text-caption text-muted">
+                      RIR anotado em {effort.withRir} de {effort.points.length} treinos.
+                      {def?.type === 'cluster' && ' No Cluster, sem RIR a meta não conta como batida.'}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-footnote text-muted">
+                  Nenhum RIR anotado ainda. Depois da última série, toque em quantas reps sobraram (0, 1, 2 ou 3+).
+                </p>
+              )}
             </Card>
           )}
 
@@ -386,7 +561,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 <button
                   aria-expanded={allRecords}
                   onClick={() => setAllRecords((v) => !v)}
-                  className="min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-white/5"
+                  className="min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-fg/5"
                 >
                   {allRecords ? 'Mostrar menos' : `Ver todos (${recordEvents.length})`}
                 </button>
@@ -404,7 +579,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 period: `Últimos treinos com este exercício: ${rest.samples} pausas.`,
               }}
             >
-              Descanso real médio: <b className="text-white">{rest.avg}s</b> (planejado {rest.planned}s, últimas {rest.samples} pausas)
+              Descanso real médio: <b className="text-fg">{rest.avg}s</b> (planejado {rest.planned}s, últimas {rest.samples} pausas)
             </Explain>
           )}
 
@@ -427,14 +602,14 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               {history.map((it, hi) => {
                 if (it.kind === 'break') {
                   return (
-                    <p key={`b-${it.from}`} className="bg-white/[0.03] px-4 py-2.5 text-footnote text-info-fg">
+                    <p key={`b-${it.from}`} className="bg-fg/[0.03] px-4 py-2.5 text-footnote text-info-fg">
                       <span aria-hidden="true">⏸ </span>Pausa de {it.days} dias sem este exercício ({short(it.from)}–{short(it.to)})
                     </p>
                   )
                 }
                 if (it.kind === 'injury') {
                   return (
-                    <p key={`i-${it.event.id}`} className="bg-danger-press/5 px-4 py-2.5 text-footnote text-red-200">
+                    <p key={`i-${it.event.id}`} className="bg-injury/10 px-4 py-2.5 text-footnote text-injury">
                       <span aria-hidden="true">✚ </span>Lesão: {it.event.title} ({short(it.event.date)}{it.event.clearedAt ? `, liberado em ${short(it.event.clearedAt)}` : ''})
                     </p>
                   )
@@ -442,17 +617,17 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
                 const { log, sessionId, ts, warmup } = it.item
                 const e = it.entry
                 return (
-                  <button key={`${sessionId}-${hi}`} onClick={() => nav.openSession(sessionId)} className="block w-full px-4 py-3 text-left active:bg-white/5">
+                  <button key={`${sessionId}-${hi}`} onClick={() => nav.openSession(sessionId)} className="block w-full px-4 py-3 text-left active:bg-fg/5">
                     <span className="flex justify-between gap-2 text-footnote">
                       <span className="text-muted">{dateLabel(ts)}{warmup && ' · aquecimento'}</span>
-                      {e && !rec?.bodyweight && <span className="tabular-nums text-warning-fg"><span className="text-caption text-subtle">1RM est. </span>{kg(e.bestE1rm)}</span>}
+                      {e && !rec?.bodyweight && <span className="tabular-nums text-soft"><span className="text-caption text-subtle">1RM est. </span>{kg(e.bestE1rm)}</span>}
                     </span>
-                    <span className="block text-[15px] tabular-nums">{e ? setsText(e) : logSetsText(log)}{log.rir != null && <span className="text-subtle"> · RIR {log.rir === 3 ? '3+' : log.rir}</span>}</span>
+                    <span className="block text-[15px] tabular-nums">{e ? setsText(e) : logSetsText(log)}{log.rir != null && <span className="text-subtle"> · RIR {rirLabel(log.rir)}</span>}</span>
                     {it.back && <span className="block text-caption text-info-fg">↺ primeiro treino depois {it.back.gapDays >= BREAK_DAYS ? 'da pausa' : 'da lesão'}</span>}
                     {(log.tags?.length || log.substitutedFrom) && (
                       <span className="block text-caption text-subtle">
                         {log.substitutedFrom && `no lugar de ${log.substitutedFrom.name}`}
-                        {log.tags?.length ? ` ${log.tags.join(' · ')}` : ''}
+                        {log.tags?.length ? ` ${log.tags.map((t) => TAG_LABEL[t] ?? t).join(' · ')}` : ''}
                       </span>
                     )}
                   </button>
