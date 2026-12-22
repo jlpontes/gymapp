@@ -1,21 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Tokens do visual (um lugar só). Use os nomes semânticos nas telas:
- *   fundos: bg-bg, bg-surface (cartão), bg-surface-2 (botão neutro, campo), bg-surface-3 (pressionado), bg-sheet
- *   texto:  text-fg, text-soft, text-muted, text-subtle, text-faint (todos com contraste ≥ 4,5:1 sobre o fundo)
- *   cores:  accent (verde: ação principal, feito), warning (âmbar: descanso, atenção),
- *           danger (vermelho: apagar, erro), info (azul: isometria, Saúde). "-fg" = versão para texto e ícone.
- *   raios:  rounded-control (botão, campo), rounded-card (cartão), rounded-sheet (folha de baixo)
+ * Tokens do visual (um lugar só). Identidade 0.5: paleta A "Giz e Lima" (docs/DECISOES.md, 21/12/2026).
+ * Use os nomes semânticos nas telas. Uma cor, um significado:
+ *   fundos: bg-bg, bg-surface (cartão), bg-surface-2 (botão neutro, campo), bg-surface-3 (pressionado e ESCOLHIDO), bg-sheet
+ *   texto:  text-fg, text-soft, text-muted, text-subtle, text-faint (todos com contraste ≥ 4,5:1 sobre os fundos)
+ *   cores:  accent (lima: ação principal, série atual e feita, fio de progresso)
+ *           warning (laranja: o timer de descanso), info (pervinca: contexto, volta de pausa, isometria, Saúde)
+ *           injury (dor e lesão), danger (vermelho: só apagar e erro ao salvar)
+ *           recorde = text-fg (giz) + ★ + a palavra "Recorde". "Escolhido" (aba, filtro) é neutro, nunca amarelo.
+ *           "-fg" = versão para texto e ícone; on-accent / on-danger = texto sobre a cor cheia.
+ *   dados:  data-1…6 (gráfico com várias séries, nesta ordem), heat-0…5 (mapa muscular), chart-* (eixos, grade, faixas)
+ *   raios:  rounded-control 14 (botão, campo), rounded-card 22 (cartão), rounded-sheet 28 (folha de baixo): concêntricos
  *   texto:  text-caption, text-footnote, text-control, text-body, text-headline, text-title-3, text-title-2, text-title, text-display
+ *   fontes: font-sans (SF Pro, o texto) e font-display (GymApp Display: títulos e números que se leem de longe)
  * Todos os tamanhos de texto acompanham o Tamanho do Texto do iPhone (--font-scale, ver src/lib/device.ts).
  */
 
-/* Cinzas de texto secundário mais claros: contraste ≥ 4,5:1 sobre o fundo escuro (WCAG AA). */
+/* Fonte de títulos e números: Archivo recortada (SIL OFL 1.1, ver src/assets/fonts/LEIA-ME.md e
+   public/licencas/Archivo-OFL.txt). Arquivo local, sem CDN: entra no cache do app (workbox.globPatterns no
+   vite.config.ts) e funciona offline. "swap": o texto aparece na hora na fonte do sistema e troca quando ela carrega. */
+@font-face {
+  font-family: "GymApp Display";
+  src: url("./assets/fonts/gymapp-display.woff2") format("woff2");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Cinzas "soltos" do Tailwind que ainda aparecem em telas: apontam para a escala da paleta até virarem tokens. */
 @theme {
-  --color-neutral-400: #b3b3b3;
-  --color-neutral-500: #9e9e9e;
-  --color-neutral-600: #8c8c8c;
+  --color-neutral-200: #dadbd6;
+  --color-neutral-300: #dadbd6;
+  --color-neutral-400: #bfc2bc;
+  --color-neutral-500: #a9aea8;
+  --color-neutral-600: #9ba09b;
+
+  /* Famílias: texto = fonte do iPhone (SF Pro); títulos e números = Archivo recortada. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-display: "GymApp Display", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
 
   /* Tamanho do texto: a escala do Tailwind multiplicada pelo Tamanho do Texto do iPhone (0,9 a 1,3).
      O espaçamento (rem) não muda: botões e campos ficam do mesmo tamanho e as linhas não quebram. */
@@ -29,41 +52,71 @@
   --text-4xl: calc(2.25rem * var(--font-scale, 1));
   /* números grandes (timer) crescem menos: já são grandes e precisam caber na barra */
   --text-5xl: calc(3rem * min(var(--font-scale, 1), 1.1));
+
+  /* Movimento: resposta ao toque e o "pop" do disco de série feita (somem com Reduzir movimento). */
+  --ease-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Tokens semânticos. "static": sempre viram variáveis CSS, então gráficos SVG podem usar var(--color-accent). */
 @theme static {
-  --color-bg: #0a0a0a;
-  --color-surface: #171717;
-  --color-surface-2: #262626;
-  --color-surface-3: #404040;
-  --color-sheet: #0a0a0a;
-  --color-field: #000000;
-  --color-line: rgb(255 255 255 / 0.06);
-  --color-line-strong: rgb(255 255 255 / 0.14);
+  /* fundos, do mais fundo ao mais alto: cada nível acima é mais claro (profundidade por luz, sem sombra) */
+  --color-bg: #090c0a;
+  --color-surface: #151815;
+  --color-surface-2: #222623;
+  --color-surface-3: #383d39;
+  --color-sheet: #0f1210;
+  --color-field: #050605;
+  --color-line: rgb(250 250 246 / 0.07);
+  --color-line-strong: rgb(250 250 246 / 0.16);
 
-  --color-fg: #ffffff;
-  --color-soft: #d4d4d4;
-  --color-muted: #b3b3b3;
-  --color-subtle: #9e9e9e;
-  --color-faint: #8c8c8c;
+  /* texto (≥ 4,5:1 sobre bg, sheet, surface, surface-2 e field) */
+  --color-fg: #fafaf6;
+  --color-soft: #dadbd6;
+  --color-muted: #bfc2bc;
+  --color-subtle: #a9aea8;
+  --color-faint: #9ba09b;
 
-  --color-accent: #10b981;
-  --color-accent-press: #34d399;
-  --color-accent-fg: #34d399;
-  --color-on-accent: #000000;
-  --color-success: #10b981;
-  --color-success-fg: #34d399;
-  --color-warning: #fbbf24;
-  --color-warning-press: #fcd34d;
-  --color-warning-fg: #fcd34d;
-  --color-danger: #dc2626;
-  --color-danger-press: #ef4444;
-  --color-danger-fg: #f87171;
-  --color-info: #38bdf8;
-  --color-info-fg: #7dd3fc;
+  /* cores com significado */
+  --color-accent: #c1f142;
+  --color-accent-press: #d8fd72;
+  --color-accent-fg: #c4f252;
+  --color-on-accent: #0f1705; /* texto sobre accent e sobre warning */
+  --color-success: #c1f142;
+  --color-success-fg: #c4f252;
+  --color-warning: #ffa245;
+  --color-warning-press: #fec080;
+  --color-warning-fg: #fec080;
+  --color-danger: #d53136;
+  --color-danger-press: #c2272d; /* mais escura que danger: o texto continua ≥ 4,5:1 ao tocar (antes caía para 3,76) */
+  --color-danger-fg: #fe8a88;
+  --color-on-danger: #fafaf6; /* texto sobre danger e danger-press */
+  --color-info: #88a7fd;
+  --color-info-fg: #b0c6ff;
+  --color-injury: #ff7a8a; /* dor e lesão (check-in, Jornada, gráficos); não é o vermelho de apagar */
+  --color-photo: #d58cff; /* fotos na Jornada */
+  --color-toggle-off: #9ba09b; /* trilho do interruptor desligado (≥ 3:1 sobre o cartão) */
 
-  /* NOVOS: mapa muscular (intensidade). heat-0 = não treinado; 1…5 = pouco → muito. Valores da paleta A (D2). */
+  /* gráficos: uma série só = accent; várias séries = data-1… na ordem (nunca pular nem reciclar) */
+  --color-chart-grid: #222623;
+  --color-chart-axis: #a9aea8;
+  --color-chart-series-1: var(--color-accent);
+  --color-chart-series-2: var(--color-soft); /* 1RM estimado: tracejado */
+  --color-chart-band: rgb(193 241 66 / 0.16);
+  --color-chart-pause-hatch: var(--color-line-strong);
+  --color-chart-cursor: var(--color-soft);
+  --color-chart-record: var(--color-fg);
+  --color-chart-injury: var(--color-injury);
+  --color-silhouette: #1c1f1c; /* silhueta do corpo (mapa muscular, medidas): entre surface e surface-2. Não chamar de "body": colide com text-body */
+  --color-measure: var(--color-fg);
+  --color-data-1: #92ac01;
+  --color-data-2: #04adcb;
+  --color-data-3: #2a5cda;
+  --color-data-4: #9f7100;
+  --color-data-5: #da66d8;
+  --color-data-6: #fb6528;
+
+  /* mapa muscular (intensidade, um tom só): heat-0 = não treinado; 1…5 = pouco → muito */
   --color-heat-0: #222623;
   --color-heat-1: #405522;
   --color-heat-2: #5c7b23;
@@ -71,9 +124,10 @@
   --color-heat-4: #9fce22;
   --color-heat-5: #d6f567;
 
-  --radius-control: 0.75rem;
-  --radius-card: 1rem;
-  --radius-sheet: 1.5rem;
+  /* cantos concêntricos: controle = cartão − 8 (o espaço entre eles) */
+  --radius-control: 0.875rem;
+  --radius-card: 1.375rem;
+  --radius-sheet: 1.75rem;
 
   /* Escala de tipo (nomes do iOS). */
   --text-caption: var(--text-xs);
@@ -98,7 +152,7 @@
 
   /* Transições discretas (somem com "Reduzir movimento"). */
   --animate-fade-in: fade-in 140ms ease-out;
-  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-in: sheet-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -122,10 +176,16 @@ html, body {
   overscroll-behavior-y: none;
 }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: var(--text-base);
+  /* algarismos de largura fixa no app inteiro: carga, reps, timer e datas não "pulam" ao mudar */
+  font-variant-numeric: tabular-nums;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+/* título de tela na fonte de exibição; outros títulos e números grandes usam a classe font-display */
+@layer base {
+  h1 { font-family: var(--font-display); }
 }
 button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 /* Pelo menos 16 px: abaixo disso o iPhone dá zoom ao tocar no campo. Cresce com o Tamanho do Texto. */

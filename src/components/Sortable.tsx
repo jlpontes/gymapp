@@ -104,7 +104,7 @@ export function SortableList<T>({
               onPointerMove={move}
               onPointerUp={end}
               onPointerCancel={end}
-              className="grid h-12 w-12 cursor-grab touch-none select-none place-items-center rounded-control text-muted active:bg-white/10"
+              className="grid h-12 w-12 cursor-grab touch-none select-none place-items-center rounded-control text-muted active:bg-fg/10"
             >
               <IconGrip size={20} />
             </span>

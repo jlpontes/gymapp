@@ -41,9 +41,9 @@ export function ReturnBanner() {
   return (
     <section aria-label="Volta do afastamento" className="mb-3 space-y-2 rounded-card bg-info/10 p-4 text-footnote ring-1 ring-info/40">
       <p className="font-bold text-info-fg">{phase === 'injury' ? 'Lesão recente' : 'Volta do afastamento'}</p>
-      {main && <p className="text-neutral-200">{main}</p>}
+      {main && <p className="text-soft">{main}</p>}
       {injuries.map((ev) => (
-        <p key={ev.id} className="text-neutral-200">{injuryLine(ev, now)}</p>
+        <p key={ev.id} className="text-soft">{injuryLine(ev, now)}</p>
       ))}
       <p className="text-caption text-muted">Seus recordes continuam guardados: são a meta da volta, não uma cobrança.</p>
       <button onClick={() => setOpen(true)} className="-mb-2 min-h-11 pr-4 text-footnote font-semibold text-info-fg">

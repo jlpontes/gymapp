@@ -130,7 +130,7 @@ export function QuickWeight({ compact = false }: { compact?: boolean }) {
         >
           +0,1
         </button>
-        <Button variant={askConfirm ? 'amber' : 'primary'} className="!min-h-12 shrink-0 px-3" disabled={!check?.ok} onClick={save}>
+        <Button variant={askConfirm ? 'ghost' : 'primary'} className="!min-h-12 shrink-0 px-3" disabled={!check?.ok} onClick={save}>
           {askConfirm ? `Confere? ${num(v!)} kg` : 'Salvar'}
         </Button>
       </div>
@@ -396,7 +396,7 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
           <input value={e.note ?? ''} onChange={(ev) => set({ note: ev.target.value || undefined })} className="h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none" />
         </Field>
         {confirmSuspect && <p className="text-footnote text-warning-fg">Há valores longe dos anteriores (marcados acima). Se estiverem certos, toque em Salvar mesmo assim.</p>}
-        <Button variant={confirmSuspect ? 'amber' : 'primary'} className="w-full text-lg" disabled={hasError} onClick={() => void save()}>
+        <Button variant={confirmSuspect ? 'ghost' : 'primary'} className="w-full text-lg" disabled={hasError} onClick={() => void save()}>
           {confirmSuspect ? 'Salvar mesmo assim' : 'Salvar'}
         </Button>
         {exists &&
@@ -497,7 +497,7 @@ export function BodyPanel() {
               <button
                 key={r.key}
                 onClick={() => setChart({ metric: r.metric, method: r.method })}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-footnote active:bg-white/5"
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-footnote active:bg-fg/5"
               >
                 <span className="min-w-0 truncate text-soft">{r.label}</span>{' '}
                 <span className="flex shrink-0 items-center gap-2 tabular-nums">
@@ -519,7 +519,7 @@ export function BodyPanel() {
           <SectionTitle>Registros</SectionTitle>
           <ListGroup>
             {entries.slice(0, 60).map((e) => (
-              <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2 text-left active:bg-white/5">
+              <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2 text-left active:bg-fg/5">
                 <span className="shrink-0 text-footnote text-muted">{dateLabel(e.date)}</span>{' '}
                 <span className="min-w-0 truncate text-footnote">{entrySummary(e) || e.note || '—'}</span>
               </button>

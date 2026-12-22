@@ -1,19 +1,23 @@
 import { useState, type ButtonHTMLAttributes, type ComponentType, type ReactNode } from 'react'
 import { num, parseNum } from '../lib/format'
 import { IconCheck, IconClose } from './icons'
+import { CHOSEN, UNCHOSEN } from './tones'
 
 /*
  * Peças comuns do visual. Cores, raios e tamanhos vêm dos tokens de src/index.css
  * (bg-surface, text-muted, accent, rounded-card...). Mude lá para mudar em todas as telas.
+ * Linguagem "Chapa, Fio e Disco" (identidade 0.5): superfícies foscas separadas por luz, um fio que mostra
+ * progresso e o disco como sinal de "feito". Uma cor, um significado (ver o topo de src/index.css).
  */
 
-type Variant = 'primary' | 'ghost' | 'danger' | 'amber'
+/** primary: ação principal (lima cheia). ghost: chapa neutra. quiet: só texto. danger: só para apagar. */
+type Variant = 'primary' | 'ghost' | 'quiet' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-accent text-on-accent active:bg-accent-press',
-  ghost: 'bg-surface-2 text-fg active:bg-surface-3',
-  danger: 'bg-danger text-white active:bg-danger-press',
-  amber: 'bg-warning text-on-accent active:bg-warning-press',
+  primary: 'bg-accent font-bold text-on-accent active:bg-accent-press',
+  ghost: 'bg-surface-2 font-semibold text-fg active:bg-surface-3',
+  quiet: 'font-semibold text-soft active:bg-fg/5',
+  danger: 'bg-danger font-bold text-on-danger active:bg-danger-press',
 }
 
 export function Button({
@@ -24,7 +28,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`min-h-12 rounded-control px-4 font-semibold transition-colors disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`min-h-12 rounded-control px-4 transition-[background-color,color,transform] duration-[90ms] active:scale-[0.97] disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
     />
   )
 }
@@ -51,7 +55,7 @@ export function Card({ children, className = '', tone = 'default' }: { children:
 const BADGE: Record<'green' | 'amber' | 'gray' | 'red' | 'blue', string> = {
   green: 'bg-accent/15 text-accent-fg ring-accent/40',
   amber: 'bg-warning/15 text-warning-fg ring-warning/40',
-  gray: 'bg-white/5 text-neutral-300 ring-white/10',
+  gray: 'bg-fg/5 text-soft ring-line-strong',
   red: 'bg-danger/15 text-danger-fg ring-danger/40',
   blue: 'bg-info/15 text-info-fg ring-info/40',
 }
@@ -102,18 +106,19 @@ export function NumField({
         setText(t)
         onChange(parseNum(t))
       }}
-      className={`h-12 min-w-0 shrink-0 rounded-control bg-field text-center text-lg font-semibold tabular-nums text-fg ring-1 ring-white/20 placeholder:text-faint outline-none focus:ring-2 focus:ring-accent ${className}`}
+      className={`h-12 min-w-0 shrink-0 rounded-control bg-field text-center font-display text-lg font-extrabold text-fg ring-1 ring-fg/20 placeholder:text-faint outline-none focus:ring-2 focus:ring-accent ${className}`}
     />
   )
 }
 
+/** O disco de concluir: anel vazio quando falta, disco cheio de lima com ✓ quando feito. */
 export function CheckButton({ done, onClick, label }: { done: boolean; onClick: () => void; label?: string }) {
   return (
     <button
       aria-label={label ?? (done ? 'Desmarcar série' : 'Concluir série')}
       onClick={onClick}
-      className={`grid h-12 w-12 shrink-0 place-items-center rounded-control text-2xl font-black transition-colors ${
-        done ? 'bg-accent text-on-accent' : 'bg-surface-2 text-subtle active:bg-surface-3'
+      className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-2xl font-black transition-colors ${
+        done ? 'bg-accent text-on-accent' : 'bg-surface-2 text-subtle ring-1 ring-inset ring-fg/25 active:bg-surface-3'
       }`}
     >
       <IconCheck size={22} />
@@ -127,12 +132,12 @@ export function CheckButton({ done, onClick, label }: { done: boolean; onClick: 
  */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-black/70 pt-[calc(env(safe-area-inset-top)+12px)]" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex animate-fade-in flex-col bg-field/75 pt-[calc(env(safe-area-inset-top)+12px)]" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="mx-auto mt-auto max-h-full w-full max-w-lg animate-sheet-in overflow-y-auto overscroll-contain rounded-t-sheet bg-sheet p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-line-strong"
+        className="mx-auto mt-auto max-h-full w-full max-w-lg animate-sheet-in overflow-y-auto overscroll-contain rounded-t-sheet bg-sheet p-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+20px)] ring-1 ring-line-strong"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
@@ -141,8 +146,10 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
           }
         }}
       >
+        {/* alça (só visual): diz que é uma folha que sobe de baixo */}
+        <div aria-hidden className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-fg/25" />
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="min-w-0 text-title-3 font-bold">{title}</h2>
+          <h2 className="min-w-0 font-display text-title-3 font-extrabold">{title}</h2>
           <button onClick={onClose} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-2 text-muted active:bg-surface-3" aria-label="Fechar">
             <IconClose size={20} />
           </button>
@@ -181,8 +188,8 @@ export function Segmented<T extends string | number>({
           key={String(o.value)}
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-11 min-w-0 flex-1 truncate rounded-control px-1 text-control font-bold transition-colors ${
-            value === o.value ? 'bg-warning text-on-accent' : 'bg-surface-2 text-neutral-300 active:bg-surface-3'
+          className={`h-11 min-w-0 flex-1 truncate rounded-control px-1 text-control transition-colors ${
+            value === o.value ? CHOSEN : `${UNCHOSEN} font-semibold`
           }`}
         >
           {o.label}
@@ -227,7 +234,7 @@ export function EmptyState({
   return (
     <div className={`flex flex-col items-center gap-2 rounded-card border border-dashed border-line-strong px-5 py-6 text-center ${className}`}>
       {Icon && (
-        <span className="mb-1 grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-accent-fg" aria-hidden>
+        <span className="mb-1 grid h-14 w-14 place-items-center rounded-full bg-surface-2 text-accent-fg" aria-hidden>
           <Icon size={24} />
         </span>
       )}
@@ -235,5 +242,43 @@ export function EmptyState({
       {children && <div className="max-w-sm text-footnote text-muted">{children}</div>}
       {action && <div className="mt-2 w-full">{action}</div>}
     </div>
+  )
+}
+
+/**
+ * Interruptor (liga/desliga) numa linha de 48 pt: o toque vale na linha inteira.
+ * Ligado = lima; desligado = trilho cinza claro (≥ 3:1 sobre o cartão). O estado vai para o VoiceOver por role="switch".
+ */
+export function Switch({
+  on,
+  onChange,
+  children,
+  className = '',
+}: {
+  on: boolean
+  onChange: (v: boolean) => void
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`flex min-h-12 w-full items-center justify-between gap-3 text-left ${className}`}>
+      <span className="min-w-0">{children}</span>
+      <span aria-hidden className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-toggle-off'}`}>
+        <span className={`absolute left-0 top-0.5 h-[27px] w-[27px] rounded-full transition-transform ${on ? 'translate-x-[22px] bg-on-accent' : 'translate-x-0.5 bg-fg'}`} />
+      </span>
+    </button>
+  )
+}
+
+/**
+ * O fio: uma linha de 3 pt que mostra progresso dentro de algo (série, passos, meta). `value` de 0 a 1.
+ * Anima só por transform (scaleX), que o iPhone faz sem recalcular a tela.
+ */
+export function Fio({ value, className = '' }: { value: number; className?: string }) {
+  const v = Math.max(0, Math.min(1, value))
+  return (
+    <span aria-hidden className={`block h-[3px] overflow-hidden rounded-full bg-fg/10 ${className}`}>
+      <span className="block h-full origin-left rounded-full bg-accent transition-transform duration-200" style={{ transform: `scaleX(${v})` }} />
+    </span>
   )
 }

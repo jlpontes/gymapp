@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Versão "maskable" (Android e afins recortam em círculo ou gota): mesmo desenho, símbolo a 80% para ficar na zona segura. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#18221a"/>
+      <stop offset="1" stop-color="#090c0a"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 512) scale(0.8) translate(-512 -512)">
+    <path d="M256.4 322.8 A318 318 0 0 1 767.6 322.8 L669.6 395.4 A196 196 0 0 0 354.4 395.4 Z" fill="#c1f142"/>
+    <path d="M803.6 385.2 A318 318 0 0 1 548.0 828.0 L534.2 706.7 A196 196 0 0 0 691.7 433.8 Z" fill="#fafaf6"/>
+    <path d="M476.0 828.0 A318 318 0 0 1 220.4 385.2 L332.3 433.8 A196 196 0 0 0 489.8 706.7 Z" fill="#fafaf6"/>
+    <circle cx="512" cy="512" r="84" fill="#fafaf6"/>
+  </g>
+</svg>

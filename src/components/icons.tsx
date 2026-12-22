@@ -91,3 +91,16 @@ export const IconText = (p: P) => (
 export const IconInfo = (p: P) => (
   <svg {...base(p)}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
 )
+
+/**
+ * Símbolo do GymApp (uma cor, currentColor): a anilha em três tempos, a semana de 3 treinos.
+ * O terço de cima pode ter outra cor (`top`), como no ícone da Tela de Início. Decorativo: aria-hidden.
+ */
+export const IconAnilha = ({ size = 24, top, ...p }: P & { top?: string }) => (
+  <svg width={size} height={size} viewBox="190 190 644 644" fill="currentColor" aria-hidden {...p}>
+    <path d="M256.4 322.8 A318 318 0 0 1 767.6 322.8 L669.6 395.4 A196 196 0 0 0 354.4 395.4 Z" fill={top ?? 'currentColor'} />
+    <path d="M803.6 385.2 A318 318 0 0 1 548.0 828.0 L534.2 706.7 A196 196 0 0 0 691.7 433.8 Z" />
+    <path d="M476.0 828.0 A318 318 0 0 1 220.4 385.2 L332.3 433.8 A196 196 0 0 0 489.8 706.7 Z" />
+    <circle cx="512" cy="512" r="84" />
+  </svg>
+)

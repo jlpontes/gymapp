@@ -87,24 +87,30 @@ function Shell() {
         <TimerBar focus={focus} />
 
         {!focus && (
-          <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-sheet/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-            <div className="mx-auto flex max-w-lg">
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => nav.go(t.id)}
-                  aria-current={tab === t.id && !exerciseId ? 'page' : undefined}
-                  className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
-                    tab === t.id && !exerciseId ? 'text-accent-fg' : 'text-subtle active:text-muted'
-                  }`}
-                >
-                  <t.Icon size={22} />
-                  {t.label}
-                  {t.id === 'today' && state.active && tab !== 'today' && (
-                    <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-warning" aria-label="treino em andamento" />
-                  )}
-                </button>
-              ))}
+          /* Barra de abas "ilha": flutua acima da barra de início, com vidro (o único desfoque do app).
+             Aba ativa: ícone e rótulo em giz, com a lingueta (o fio) em cima; escolhido é neutro, nunca amarelo. */
+          <nav className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4px)] z-40 mx-auto max-w-[calc(32rem-1.5rem)] rounded-[32px] bg-surface/85 shadow-[0_12px_32px_rgb(0_0_0/0.55)] ring-1 ring-line-strong backdrop-blur-xl">
+            <div className="flex">
+              {TABS.map((t) => {
+                const on = tab === t.id && !exerciseId
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => nav.go(t.id)}
+                    aria-current={on ? 'page' : undefined}
+                    className={`relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${
+                      on ? 'font-bold text-fg' : 'font-semibold text-subtle active:text-muted'
+                    }`}
+                  >
+                    {on && <span aria-hidden className="absolute top-1.5 h-[3px] w-4 rounded-full bg-accent" />}
+                    <t.Icon size={22} />
+                    {t.label}
+                    {t.id === 'today' && state.active && tab !== 'today' && (
+                      <span className="absolute right-[30%] top-2 h-2.5 w-2.5 rounded-full bg-accent" aria-label="treino em andamento" />
+                    )}
+                  </button>
+                )
+              })}
             </div>
           </nav>
         )}

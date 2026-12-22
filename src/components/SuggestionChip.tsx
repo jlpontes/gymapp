@@ -2,7 +2,7 @@ import type { ExerciseLog, LoadSuggestion } from '../types'
 import { num } from '../lib/format'
 import { Badge } from './ui'
 
-const BUTTON = 'min-h-11 rounded-full bg-accent px-4 text-footnote font-bold text-black active:bg-accent-press'
+const BUTTON = 'min-h-11 rounded-full bg-accent px-4 text-footnote font-bold text-on-accent active:bg-accent-press'
 
 /** Recorde como referência; na volta de uma pausa, como meta ("faltam 4 kg"), nunca como cobrança. */
 function prText(s: LoadSuggestion): string | null {

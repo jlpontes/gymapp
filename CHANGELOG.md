@@ -21,6 +21,17 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - Com **Reduzir movimento** ligado no iPhone, o treino pula para o próximo exercício sem a rolagem animada.
 - O texto que vai para o Coach e para o "Analisar com Claude" agora diz que o RIR é anotado depois da **última série**
   (antes dizia "série mais pesada", que nem sempre é a mesma).
+- **Cara nova (identidade visual 0.5, parte 1)**: paleta "Giz e Lima" (grafite, texto cor de giz e verde-lima para ação
+  e "feito"), cantos mais redondos e concêntricos, e uma fonte própria nos títulos e números (funciona sem internet).
+  Os números têm largura fixa no app inteiro: carga, reps e timer não "pulam" ao mudar.
+- **Uma cor, um significado**: o laranja fica só para o descanso; a opção escolhida (abas, filtros, check-in, nota do
+  exercício, músculos) agora é cinza-claro com contorno, não mais amarelo; dor e lesão têm cor própria; o vermelho fica
+  só para apagar e erro.
+- Barra de abas flutuante ("ilha") com a aba ativa marcada por um traço verde-lima. Interruptores iguais em todo o app.
+- Botão de apagar pressionado com texto legível (antes o contraste caía para 3,76:1).
+- **Ícone novo**: a "anilha em três tempos". O ícone que já está na Tela de Início **não muda sozinho**: para trocar,
+  siga o passo a passo seguro em `docs/IOS.md` (backup antes; o ícone novo fica ao lado do antigo até você conferir).
+  Não trocar também é opção: tudo dentro do app já muda com a atualização normal.
 - **Peso de hoje em 1 a 3 toques**: o campo mostra a última pesagem e os botões **−0,1** e **+0,1** partem dela.
   Um número longe da tendência (ex.: 8,2 no lugar de 82) pede **"Confere?"** antes de salvar; fora de 20–400 kg não salva.
 - **"Colar do Saúde"** não confunde mais a data ("20/12") com o peso.

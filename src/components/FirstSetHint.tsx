@@ -18,14 +18,14 @@ export function FirstSetHint({ log, onApply }: { log: ExerciseLog; onApply?: (lo
   const noPR = !!log.suggestion?.noPR || (!!checkin && dayPlan(checkin, log.def).noPR)
   const hint = firstSetCheck(log, prev, { noPR })
   if (!hint) return null
-  const tone = hint.kind === 'heavier' ? 'ring-warning/40 text-warning-fg' : 'ring-accent/40 text-emerald-200'
+  const tone = hint.kind === 'heavier' ? 'ring-warning/40 text-warning-fg' : 'ring-accent/40 text-accent-fg'
   return (
-    <div role="status" className={`mt-2 flex items-center gap-3 rounded-control bg-white/5 px-3 py-2 text-footnote ring-1 ${tone}`}>
+    <div role="status" className={`mt-2 flex items-center gap-3 rounded-control bg-fg/5 px-3 py-2 text-footnote ring-1 ${tone}`}>
       <p className="min-w-0 flex-1">{hint.text}</p>
       {onApply && (
         <button
           onClick={() => onApply(hint.load)}
-          className="min-h-11 shrink-0 rounded-full bg-surface-2 px-4 font-bold text-white active:bg-surface-3"
+          className="min-h-11 shrink-0 rounded-full bg-surface-2 px-4 font-bold text-fg active:bg-surface-3"
         >
           Usar {num(hint.load)} kg
         </button>

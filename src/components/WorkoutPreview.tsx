@@ -4,7 +4,7 @@ import { shortPrescription } from '../lib/format'
 const METHOD: Partial<Record<Exercise['type'], { label: string; cls: string }>> = {
   cluster: { label: 'Cluster', cls: 'text-accent-fg ring-accent/40' },
   myo: { label: 'Myo-Reps', cls: 'text-info-fg ring-info/40' },
-  isometric: { label: 'Isometria', cls: 'text-soft ring-white/15' },
+  isometric: { label: 'Isometria', cls: 'text-soft ring-fg/15' },
 }
 
 function Chip({ label, cls }: { label: string; cls: string }) {
@@ -30,7 +30,7 @@ export function WorkoutPreview({ workout }: { workout: Workout }) {
         const method = superset ? { label: 'Supersérie', cls: 'text-warning-fg ring-warning/40' } : METHOD[b.exercises[0].type]
         return (
           <li key={b.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/5 text-caption font-bold text-muted">{i + 1}</span>
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-fg/5 text-caption font-bold text-muted">{i + 1}</span>
             <div className="min-w-0 flex-1 space-y-1.5">
               {superset ? (
                 b.exercises.map((ex, ei) => <Line key={ex.id} ex={ex} tag={`A${ei + 1}`} />)

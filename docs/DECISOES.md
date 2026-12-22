@@ -28,6 +28,23 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Check-in "Como você está hoje?" antes de todo treino com histórico | Um toque ("Estou bem") e dá dados para o app aprender o que te afeta |
 | Body Battery digitado | O Garmin não envia o Body Battery ao app Saúde, e um app da Tela de Início não lê o Saúde |
 
+## Identidade visual (escolhida em 21/12/2026)
+
+O dono escolheu, no painel da força-tarefa 0.5: **paleta A "Giz e Lima"**, **ícone 1 "anilha em três tempos"** e o nome
+continua **GymApp**. Valores em `src/index.css`; estudo completo da força-tarefa (D1 a D5) fora do repositório.
+
+| Decisão | Por quê |
+|---|---|
+| Paleta "Giz e Lima": grafite frio + giz (texto) + lima `#c1f142` para ação e "feito" | Mantém o significado que já existia (verde = feito, laranja = descanso, vermelho = apagar), com mais contraste (texto sobre a lima 13,9:1) e "feito" × "apagar" 2,5× mais distintos para daltonismo. Foge do esmeralda padrão do Tailwind |
+| **Uma cor, um significado**: lima = ação e feito; laranja (`warning`) = timer de descanso; pervinca (`info`) = contexto (volta de pausa, isometria, Saúde); rosa (`injury`) = dor e lesão; vermelho (`danger`) = só apagar e erro; recorde = giz + ★ + a palavra | O olho aprende uma cor por coisa. Nenhum estado depende só da cor (sempre ✓, ★, "—", ícone ou texto junto) |
+| **Escolhido é neutro** (aba, filtro, opção marcada): chapa clara + texto giz em negrito + contorno fino (`src/components/tones.ts`) | Antes o amarelo de "atenção" também marcava o escolhido |
+| Linguagem "Chapa, Fio e Disco": superfícies foscas separadas por luz (sem sombra, exceto o que flutua), o fio de 3 pt para progresso, o disco para "feito" | Três peças reconhecíveis, usadas do mesmo jeito em todas as telas |
+| Cantos concêntricos: cartão 22, controle 14, folha 28 | O de dentro = o de fora − o espaço entre eles; parece desenhado, não montado |
+| Fonte própria só em títulos e números ("GymApp Display" = Archivo recortada, 20,7 KB, OFL 1.1, local e no cache offline); texto na fonte do iPhone; algarismos tabulares no app inteiro | Dá cara própria sem perder a leitura do SF Pro; números não "pulam" de largura |
+| Barra de abas "ilha" flutuante, com vidro (o único desfoque do app) e a lingueta lima na aba ativa | Fica fora do caminho do conteúdo; some no treino, como antes |
+| Ícone "anilha em três tempos": anilha cortada em 3 (a semana de 3 treinos), terço de cima em lima; cortes retos, sem anéis concêntricos | Original, legível a 60 pt, não lembra os anéis de Atividade da Apple. O ícone já instalado no iPhone não muda sozinho (`docs/IOS.md`) |
+| Endereço, banco, chaves `gymapp:*` e formato do backup não mudam | Trocar a cara não pode mexer nos dados |
+
 ## Peso e medidas (21/12/2026, versão 0.5)
 
 Padrões escolhidos na 0.5 (padrão de 21/12/2026; o dono pode mudar depois).

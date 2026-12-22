@@ -55,7 +55,7 @@ function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: stri
                     tabIndex={-1}
                     data-small-target-ok
                     aria-label={new Date(ts).toLocaleDateString('pt-BR')}
-                    className={`h-6 rounded-[5px] ${list ? 'bg-accent' : future ? 'bg-transparent' : 'bg-white/[0.06]'} ${isToday ? 'ring-1 ring-warning' : ''}`}
+                    className={`h-6 rounded-[5px] ${list ? 'bg-accent' : future ? 'bg-transparent' : 'bg-fg/[0.06]'} ${isToday ? 'ring-1 ring-warning' : ''}`}
                   />
                 )
               })}
@@ -85,7 +85,7 @@ function byMonth(sessions: Session[]) {
 function SessionRow({ s, volume, onOpen }: { s: Session; volume: number; onOpen: () => void }) {
   const d = new Date(s.startedAt)
   return (
-    <button onClick={onOpen} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-white/5">
+    <button onClick={onOpen} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-fg/5">
       <span className="w-9 shrink-0 text-center leading-none" aria-hidden>
         <span className="block text-title-3 font-bold tabular-nums">{d.getDate()}</span>
         <span className="mt-0.5 block text-caption uppercase text-subtle">{d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span>
