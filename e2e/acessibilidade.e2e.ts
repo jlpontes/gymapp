@@ -211,6 +211,8 @@ for (const scale of [null, '1.3']) {
     await expect(page.getByText('Backup restaurado.')).toBeVisible()
     await page.getByRole('button', { name: 'Ganhar' }).click()
     await page.getByRole('textbox', { name: 'Peso-alvo (kg, opcional)' }).fill('84')
+    await page.getByRole('textbox', { name: 'Altura (cm)' }).fill('178')
+    await page.getByRole('button', { name: 'Homem' }).click()
     await audit(page, 'Ajustes · Corpo com meta')
     await fitsWidth(page, 'Ajustes · Corpo com meta')
     await page.getByRole('button', { name: 'Voltar' }).click()
@@ -226,7 +228,7 @@ for (const scale of [null, '1.3']) {
     await expect(page.getByRole('button', { name: 'Confere? 85 kg' })).toBeVisible()
     await audit(page, 'Corpo · Confere?')
     await fitsWidth(page, 'Corpo · Confere?')
-    for (const [open, name] of [[/^Cintura /, 'Cintura'], [/^Como medir$/, 'Como medir'], [/^\+ Registrar$/, 'Novo registro']] as const) {
+    for (const [open, name] of [[/^Cintura \d/, 'Cintura'], [/^Como medir$/, 'Como medir'], [/^\+ Registrar$/, 'Novo registro']] as const) {
       await page.getByRole('button', { name: open }).click()
       const sheet = page.getByRole('dialog', { name })
       await expect(sheet).toBeVisible()
@@ -234,5 +236,27 @@ for (const scale of [null, '1.3']) {
       await fitsWidth(page, `Corpo · ${name}`)
       await sheet.getByRole('button', { name: 'Fechar' }).click()
     }
+    // composição estimada (pescoço + cintura), figura das medidas e "O que mudou" (cintura +3,5 cm em 3 dias)
+    await page.getByRole('button', { name: 'Registrar medidas' }).click()
+    const entry = page.getByRole('dialog', { name: 'Novo registro' })
+    await entry.getByRole('textbox', { name: 'Pescoço (cm)' }).fill('38')
+    await entry.getByRole('textbox', { name: 'Cintura (cm)' }).fill('89,5')
+    await entry.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page.getByRole('button', { name: /^≈ 20% de gordura/ })).toBeVisible()
+    await expect(page.getByText('Confira uma medida')).toBeVisible()
+    await audit(page, 'Corpo · composição e O que mudou')
+    await fitsWidth(page, 'Corpo · composição e O que mudou')
+    await page.getByRole('button', { name: /^≈ 20% de gordura/ }).click()
+    await audit(page, 'Corpo · % de gordura estimada')
+    await page.getByRole('dialog', { name: '% de gordura estimada' }).getByRole('button', { name: 'Fechar' }).click()
+    // foto nova com data
+    await page.locator('input[type=file][accept="image/*"]').setInputFiles({
+      name: 'foto.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64'),
+    })
+    await expect(page.getByRole('dialog', { name: 'Nova foto' })).toBeVisible()
+    await audit(page, 'Corpo · Nova foto com data')
+    await fitsWidth(page, 'Corpo · Nova foto com data')
   })
 }

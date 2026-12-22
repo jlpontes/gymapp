@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { Button, Card, Segmented, Sheet } from './ui'
+import { Button, Card, Field, Segmented, Sheet } from './ui'
 import { IconCamera } from './icons'
-import { addPhoto, deletePhoto, POSE_LABEL, sharePhotos, usePhotos, type PhotoView, type Pose } from '../db/photos'
-import { dateLabel } from '../lib/format'
+import { addPhoto, deletePhoto, POSE_LABEL, setPhotoDate, sharePhotos, usePhotos, type PhotoView, type Pose } from '../db/photos'
+import { dateLabel, fromInputDate, toInputDate } from '../lib/format'
+import { useNow } from '../lib/useNow'
 
 const POSES: { value: Pose; label: string }[] = (Object.keys(POSE_LABEL) as Pose[]).map((p) => ({ value: p, label: POSE_LABEL[p] }))
 const day = (ts: number) => { const d = new Date(ts); d.setHours(0, 0, 0, 0); return d.getTime() }
@@ -17,7 +18,9 @@ function byDay(list: PhotoView[]) {
 export function PhotosCard() {
   const photos = usePhotos()
   const input = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState<{ file: File; url: string } | null>(null)
+  const now = useNow()
+  // date: dia escolhido para a foto nova (null = hoje, com a hora de agora)
+  const [pending, setPending] = useState<{ file: File; url: string; date: number | null } | null>(null)
   const [pose, setPose] = useState<Pose>('front')
   const [busy, setBusy] = useState(false)
   const [viewing, setViewing] = useState<PhotoView | null>(null)
@@ -39,7 +42,7 @@ export function PhotosCard() {
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0]
-            if (f) setPending({ file: f, url: URL.createObjectURL(f) })
+            if (f) setPending({ file: f, url: URL.createObjectURL(f), date: null })
             e.target.value = ''
           }}
         />
@@ -78,6 +81,15 @@ export function PhotosCard() {
         <Sheet title="Nova foto" onClose={() => { URL.revokeObjectURL(pending.url); setPending(null) }}>
           <img src={pending.url} alt="" className="mx-auto mb-4 max-h-[45dvh] rounded-control" />
           <Segmented options={POSES} value={pose} onChange={setPose} />
+          <div className="mt-3">
+            <PhotoDateField
+              label="Data da foto"
+              value={pending.date ?? now}
+              max={now}
+              hint="Foto antiga? Escolha o dia em que ela foi tirada."
+              onChange={(d) => setPending({ ...pending, date: d === day(now) ? null : d })}
+            />
+          </div>
           <Button
             variant="primary"
             className="mt-4 w-full text-lg"
@@ -85,7 +97,7 @@ export function PhotosCard() {
             onClick={async () => {
               setBusy(true)
               try {
-                await addPhoto(pending.file, pose, Date.now())
+                await addPhoto(pending.file, pose, pending.date ?? Date.now())
               } finally {
                 setBusy(false)
                 URL.revokeObjectURL(pending.url)
@@ -100,7 +112,22 @@ export function PhotosCard() {
 
       {viewing && (
         <Sheet title={`${POSE_LABEL[viewing.pose]} · ${dateLabel(viewing.date)}`} onClose={() => { setViewing(null); setConfirmDelete(false) }}>
-          <img src={viewing.url} alt="" className="mx-auto max-h-[65dvh] rounded-control" />
+          <img src={viewing.url} alt="" className="mx-auto max-h-[60dvh] rounded-control" />
+          <div className="mt-3">
+            <PhotoDateField
+              label="Data da foto"
+              value={viewing.date}
+              max={now}
+              onChange={(d) => {
+                // mantém a hora (a ordem das fotos do mesmo dia não muda); só troca o dia
+                const t = new Date(viewing.date)
+                const next = new Date(d)
+                next.setHours(t.getHours(), t.getMinutes(), t.getSeconds(), t.getMilliseconds())
+                void setPhotoDate(viewing.id, next.getTime())
+                setViewing({ ...viewing, date: next.getTime() })
+              }}
+            />
+          </div>
           {/* As cópias automáticas não guardam fotos: excluir pede confirmação. */}
           {confirmDelete ? (
             <Button variant="danger" className="mt-4 w-full" onClick={() => { void deletePhoto(viewing.id); setViewing(null); setConfirmDelete(false) }}>
@@ -116,6 +143,25 @@ export function PhotosCard() {
 
       {comparing && photos && <Compare days={days} onClose={() => setComparing(false)} />}
     </Card>
+  )
+}
+
+/** Campo de data da foto (não aceita dia no futuro). */
+function PhotoDateField({ label, value, max, hint, onChange }: { label: string; value: number; max: number; hint?: string; onChange: (day: number) => void }) {
+  return (
+    <Field label={label} hint={hint}>
+      <input
+        type="date"
+        value={toInputDate(value)}
+        max={toInputDate(max)}
+        onChange={(e) => {
+          if (!e.target.value) return
+          const d = fromInputDate(e.target.value)
+          if (d <= max) onChange(d)
+        }}
+        className="h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none"
+      />
+    </Field>
   )
 }
 

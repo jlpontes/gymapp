@@ -114,8 +114,73 @@ test('medidas: gráfico, "Como medir", meta em Ajustes, editar e excluir com con
   await expect(edit.getByText(/^Excluir o registro de 21\/12 \(pescoço 38,5 · cintura 85,5 · gordura 17,5%\)\?/)).toBeVisible()
   await edit.getByRole('button', { name: 'Confirmar exclusão' }).click()
   await expect(edit).toBeHidden()
-  await expect(page.getByRole('button', { name: /^Pescoço/ })).toBeHidden()
+  await expect(page.getByRole('button', { name: /^Pescoço 38,5/ })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Pescoço — medir' })).toBeVisible()
   await page.getByRole('button', { name: 'Ajustes' }).click()
   await expect(page.getByText('Antes de excluir o registro do corpo de 21/12')).toBeVisible()
+  noErrors()
+})
+
+// PNG de 2 × 2 pixels (foto de teste)
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64')
+
+test('composição: estimativa com faixa, figura das medidas, "O que mudou" e data da foto', async ({ page }) => {
+  const noErrors = failOnErrors(page)
+  await restore(page)
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+  await page.getByRole('button', { name: 'Corpo', exact: true }).click()
+
+  // figura de frente ao lado da lista; medidas que faltam aparecem para medir
+  await expect(page.getByRole('img', { name: /^Medidas no corpo: Peito 103,5 cm; Cintura 86 cm; Quadril 97,5 cm; Braço 38,5 cm; Coxa 60 cm\.$/ })).toBeAttached()
+  await expect(page.getByRole('button', { name: 'Pescoço — medir' })).toBeVisible()
+
+  // sem altura e sexo: convite para Ajustes; sem IMC em lugar nenhum
+  const comp = page.locator('section', { has: page.getByRole('heading', { name: /^Composição \(estimativa\)/ }) })
+  await expect(comp.getByText(/informe uma vez a altura e sexo/)).toBeVisible()
+  await expect(page.getByText(/IMC \d/)).toHaveCount(0)
+  await comp.getByRole('button', { name: 'Informar em Ajustes' }).click()
+  await page.getByRole('textbox', { name: 'Altura (cm)' }).fill('178')
+  await page.getByRole('button', { name: 'Homem' }).click()
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+  await page.getByRole('button', { name: 'Corpo', exact: true }).click()
+
+  // com altura: cintura ÷ altura já aparece; falta o pescoço para estimar
+  await expect(comp.getByRole('button', { name: /^Cintura ÷ altura 0,48 · saudável/ })).toBeVisible()
+  await expect(comp.getByText('Para estimar a % de gordura, falta medir: pescoço. Veja em Como medir onde passar a fita.')).toBeVisible()
+  await comp.getByRole('button', { name: 'Registrar medidas' }).click()
+  const entry = page.getByRole('dialog', { name: 'Novo registro' })
+  await entry.getByRole('textbox', { name: 'Pescoço (cm)' }).fill('38')
+  await entry.getByRole('textbox', { name: 'Cintura (cm)' }).fill('89,5')
+  await entry.getByRole('button', { name: 'Salvar' }).click()
+  await expect(entry).toBeHidden()
+
+  // estimativa: número inteiro com "≈", faixa provável e método; massa magra e FFMI
+  await expect(comp.getByRole('button', { name: /^≈ 20% de gordura provável entre 16% e 23%/ })).toBeVisible()
+  await expect(comp.getByText('Fita (fórmula da Marinha dos EUA) · medidas de 21/12')).toBeVisible()
+  await expect(comp.getByRole('button', { name: /^Massa magra ≈ 6\d(,\d)? kg/ })).toBeVisible()
+  await expect(comp.getByRole('button', { name: /^FFMI normalizado ≈ 2\d(,\d)?/ })).toBeVisible()
+  await comp.getByRole('button', { name: /^≈ 20% de gordura/ }).click()
+  const why = page.getByRole('dialog', { name: '% de gordura estimada' })
+  await expect(why.getByText(/olhe a direção ao longo dos meses/)).toBeVisible()
+  await why.getByRole('button', { name: 'Fechar' }).click()
+
+  // cintura +3,5 cm em 3 dias: o app pede para conferir a medida
+  const changes = page.locator('section', { has: page.getByRole('heading', { name: /^O que mudou/ }) })
+  await expect(changes.getByText('Confira uma medida')).toBeVisible()
+  await expect(changes.getByText(/^Cintura mudou 3,5 cm em 3 dias\./)).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('corpo-composicao.png'), fullPage: true })
+
+  // foto antiga com a data certa, e a data pode ser corrigida depois
+  await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: PNG })
+  const nova = page.getByRole('dialog', { name: 'Nova foto' })
+  await expect(nova.getByLabel('Data da foto')).toHaveValue('2026-12-21')
+  await nova.getByLabel('Data da foto').fill('2026-09-14')
+  await nova.getByRole('button', { name: 'Salvar' }).click()
+  await expect(nova).toBeHidden()
+  await expect(page.getByRole('paragraph').filter({ hasText: 'seg., 14 de set.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Frente' }).first().click()
+  const foto = page.getByRole('dialog', { name: /^Frente · / })
+  await foto.getByLabel('Data da foto').fill('2026-09-20')
+  await expect(page.getByRole('dialog', { name: /^Frente · dom\., 20 de set\./ })).toBeVisible()
   noErrors()
 })
