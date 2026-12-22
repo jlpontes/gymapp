@@ -71,6 +71,12 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   de compartilhar do iPhone; onde ela não existe, copia o texto. Nada passa por servidor.
 - **Por que este treino hoje** (Hoje, sob "Próximo treino"): uma frase com o último treino e quando foi, e a regra
   (a ordem das fichas; depois da última, recomeça; ficha apagada; pausa longa não muda a ordem).
+- **Aviso com o app fechado** (Ajustes › Timer, desligado por padrão): com o iPhone bloqueado ou outro app na frente,
+  chega a notificação **"Descanso acabou"** no fim do descanso, com o som de notificação do iPhone (a música continua) e
+  vibração no Garmin. Usa o Coach (precisa estar configurado) e internet; o servidor só fica sabendo a hora em que o
+  descanso acaba. Com o app na tela, só o bipe do app toca (nada em dobro). Ao ligar, o iPhone pede para permitir
+  notificações; só funciona no app da Tela de Início (iOS 16.4+). "Testar aviso (10 s)" para conferir. Sem internet o
+  treino segue igual. O atalho `GymTimer` continua como plano B (toca sem internet e no silêncio).
 - Progresso › Painel: o cartão "Séries por músculo" virou **Músculos**: mapa do corpo (frente e costas) pintado
   pelas séries por semana de cada músculo, com filtros **Semana · Mês · Ano · Tudo**, a lista com o número e o nível
   em palavras (pouco, moderado, na faixa comum, acima) e o **equilíbrio** empurrar × puxar, superior × inferior

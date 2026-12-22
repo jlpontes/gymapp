@@ -11,6 +11,7 @@ import { APP_VERSION } from '../lib/version'
 import { BackupCard, SnapshotsCard } from '../components/BackupCard'
 import { CoachSetting } from '../components/CoachSetting'
 import { SoundModeSetting } from '../components/SoundModeSetting'
+import { TimerPushSetting } from '../components/TimerPushSetting'
 import { BodySettings } from '../components/BodySettings'
 import { beep, finishAlarm, shortcutUrl, unlockAudio } from '../lib/device'
 
@@ -65,6 +66,7 @@ export function Settings() {
         <Toggle label="Som ao terminar" on={s.sound} onChange={(v) => setS({ sound: v })} />
         {s.sound && <SoundModeSetting />}
         <Button className="w-full" onClick={() => { unlockAudio(); beep(); setTimeout(finishAlarm, 400) }}>Testar som</Button>
+        <TimerPushSetting />
       </Card>
 
       <Card>
@@ -73,6 +75,10 @@ export function Settings() {
 
       <Card className="space-y-3">
         <h2 className="font-bold">Timer no relógio (Atalhos do iPhone)</h2>
+        <p className="text-footnote text-muted">
+          Plano B do “Aviso com o app fechado”: o Timer do relógio do iPhone toca mesmo sem internet e no silencioso, mas para a
+          música. Nos descansos em que o atalho abre sozinho, o aviso pelo Coach não é marcado (nada toca duas vezes).
+        </p>
         <Toggle label="Mostrar botão nos descansos longos" on={s.shortcutEnabled} onChange={(v) => setS({ shortcutEnabled: v })} />
         {s.shortcutEnabled && (
           <>

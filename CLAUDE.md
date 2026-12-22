@@ -29,6 +29,11 @@ e pede confirmação antes de qualquer coisa que não dê para desfazer.
 5. **Sem IA por enfeite.** "Analisar com Claude" só copia texto para colar (`src/lib/coach.ts`).
    A única API chamada é a do Coach (IA), pedida por ele em 17/12/2026 (`docs/COACH.md`): só com toque no botão,
    só se configurada, nunca durante o treino, e a resposta nunca muda dados. Não chame outra API, a menos que ele peça.
+   **Exceção aprovada por ele em 21/12/2026:** o "Aviso com o app fechado" (Ajustes › Timer, desligado por padrão)
+   agenda e cancela no mesmo Worker do Coach o aviso do fim do descanso **durante o treino** (`/v1/timer`,
+   `src/lib/timerPush.ts`), e a notificação é entregue pelo serviço de push da Apple. Só se ele ligar a opção e o Coach
+   estiver configurado; vai só o horário do fim (nada do treino); "dispara e esquece" (tempo-limite de 5 s, nada espera
+   a rede, nenhum erro aparece no treino). Detalhes em `docs/COACH.md` e `docs/IOS.md`.
 6. **Antes de dizer que terminou**, rode e mostre o resultado de:
    `npm test`, `npx tsc -b`, `npm run lint`, `npm run build` e `npm run e2e`.
 

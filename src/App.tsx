@@ -12,6 +12,7 @@ import { FinishSummary } from './components/FinishSummary'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SaveErrorBanner } from './components/Banners'
 import { useAppUpdate } from './lib/useAppUpdate'
+import { useTimerPush } from './lib/useTimerPush'
 import { applyTextScale, unlockAudio } from './lib/device'
 import { IconCalendar, IconChart, IconHome, IconList } from './components/icons'
 import { NavCtx, type Nav, type Tab } from './nav'
@@ -33,6 +34,8 @@ function Shell() {
   const [exerciseId, setExerciseId] = useState<string | null>(null)
   const [summaryId, setSummaryId] = useState<string | null>(null)
   const onUpdate = useAppUpdate()
+  // "Aviso com o app fechado" (Ajustes › Timer): agenda e cancela o aviso do fim do descanso no Coach
+  useTimerPush(state.timer, state.settings)
 
   // iOS só libera áudio depois de um toque. A cada toque, porque ao voltar de outro app
   // (Atalhos, ligação, tela bloqueada) o áudio fica interrompido até o próximo toque.

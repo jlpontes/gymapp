@@ -32,6 +32,9 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | O mesmo exercício não entra duas vezes no mesmo treino ("Copiar para…" desativa a ficha que já tem) | A "última vez" e a lista do treino supõem um exercício uma vez só por treino |
 | Compartilhar ficha leva só a prescrição (séries, reps, método, descanso e nota), sem cargas. Padrão de 21/12/2026 | Pergunta ainda aberta ao dono; sem cargas é o lado mais simples e privado. Vai pela folha de compartilhar do iPhone, sem serviço externo |
 | O próximo treino continua sendo pela ordem das fichas (sem agenda por dia da semana); o Hoje só explica o porquê. Padrão de 21/12/2026 | Treinando 3x em dias variáveis, a ordem nunca pula um treino quando falto; a agenda fixa pularia |
+| "Aviso com o app fechado" (21/12/2026): o fim do descanso é agendado no Worker do Coach, que manda a notificação "Descanso acabou" pelo serviço de push da Apple. Desligado por padrão; liga em Ajustes › Timer, com o Coach configurado. Exceção à regra "nada de rede no meio da série": só agendar/cancelar, sem esperar resposta | Um app da Tela de Início não consegue tocar som com o iPhone bloqueado ou outro app na frente; a notificação toca sem parar a música e vibra o Garmin. O servidor só fica sabendo a hora do fim do descanso. Serviço novo aprovado pelo dono, plano grátis |
+| Com o app na tela, o aviso é cancelado 5 s antes do fim e só o bipe do app toca; ao voltar ao app mais de 3 s depois do fim (com o aviso ligado) o bipe atrasado não toca, só o "BORA!" (21/12/2026) | Nada toca duas vezes. Isometria e micropausa do Myo não ganham aviso (o texto é "Descanso acabou" e você está com o app na mão) |
+| Atalho `GymTimer` continua como plano B do aviso (21/12/2026); no descanso em que ele abre sozinho, o aviso pelo Coach não é marcado | Toca no silencioso e sem internet, mas para a música e tira você do app. Os dois juntos tocariam em dobro |
 
 ## Identidade visual (escolhida em 21/12/2026)
 

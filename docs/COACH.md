@@ -81,6 +81,32 @@ alertas. A resposta **só aconselha**: não muda carga, recorde, nem a sugestão
 - O app confere a resposta (`parseCoachAnalysis`) e recusa qualquer formato diferente.
 - Mudou o formato de um lado? Atualize os dois (`gymcoach/README.md` e este arquivo).
 
+## Aviso de fim do descanso (exceção aprovada em 21/12/2026)
+
+O mesmo Worker também manda a notificação **"Descanso acabou"** quando o descanso acaba com o iPhone bloqueado ou outro
+app na frente (o iOS congela o app e o bipe não sai). É a **única** chamada feita durante o treino, e só se você ligar
+**Ajustes › Timer › Aviso com o app fechado** (desligado por padrão) com o Coach configurado. Como funciona no iPhone e
+como testar: `docs/IOS.md` ("Aviso com o app fechado").
+
+| Quando | Pedido (`src/lib/timerPush.ts`) |
+|---|---|
+| Ligar a opção (toque em Ajustes) | permissão de notificação → `GET /v1/timer/chave` → `pushManager.subscribe` |
+| Começa um descanso (≥ 20 s; micropausa do Myo e isometria ficam de fora) | `PUT /v1/timer` `{ inscricao, fimEm, seq }` |
+| −15 / +15 | `PUT /v1/timer` com o fim novo (substitui o anterior) |
+| Pular, finalizar ou descartar o treino | `DELETE /v1/timer` `{ fimEm, seq }` |
+| App na tela e faltam 5 s | `DELETE /v1/timer` (o bipe do app toca; nada toca duas vezes) |
+| App vai para o segundo plano depois disso, com mais de 2 s | `PUT /v1/timer` de novo (com `keepalive`) |
+| O atalho `GymTimer` abre sozinho naquele descanso | nada (o Timer do relógio já avisa) |
+| Desligar a opção | `DELETE /v1/timer/inscricao` e `unsubscribe` |
+
+- Vai **só** a inscrição de push do iPhone, o horário do fim (`fimEm`, ms) e um número de ordem crescente (`seq`, para
+  um pedido atrasado não desfazer um mais novo). Nada de exercício, carga ou nome. O texto do aviso é fixo, do servidor.
+- **Dispara e esquece:** cada pedido tem tempo-limite de 5 s, sai sem `await` no toque e nunca mostra erro no treino.
+  Sem internet o treino segue igual (o bipe com o app na tela continua). Se a última tentativa falhou, Ajustes › Timer
+  mostra uma linha discreta.
+- A inscrição fica só neste iPhone (`localStorage`, chave `gymapp:aviso-fechado`), fora do estado e do backup, como o
+  token. Contrato das rotas: `gymcoach/README.md` ("Aviso de fim do descanso").
+
 ## Testes
 
 - `src/lib/coach.test.ts`: endereço, configuração, conferência da resposta e cada erro.
@@ -88,3 +114,6 @@ alertas. A resposta **só aconselha**: não muda carga, recorde, nem a sugestão
   do IndexedDB e do backup, erros, e nada aparece durante o treino.
 - `e2e/acessibilidade.e2e.ts`: Ajustes, carregando, resposta e erro (axe + alvos de 44 pt, também com
   texto em 130%).
+- Aviso de fim do descanso: `src/lib/timerPush.test.ts` (quando agendar/cancelar, número de ordem, ligar/desligar,
+  rede simulada), `src/lib/pushSw.test.ts` (service worker de reserva) e `e2e/aviso-descanso.e2e.ts` (rede e push
+  simulados com `page.route`; nunca chama o Worker de verdade).

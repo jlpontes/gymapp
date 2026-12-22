@@ -100,6 +100,8 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
   biblioteca**, então o histórico, os recordes e as sugestões continuam valendo (contas em `src/domain/routine.ts`).
   A mescla de backup não muda: as cópias têm id próprio.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
+- "Aviso com o app fechado" (Ajustes › Timer): a inscrição de push do iPhone e se a última tentativa falhou ficam só no
+  aparelho (`localStorage` `gymapp:aviso-fechado`), fora do estado e do backup. O formato dos dados não muda.
 - Endereço e token do Coach (IA) ficam só no aparelho (`localStorage` `gymapp:coach`), fora do estado e do backup
   (JSON e ZIP): o formato dos dados não muda e o token nunca vai parar num arquivo. Ver `docs/COACH.md`.
 
