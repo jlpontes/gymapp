@@ -1,0 +1,2520 @@
+{
+  "version": 3,
+  "workouts": [
+    {
+      "id": "w-a",
+      "name": "Treino A — Ombros e Tronco",
+      "blocks": [
+        {
+          "id": "a1",
+          "rest": 120,
+          "exercises": [
+            {
+              "id": "ex-desenv-halter",
+              "name": "Desenvolvimento com Halteres",
+              "type": "cluster",
+              "equipment": "dumbbell",
+              "increment": 2,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "rest": 120,
+          "exercises": [
+            {
+              "id": "ex-supino-incl-halter",
+              "name": "Supino Inclinado com Halteres",
+              "type": "traditional",
+              "equipment": "dumbbell",
+              "increment": 2,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            {
+              "id": "ex-puxada-pronada",
+              "name": "Puxada Alta Pronada",
+              "type": "traditional",
+              "equipment": "cable",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "a3",
+          "rest": 90,
+          "exercises": [
+            {
+              "id": "ex-elev-lat-polia",
+              "name": "Elevação Lateral na Polia",
+              "type": "myo",
+              "equipment": "cable",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 12,
+              "repMax": 15,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w-b",
+      "name": "Treino B — Pernas e Braços",
+      "blocks": [
+        {
+          "id": "b1",
+          "rest": 60,
+          "exercises": [
+            {
+              "id": "ex-wall-sit",
+              "name": "Cadeirinha na Parede (Wall Sit)",
+              "type": "isometric",
+              "equipment": "bodyweight",
+              "increment": 0,
+              "note": "",
+              "sets": 2,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ],
+          "warmup": true
+        },
+        {
+          "id": "b2",
+          "rest": 120,
+          "exercises": [
+            {
+              "id": "ex-leg-press",
+              "name": "Leg Press 45° (Pés Altos)",
+              "type": "cluster",
+              "equipment": "legpress",
+              "increment": 5,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                3,
+                3,
+                3
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "rest": 120,
+          "exercises": [
+            {
+              "id": "ex-stiff",
+              "name": "Stiff (RDL)",
+              "type": "traditional",
+              "equipment": "barbell",
+              "increment": 2,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "b4",
+          "rest": 90,
+          "exercises": [
+            {
+              "id": "ex-rosca-incl",
+              "name": "Rosca Inclinada 45°",
+              "type": "traditional",
+              "equipment": "dumbbell",
+              "increment": 2,
+              "note": "",
+              "sets": 4,
+              "repMin": 8,
+              "repMax": 10,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            {
+              "id": "ex-triceps-frances",
+              "name": "Tríceps Francês",
+              "type": "traditional",
+              "equipment": "dumbbell",
+              "increment": 2,
+              "note": "",
+              "sets": 4,
+              "repMin": 8,
+              "repMax": 10,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w-c",
+      "name": "Treino C — Costas, Ombros e Braços",
+      "blocks": [
+        {
+          "id": "c1",
+          "rest": 120,
+          "exercises": [
+            {
+              "id": "ex-remada-triangulo",
+              "name": "Remada Baixa Triângulo",
+              "type": "traditional",
+              "equipment": "cable",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            {
+              "id": "ex-supino-maquina",
+              "name": "Supino Máquina",
+              "type": "traditional",
+              "equipment": "machine",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "rest": 90,
+          "exercises": [
+            {
+              "id": "ex-rosca-w",
+              "name": "Rosca Direta Barra W",
+              "type": "traditional",
+              "equipment": "barbell",
+              "increment": 2,
+              "note": "",
+              "sets": 4,
+              "repMin": 8,
+              "repMax": 10,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            {
+              "id": "ex-triceps-testa",
+              "name": "Tríceps Testa",
+              "type": "traditional",
+              "equipment": "barbell",
+              "increment": 2,
+              "note": "",
+              "sets": 4,
+              "repMin": 8,
+              "repMax": 10,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "rest": 90,
+          "exercises": [
+            {
+              "id": "ex-elev-lat-halter",
+              "name": "Elevação Lateral com Halteres",
+              "type": "myo",
+              "equipment": "dumbbell",
+              "increment": 2,
+              "note": "",
+              "sets": 3,
+              "repMin": 12,
+              "repMax": 15,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "rest": 90,
+          "exercises": [
+            {
+              "id": "ex-crucifixo-inv",
+              "name": "Crucifixo Inverso Máquina",
+              "type": "myo",
+              "equipment": "machine",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 12,
+              "repMax": 15,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "82111a96-bcc5-4168-a031-300037a9d64c",
+      "workoutId": "w-a",
+      "workoutName": "Treino A — Ombros e Tronco",
+      "startedAt": 1791194400000,
+      "blocks": [
+        {
+          "blockId": "a1",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-desenv-halter",
+              "def": {
+                "id": "ex-desenv-halter",
+                "name": "Desenvolvimento com Halteres",
+                "type": "cluster",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791194400000
+                },
+                {
+                  "load": 20,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791194490000
+                },
+                {
+                  "load": 20,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791194580000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "a2",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-supino-incl-halter",
+              "def": {
+                "id": "ex-supino-incl-halter",
+                "name": "Supino Inclinado com Halteres",
+                "type": "traditional",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791194400000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791194490000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791194580000
+                }
+              ],
+              "rir": 1
+            },
+            {
+              "exerciseId": "ex-puxada-pronada",
+              "def": {
+                "id": "ex-puxada-pronada",
+                "name": "Puxada Alta Pronada",
+                "type": "traditional",
+                "equipment": "cable",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791194400000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791194490000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791194580000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "a3",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-elev-lat-polia",
+              "def": {
+                "id": "ex-elev-lat-polia",
+                "name": "Elevação Lateral na Polia",
+                "type": "myo",
+                "equipment": "cable",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 12,
+                "repMax": 15,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 15,
+                  "done": true,
+                  "doneAt": 1791194400000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791194490000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791194580000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791194670000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791194760000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        }
+      ],
+      "finishedAt": 1791197700000
+    },
+    {
+      "id": "a1a39492-ba1a-4918-9ea7-b982ce4569e1",
+      "workoutId": "w-b",
+      "workoutName": "Treino B — Pernas e Braços",
+      "startedAt": 1791367200000,
+      "blocks": [
+        {
+          "blockId": "b1",
+          "rest": 60,
+          "warmup": true,
+          "exercises": [
+            {
+              "exerciseId": "ex-wall-sit",
+              "def": {
+                "id": "ex-wall-sit",
+                "name": "Cadeirinha na Parede (Wall Sit)",
+                "type": "isometric",
+                "equipment": "bodyweight",
+                "increment": 0,
+                "note": "",
+                "sets": 2,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": null,
+                  "reps": null,
+                  "done": true,
+                  "doneAt": 1791367200000
+                },
+                {
+                  "load": null,
+                  "reps": null,
+                  "done": true,
+                  "doneAt": 1791367290000
+                }
+              ],
+              "rir": null
+            }
+          ]
+        },
+        {
+          "blockId": "b2",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-leg-press",
+              "def": {
+                "id": "ex-leg-press",
+                "name": "Leg Press 45° (Pés Altos)",
+                "type": "cluster",
+                "equipment": "legpress",
+                "increment": 5,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  3,
+                  3,
+                  3
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 120,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791367200000
+                },
+                {
+                  "load": 120,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791367290000
+                },
+                {
+                  "load": 120,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791367380000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "b3",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-stiff",
+              "def": {
+                "id": "ex-stiff",
+                "name": "Stiff (RDL)",
+                "type": "traditional",
+                "equipment": "barbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791367200000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791367290000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791367380000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "b4",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-rosca-incl",
+              "def": {
+                "id": "ex-rosca-incl",
+                "name": "Rosca Inclinada 45°",
+                "type": "traditional",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 4,
+                "repMin": 8,
+                "repMax": 10,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367200000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367290000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367380000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367470000
+                }
+              ],
+              "rir": 1
+            },
+            {
+              "exerciseId": "ex-triceps-frances",
+              "def": {
+                "id": "ex-triceps-frances",
+                "name": "Tríceps Francês",
+                "type": "traditional",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 4,
+                "repMin": 8,
+                "repMax": 10,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367200000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367290000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367380000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791367470000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        }
+      ],
+      "finishedAt": 1791370500000
+    },
+    {
+      "id": "23ef7a56-0646-4d3b-bb67-772016e2995e",
+      "workoutId": "w-c",
+      "workoutName": "Treino C — Costas, Ombros e Braços",
+      "startedAt": 1791540000000,
+      "blocks": [
+        {
+          "blockId": "c1",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-remada-triangulo",
+              "def": {
+                "id": "ex-remada-triangulo",
+                "name": "Remada Baixa Triângulo",
+                "type": "traditional",
+                "equipment": "cable",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791540000000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791540090000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791540180000
+                }
+              ],
+              "rir": 1
+            },
+            {
+              "exerciseId": "ex-supino-maquina",
+              "def": {
+                "id": "ex-supino-maquina",
+                "name": "Supino Máquina",
+                "type": "traditional",
+                "equipment": "machine",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791540000000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791540090000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791540180000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "c2",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-rosca-w",
+              "def": {
+                "id": "ex-rosca-w",
+                "name": "Rosca Direta Barra W",
+                "type": "traditional",
+                "equipment": "barbell",
+                "increment": 2,
+                "note": "",
+                "sets": 4,
+                "repMin": 8,
+                "repMax": 10,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540000000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540090000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540180000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540270000
+                }
+              ],
+              "rir": 1
+            },
+            {
+              "exerciseId": "ex-triceps-testa",
+              "def": {
+                "id": "ex-triceps-testa",
+                "name": "Tríceps Testa",
+                "type": "traditional",
+                "equipment": "barbell",
+                "increment": 2,
+                "note": "",
+                "sets": 4,
+                "repMin": 8,
+                "repMax": 10,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540000000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540090000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540180000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791540270000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "c3",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-elev-lat-halter",
+              "def": {
+                "id": "ex-elev-lat-halter",
+                "name": "Elevação Lateral com Halteres",
+                "type": "myo",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 12,
+                "repMax": 15,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 15,
+                  "done": true,
+                  "doneAt": 1791540000000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540090000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540180000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540270000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540360000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        },
+        {
+          "blockId": "c4",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-crucifixo-inv",
+              "def": {
+                "id": "ex-crucifixo-inv",
+                "name": "Crucifixo Inverso Máquina",
+                "type": "myo",
+                "equipment": "machine",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 12,
+                "repMax": 15,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 15,
+                  "done": true,
+                  "doneAt": 1791540000000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540090000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540180000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540270000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791540360000
+                }
+              ],
+              "rir": 1
+            }
+          ]
+        }
+      ],
+      "finishedAt": 1791543300000
+    },
+    {
+      "id": "d952ff68-681a-455a-815a-489861a2a44c",
+      "workoutId": "w-a",
+      "workoutName": "Treino A — Ombros e Tronco",
+      "startedAt": 1791712800000,
+      "blocks": [
+        {
+          "blockId": "a1",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-desenv-halter",
+              "def": {
+                "id": "ex-desenv-halter",
+                "name": "Desenvolvimento com Halteres",
+                "type": "cluster",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791712800000
+                },
+                {
+                  "load": 20,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791712890000
+                },
+                {
+                  "load": 20,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791712980000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22
+            }
+          ]
+        },
+        {
+          "blockId": "a2",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-supino-incl-halter",
+              "def": {
+                "id": "ex-supino-incl-halter",
+                "name": "Supino Inclinado com Halteres",
+                "type": "traditional",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791712800000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791712890000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791712980000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22
+            },
+            {
+              "exerciseId": "ex-puxada-pronada",
+              "def": {
+                "id": "ex-puxada-pronada",
+                "name": "Puxada Alta Pronada",
+                "type": "traditional",
+                "equipment": "cable",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791712800000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791712890000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791712980000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22.5
+            }
+          ]
+        },
+        {
+          "blockId": "a3",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-elev-lat-polia",
+              "def": {
+                "id": "ex-elev-lat-polia",
+                "name": "Elevação Lateral na Polia",
+                "type": "myo",
+                "equipment": "cable",
+                "increment": 2.5,
+                "note": "",
+                "sets": 3,
+                "repMin": 12,
+                "repMax": 15,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 15,
+                  "done": true,
+                  "doneAt": 1791712800000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791712890000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791712980000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791713070000
+                },
+                {
+                  "load": 20,
+                  "reps": 4,
+                  "done": true,
+                  "doneAt": 1791713160000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22.5
+            }
+          ]
+        }
+      ],
+      "finishedAt": 1791716100000
+    },
+    {
+      "id": "e99491ed-42d7-49e3-ae64-95ee49e1e396",
+      "workoutId": "w-b",
+      "workoutName": "Treino B — Pernas e Braços",
+      "startedAt": 1791885600000,
+      "blocks": [
+        {
+          "blockId": "b1",
+          "rest": 60,
+          "warmup": true,
+          "exercises": [
+            {
+              "exerciseId": "ex-wall-sit",
+              "def": {
+                "id": "ex-wall-sit",
+                "name": "Cadeirinha na Parede (Wall Sit)",
+                "type": "isometric",
+                "equipment": "bodyweight",
+                "increment": 0,
+                "note": "",
+                "sets": 2,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": null,
+                  "reps": null,
+                  "done": true,
+                  "doneAt": 1791885600000
+                },
+                {
+                  "load": null,
+                  "reps": null,
+                  "done": true,
+                  "doneAt": 1791885690000
+                }
+              ],
+              "rir": null
+            }
+          ]
+        },
+        {
+          "blockId": "b2",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-leg-press",
+              "def": {
+                "id": "ex-leg-press",
+                "name": "Leg Press 45° (Pés Altos)",
+                "type": "cluster",
+                "equipment": "legpress",
+                "increment": 5,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  3,
+                  3,
+                  3
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 120,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791885600000
+                },
+                {
+                  "load": 120,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791885690000
+                },
+                {
+                  "load": 120,
+                  "reps": null,
+                  "done": true,
+                  "blocks": [
+                    true,
+                    true,
+                    true
+                  ],
+                  "doneAt": 1791885780000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 125
+            }
+          ]
+        },
+        {
+          "blockId": "b3",
+          "rest": 120,
+          "exercises": [
+            {
+              "exerciseId": "ex-stiff",
+              "def": {
+                "id": "ex-stiff",
+                "name": "Stiff (RDL)",
+                "type": "traditional",
+                "equipment": "barbell",
+                "increment": 2,
+                "note": "",
+                "sets": 3,
+                "repMin": 6,
+                "repMax": 8,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791885600000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791885690000
+                },
+                {
+                  "load": 20,
+                  "reps": 8,
+                  "done": true,
+                  "doneAt": 1791885780000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22
+            }
+          ]
+        },
+        {
+          "blockId": "b4",
+          "rest": 90,
+          "exercises": [
+            {
+              "exerciseId": "ex-rosca-incl",
+              "def": {
+                "id": "ex-rosca-incl",
+                "name": "Rosca Inclinada 45°",
+                "type": "traditional",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 4,
+                "repMin": 8,
+                "repMax": 10,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885600000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885690000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885780000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885870000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22
+            },
+            {
+              "exerciseId": "ex-triceps-frances",
+              "def": {
+                "id": "ex-triceps-frances",
+                "name": "Tríceps Francês",
+                "type": "traditional",
+                "equipment": "dumbbell",
+                "increment": 2,
+                "note": "",
+                "sets": 4,
+                "repMin": 8,
+                "repMax": 10,
+                "miniBlocks": [
+                  2,
+                  2,
+                  2
+                ],
+                "microRest": 15,
+                "miniSets": 4,
+                "miniReps": 4,
+                "duration": 40,
+                "minRir": 1
+              },
+              "sets": [
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885600000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885690000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885780000
+                },
+                {
+                  "load": 20,
+                  "reps": 10,
+                  "done": true,
+                  "doneAt": 1791885870000
+                }
+              ],
+              "rir": 1,
+              "suggestUp": 22
+            }
+          ]
+        }
+      ],
+      "finishedAt": 1791888900000
+    }
+  ],
+  "active": {
+    "id": "6941f5a4-4c14-4c38-8e5e-a4e02efc11cc",
+    "workoutId": "w-c",
+    "workoutName": "Treino C — Costas, Ombros e Braços",
+    "startedAt": 1792144800000,
+    "blocks": [
+      {
+        "blockId": "c1",
+        "rest": 120,
+        "exercises": [
+          {
+            "exerciseId": "ex-remada-triangulo",
+            "def": {
+              "id": "ex-remada-triangulo",
+              "name": "Remada Baixa Triângulo",
+              "type": "traditional",
+              "equipment": "cable",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            "sets": [
+              {
+                "load": 20,
+                "reps": 8,
+                "done": true,
+                "doneAt": 1792144890000
+              },
+              {
+                "load": 20,
+                "reps": 8,
+                "done": true,
+                "doneAt": 1792145070000
+              },
+              {
+                "load": 20,
+                "reps": 8,
+                "done": true,
+                "doneAt": 1792145250000
+              }
+            ],
+            "rir": null,
+            "suggestUp": 22.5
+          },
+          {
+            "exerciseId": "ex-supino-maquina",
+            "def": {
+              "id": "ex-supino-maquina",
+              "name": "Supino Máquina",
+              "type": "traditional",
+              "equipment": "machine",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 6,
+              "repMax": 8,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            "sets": [
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              }
+            ],
+            "rir": null,
+            "suggestUp": 22.5
+          }
+        ]
+      },
+      {
+        "blockId": "c2",
+        "rest": 90,
+        "exercises": [
+          {
+            "exerciseId": "ex-rosca-w",
+            "def": {
+              "id": "ex-rosca-w",
+              "name": "Rosca Direta Barra W",
+              "type": "traditional",
+              "equipment": "barbell",
+              "increment": 2,
+              "note": "",
+              "sets": 4,
+              "repMin": 8,
+              "repMax": 10,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            "sets": [
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              }
+            ],
+            "rir": null,
+            "suggestUp": 22
+          },
+          {
+            "exerciseId": "ex-triceps-testa",
+            "def": {
+              "id": "ex-triceps-testa",
+              "name": "Tríceps Testa",
+              "type": "traditional",
+              "equipment": "barbell",
+              "increment": 2,
+              "note": "",
+              "sets": 4,
+              "repMin": 8,
+              "repMax": 10,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            "sets": [
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              }
+            ],
+            "rir": null,
+            "suggestUp": 22
+          }
+        ]
+      },
+      {
+        "blockId": "c3",
+        "rest": 90,
+        "exercises": [
+          {
+            "exerciseId": "ex-elev-lat-halter",
+            "def": {
+              "id": "ex-elev-lat-halter",
+              "name": "Elevação Lateral com Halteres",
+              "type": "myo",
+              "equipment": "dumbbell",
+              "increment": 2,
+              "note": "",
+              "sets": 3,
+              "repMin": 12,
+              "repMax": 15,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            "sets": [
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              }
+            ],
+            "rir": null,
+            "suggestUp": 22
+          }
+        ]
+      },
+      {
+        "blockId": "c4",
+        "rest": 90,
+        "exercises": [
+          {
+            "exerciseId": "ex-crucifixo-inv",
+            "def": {
+              "id": "ex-crucifixo-inv",
+              "name": "Crucifixo Inverso Máquina",
+              "type": "myo",
+              "equipment": "machine",
+              "increment": 2.5,
+              "note": "",
+              "sets": 3,
+              "repMin": 12,
+              "repMax": 15,
+              "miniBlocks": [
+                2,
+                2,
+                2
+              ],
+              "microRest": 15,
+              "miniSets": 4,
+              "miniReps": 4,
+              "duration": 40,
+              "minRir": 1
+            },
+            "sets": [
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              },
+              {
+                "load": 20,
+                "reps": null,
+                "done": false
+              }
+            ],
+            "rir": null,
+            "suggestUp": 22.5
+          }
+        ]
+      }
+    ]
+  },
+  "timer": null,
+  "settings": {
+    "sound": false,
+    "shortcutEnabled": false,
+    "shortcutName": "GymTimer",
+    "shortcutMinRest": 90,
+    "autoShortcut": false,
+    "weeklyGoal": 3,
+    "healthPaste": true
+  },
+  "meta": {
+    "routineName": "Ficha 1",
+    "routineStartedAt": 1797368700275,
+    "lastBackupAt": 1797807600000
+  },
+  "library": [
+    {
+      "id": "ex-desenv-halter",
+      "name": "Desenvolvimento com Halteres",
+      "equipment": "dumbbell",
+      "muscle": "shoulders",
+      "secondary": [
+        "triceps"
+      ],
+      "perSide": true
+    },
+    {
+      "id": "ex-supino-incl-halter",
+      "name": "Supino Inclinado com Halteres",
+      "equipment": "dumbbell",
+      "muscle": "chest",
+      "secondary": [
+        "shoulders",
+        "triceps"
+      ],
+      "perSide": true
+    },
+    {
+      "id": "ex-puxada-pronada",
+      "name": "Puxada Alta Pronada",
+      "equipment": "cable",
+      "muscle": "back",
+      "secondary": [
+        "biceps"
+      ],
+      "perSide": false
+    },
+    {
+      "id": "ex-elev-lat-polia",
+      "name": "Elevação Lateral na Polia",
+      "equipment": "cable",
+      "muscle": "shoulders",
+      "secondary": [],
+      "perSide": false
+    },
+    {
+      "id": "ex-wall-sit",
+      "name": "Cadeirinha na Parede (Wall Sit)",
+      "equipment": "bodyweight",
+      "muscle": "quads",
+      "secondary": [],
+      "perSide": false
+    },
+    {
+      "id": "ex-leg-press",
+      "name": "Leg Press 45° (Pés Altos)",
+      "equipment": "legpress",
+      "muscle": "quads",
+      "secondary": [
+        "glutes"
+      ],
+      "perSide": false
+    },
+    {
+      "id": "ex-stiff",
+      "name": "Stiff (RDL)",
+      "equipment": "barbell",
+      "muscle": "hamstrings",
+      "secondary": [
+        "glutes"
+      ],
+      "perSide": false
+    },
+    {
+      "id": "ex-rosca-incl",
+      "name": "Rosca Inclinada 45°",
+      "equipment": "dumbbell",
+      "muscle": "biceps",
+      "secondary": [],
+      "perSide": true
+    },
+    {
+      "id": "ex-triceps-frances",
+      "name": "Tríceps Francês",
+      "equipment": "dumbbell",
+      "muscle": "triceps",
+      "secondary": [],
+      "perSide": true
+    },
+    {
+      "id": "ex-remada-triangulo",
+      "name": "Remada Baixa Triângulo",
+      "equipment": "cable",
+      "muscle": "back",
+      "secondary": [
+        "biceps"
+      ],
+      "perSide": false
+    },
+    {
+      "id": "ex-supino-maquina",
+      "name": "Supino Máquina",
+      "equipment": "machine",
+      "muscle": "chest",
+      "secondary": [
+        "triceps"
+      ],
+      "perSide": false
+    },
+    {
+      "id": "ex-rosca-w",
+      "name": "Rosca Direta Barra W",
+      "equipment": "barbell",
+      "muscle": "biceps",
+      "secondary": [],
+      "perSide": false
+    },
+    {
+      "id": "ex-triceps-testa",
+      "name": "Tríceps Testa",
+      "equipment": "barbell",
+      "muscle": "triceps",
+      "secondary": [],
+      "perSide": false
+    },
+    {
+      "id": "ex-elev-lat-halter",
+      "name": "Elevação Lateral com Halteres",
+      "equipment": "dumbbell",
+      "muscle": "shoulders",
+      "secondary": [],
+      "perSide": true
+    },
+    {
+      "id": "ex-crucifixo-inv",
+      "name": "Crucifixo Inverso Máquina",
+      "equipment": "machine",
+      "muscle": "shoulders",
+      "secondary": [
+        "back"
+      ],
+      "perSide": false
+    }
+  ],
+  "body": [
+    {
+      "id": "c1",
+      "date": 1789354800000,
+      "weight": 80.9,
+      "waist": 86.5,
+      "chest": 102,
+      "arm": 37.5,
+      "thigh": 58.5,
+      "hip": 97,
+      "note": "Primeira medida, fita nova"
+    },
+    {
+      "id": "c2",
+      "date": 1789527600000,
+      "weight": 80.6
+    },
+    {
+      "id": "c3",
+      "date": 1789700400000,
+      "weight": 81.1
+    },
+    {
+      "id": "c4",
+      "date": 1789959600000,
+      "weight": 80.9
+    },
+    {
+      "id": "c5",
+      "date": 1790132400000,
+      "weight": 80.8
+    },
+    {
+      "id": "c6",
+      "date": 1790305200000,
+      "weight": 80.3
+    },
+    {
+      "id": "c7",
+      "date": 1790564400000,
+      "weight": 81.3
+    },
+    {
+      "id": "c8",
+      "date": 1790737200000,
+      "weight": 80.5
+    },
+    {
+      "id": "c9",
+      "date": 1790910000000,
+      "weight": 80.3
+    },
+    {
+      "id": "c10",
+      "date": 1791169200000,
+      "weight": 80.5
+    },
+    {
+      "id": "c11",
+      "date": 1791342000000,
+      "weight": 80.3
+    },
+    {
+      "id": "c12",
+      "date": 1791514800000,
+      "weight": 80.8
+    },
+    {
+      "id": "c13",
+      "date": 1791774000000,
+      "weight": 80.4,
+      "waist": 86,
+      "chest": 102.5,
+      "arm": 37.8,
+      "thigh": 59
+    },
+    {
+      "id": "c14",
+      "date": 1791946800000,
+      "weight": 81.3
+    },
+    {
+      "id": "c15",
+      "date": 1792119600000,
+      "weight": 81
+    },
+    {
+      "id": "c16",
+      "date": 1792378800000,
+      "weight": 80.9
+    },
+    {
+      "id": "c17",
+      "date": 1792551600000,
+      "weight": 81.2
+    },
+    {
+      "id": "c18",
+      "date": 1792724400000,
+      "weight": 81.2
+    },
+    {
+      "id": "c19",
+      "date": 1792983600000,
+      "weight": 81.1
+    },
+    {
+      "id": "c20",
+      "date": 1793156400000,
+      "weight": 81.6
+    },
+    {
+      "id": "c21",
+      "date": 1793329200000,
+      "weight": 80.9
+    },
+    {
+      "id": "c22",
+      "date": 1793588400000,
+      "weight": 81.3
+    },
+    {
+      "id": "c23",
+      "date": 1793761200000,
+      "weight": 80.8
+    },
+    {
+      "id": "c24",
+      "date": 1793934000000,
+      "weight": 80.6
+    },
+    {
+      "id": "c25",
+      "date": 1794193200000,
+      "weight": 81,
+      "waist": 86.5,
+      "arm": 38,
+      "thigh": 59.5
+    },
+    {
+      "id": "c26",
+      "date": 1794366000000,
+      "weight": 80.8
+    },
+    {
+      "id": "c27",
+      "date": 1794538800000,
+      "weight": 81.6
+    },
+    {
+      "id": "c28",
+      "date": 1794798000000,
+      "weight": 80.8
+    },
+    {
+      "id": "c29",
+      "date": 1794970800000,
+      "weight": 81.3
+    },
+    {
+      "id": "c30",
+      "date": 1795143600000,
+      "weight": 81.6
+    },
+    {
+      "id": "c31",
+      "date": 1795402800000,
+      "weight": 81.7
+    },
+    {
+      "id": "c32",
+      "date": 1795575600000,
+      "weight": 81.5
+    },
+    {
+      "id": "c33",
+      "date": 1795748400000,
+      "weight": 82
+    },
+    {
+      "id": "c34",
+      "date": 1796007600000,
+      "weight": 81.7
+    },
+    {
+      "id": "c35",
+      "date": 1796180400000,
+      "weight": 81.6
+    },
+    {
+      "id": "c36",
+      "date": 1796353200000,
+      "weight": 81.2
+    },
+    {
+      "id": "c43",
+      "date": 1796526000000,
+      "waist": 85.5,
+      "chest": 103.5,
+      "arm": 38.5,
+      "thigh": 60,
+      "hip": 97.5
+    },
+    {
+      "id": "c37",
+      "date": 1796612400000,
+      "weight": 82.1
+    },
+    {
+      "id": "c38",
+      "date": 1796785200000,
+      "weight": 81.3
+    },
+    {
+      "id": "c39",
+      "date": 1796958000000,
+      "weight": 81.2
+    },
+    {
+      "id": "c40",
+      "date": 1797217200000,
+      "weight": 81.3
+    },
+    {
+      "id": "c41",
+      "date": 1797390000000,
+      "weight": 81.1
+    },
+    {
+      "id": "c42",
+      "date": 1797562800000,
+      "weight": 81.6,
+      "note": "Depois de 3 dias de viagem"
+    },
+    {
+      "id": "c44",
+      "date": 1797562800000,
+      "waist": 86,
+      "note": "Cintura medida à noite"
+    },
+    {
+      "id": "c45",
+      "date": 1797735600000,
+      "weight": 81.7
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "date": 1791194400000,
+      "title": "Início da ficha 1"
+    },
+    {
+      "id": "e2",
+      "date": 1796526000000,
+      "title": "Comecei a medir com fita nova"
+    }
+  ],
+  "routines": [],
+  "format": "gymapp-backup",
+  "exportedAt": "2026-12-20T23:10:00.000Z"
+}
