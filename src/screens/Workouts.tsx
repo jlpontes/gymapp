@@ -9,6 +9,9 @@ import { LibraryPicker } from '../components/LibraryPicker'
 import { MuscleFields } from '../components/LibraryPanel'
 import { libraryEntry } from '../domain/muscles'
 import { upsertLibrary } from '../domain/library'
+import { copyBlock, duplicateWorkout, findSameName, newWorkoutName, workoutText } from '../domain/routine'
+import { shareText } from '../lib/storage'
+import { CopySheet } from '../components/CopySheet'
 import { moveItem } from '../lib/reorder'
 import { SortableList } from '../components/Sortable'
 
@@ -17,9 +20,15 @@ const iconBtn = 'h-11 w-11 shrink-0 rounded-control bg-surface-2 text-base activ
 export function Workouts() {
   const { state, update } = useStore()
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const editing = state.workouts.find((w) => w.id === editingId)
+  const open = (id: string | null, msg: string | null = null) => {
+    setEditingId(id)
+    setNotice(msg)
+    window.scrollTo(0, 0)
+  }
 
-  if (editing) return <WorkoutEditor workout={editing} onBack={() => setEditingId(null)} />
+  if (editing) return <WorkoutEditor key={editing.id} workout={editing} notice={notice} onOpen={open} onBack={() => open(null)} />
 
   return (
     <div className="space-y-3">
@@ -38,7 +47,7 @@ export function Workouts() {
         {(w, _i, handle) => (
           <Card className="flex items-center gap-1 !py-2 !pl-1 !pr-3">
             {handle}
-            <button className="min-h-12 min-w-0 flex-1 text-left" onClick={() => setEditingId(w.id)}>
+            <button className="min-h-12 min-w-0 flex-1 text-left" onClick={() => open(w.id)}>
               <span className="block truncate font-semibold">{w.name}</span>
               <span className="block text-footnote text-muted">{w.blocks.reduce((n, b) => n + b.exercises.length, 0)} exercícios · editar</span>
             </button>
@@ -49,9 +58,9 @@ export function Workouts() {
         variant="primary"
         className="w-full"
         onClick={() => {
-          const w: Workout = { id: newId(), name: `Treino ${String.fromCharCode(65 + state.workouts.length)}`, blocks: [] }
+          const w: Workout = { id: newId(), name: newWorkoutName(state.workouts), blocks: [] }
           update((d) => { d.workouts.push(w) })
-          setEditingId(w.id)
+          open(w.id)
         }}
       >
         + Novo treino
@@ -61,10 +70,31 @@ export function Workouts() {
   )
 }
 
-function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => void }) {
-  const { update, checkpoint } = useStore()
+function WorkoutEditor({
+  workout,
+  notice,
+  onOpen,
+  onBack,
+}: {
+  workout: Workout
+  /** Aviso ao abrir (ex.: "Cópia criada…") */
+  notice: string | null
+  onOpen: (id: string, notice?: string) => void
+  onBack: () => void
+}) {
+  const { state, update, checkpoint } = useStore()
   const [exEdit, setExEdit] = useState<{ bi: number; ei: number } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [copying, setCopying] = useState<string | null>(null)
+  // Avisos curtos: o do bloco aparece no próprio cartão; o geral, junto dos botões do fim
+  const [msg, setMsg] = useState<{ blockId?: string; text: string } | null>(null)
+  useEffect(() => {
+    if (!msg) return
+    const t = window.setTimeout(() => setMsg(null), 6000)
+    return () => clearTimeout(t)
+  }, [msg])
+  const sameName = findSameName(state.workouts, workout.name, workout.id)
+  const copyingBlock = workout.blocks.find((b) => b.id === copying)
   // Lixeira do bloco: o 1º toque arma ("Remover?") por 4 s; só o 2º remove
   const [armed, setArmed] = useState<string | null>(null)
   useEffect(() => {
@@ -82,6 +112,19 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
     await checkpoint(`Antes de remover “${label}” do ${workout.name}`)
     w((x) => { x.blocks = x.blocks.filter((b) => b.id !== blockId) })
   }
+  const duplicate = () => {
+    const copy = duplicateWorkout(workout, state.workouts)
+    update((d) => {
+      const i = d.workouts.findIndex((x) => x.id === workout.id)
+      d.workouts.splice(i + 1, 0, copy)
+    })
+    onOpen(copy.id, 'Cópia criada logo abaixo do original. Ela entra na ordem dos treinos: arraste em Fichas para mudar ou exclua a que não quiser.')
+  }
+  const share = async () => {
+    const r = await shareText(workout.name, workoutText(workout))
+    if (r === 'copied') setMsg({ text: 'Texto da ficha copiado. Cole onde quiser (Mensagens, WhatsApp, Notas).' })
+    else if (r === 'failed') setMsg({ text: 'Não deu para compartilhar nem copiar neste aparelho.' })
+  }
   const deleteWorkout = async () => {
     await checkpoint(`Antes de excluir “${workout.name}”`)
     update((d) => { d.workouts = d.workouts.filter((x) => x.id !== workout.id) })
@@ -93,11 +136,21 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
       <button onClick={onBack} className="-ml-2 flex h-11 items-center gap-0.5 pr-3 font-semibold text-accent-fg">
         <IconBack size={22} /> Fichas
       </button>
-      <input
-        value={workout.name}
-        onChange={(e) => w((x) => { x.name = e.target.value })}
-        className="h-12 w-full rounded-control bg-surface px-3 text-xl font-bold ring-1 ring-line-strong outline-none focus:ring-accent"
-      />
+      {notice && <p role="status" className="rounded-control bg-fg/5 px-3 py-2 text-footnote text-soft ring-1 ring-line">{notice}</p>}
+      <div>
+        <input
+          aria-label="Nome do treino"
+          aria-describedby={sameName ? 'nome-repetido' : undefined}
+          value={workout.name}
+          onChange={(e) => w((x) => { x.name = e.target.value })}
+          className="h-12 w-full rounded-control bg-surface px-3 text-xl font-bold ring-1 ring-line-strong outline-none focus:ring-accent"
+        />
+        {sameName && (
+          <p id="nome-repetido" role="status" className="mt-1.5 text-footnote text-soft">
+            <span aria-hidden="true">ⓘ </span>Já existe uma ficha com este nome. Um nome diferente evita confusão no Hoje e no Histórico.
+          </p>
+        )}
+      </div>
 
       <SortableList
         items={workout.blocks}
@@ -156,7 +209,15 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             >
               Aquecimento {b.warmup ? '✓' : ''}
             </button>
+            <button
+              className="min-h-11 rounded-control bg-surface-2 px-3 text-soft active:bg-surface-3"
+              aria-label={`Copiar para… ${blockName}`}
+              onClick={() => setCopying(b.id)}
+            >
+              Copiar para…
+            </button>
           </div>
+          {msg?.blockId === b.id && <p role="status" className="text-footnote text-accent-fg">{msg.text}</p>}
         </Card>
         )
       }}
@@ -173,12 +234,32 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
         + Exercício
       </Button>
 
+      <div className="grid grid-cols-2 gap-2">
+        <Button onClick={duplicate}>Duplicar este treino</Button>
+        <Button onClick={() => void share()}>Compartilhar</Button>
+      </div>
+      {msg && !msg.blockId && <p role="status" className="text-footnote text-accent-fg">{msg.text}</p>}
+
       {!confirmDelete ? (
         <button className="min-h-11 w-full py-3 text-footnote text-danger-fg" onClick={() => setConfirmDelete(true)}>Excluir este treino</button>
       ) : (
         <Button variant="danger" className="w-full" onClick={() => void deleteWorkout()}>
           Confirmar exclusão (o histórico é mantido)
         </Button>
+      )}
+
+      {copyingBlock && (
+        <CopySheet
+          block={copyingBlock}
+          targets={state.workouts.filter((x) => x.id !== workout.id)}
+          onClose={() => setCopying(null)}
+          onPick={(target) => {
+            const copy = copyBlock(copyingBlock)
+            update((d) => { d.workouts.find((x) => x.id === target.id)?.blocks.push(copy) })
+            setCopying(null)
+            setMsg({ blockId: copyingBlock.id, text: `Copiado para ${target.name} (no fim da ficha).` })
+          }}
+        />
       )}
 
       {exEdit && workout.blocks[exEdit.bi]?.exercises[exEdit.ei] && (

@@ -27,6 +27,11 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Som do timer junto com a música por padrão (`audioSession` `ambient`); "Sempre tocar" (`playback`) é opção em Ajustes (17/12/2026) | O modo antigo parava o Spotify/Apple Music a cada toque. O preço: no silencioso o bipe não toca; o atalho `GymTimer` (Garmin) continua vibrando |
 | Check-in "Como você está hoje?" antes de todo treino com histórico | Um toque ("Estou bem") e dá dados para o app aprender o que te afeta |
 | Body Battery digitado | O Garmin não envia o Body Battery ao app Saúde, e um app da Tela de Início não lê o Saúde |
+| Modelos de treino = as minhas próprias fichas (atuais ou de versões antigas), sem biblioteca de modelos prontos. Padrão de 21/12/2026 | Modelos genéricos não usam Cluster, Myo-Reps nem superséries antagonistas e criariam exercícios repetidos na biblioteca. Duplicar e copiar reaproveitam o que já montei |
+| Copiar ficha ou exercício mantém o mesmo exercício da biblioteca (mesmo id) | O histórico segue o exercício, não a ficha: recorde, "última vez" e sugestão de carga continuam valendo na cópia |
+| O mesmo exercício não entra duas vezes no mesmo treino ("Copiar para…" desativa a ficha que já tem) | A "última vez" e a lista do treino supõem um exercício uma vez só por treino |
+| Compartilhar ficha leva só a prescrição (séries, reps, método, descanso e nota), sem cargas. Padrão de 21/12/2026 | Pergunta ainda aberta ao dono; sem cargas é o lado mais simples e privado. Vai pela folha de compartilhar do iPhone, sem serviço externo |
+| O próximo treino continua sendo pela ordem das fichas (sem agenda por dia da semana); o Hoje só explica o porquê. Padrão de 21/12/2026 | Treinando 3x em dias variáveis, a ordem nunca pula um treino quando falto; a agenda fixa pularia |
 
 ## Identidade visual (escolhida em 21/12/2026)
 
@@ -36,7 +41,7 @@ continua **GymApp**. Valores em `src/index.css`; estudo completo da força-taref
 | Decisão | Por quê |
 |---|---|
 | Paleta "Giz e Lima": grafite frio + giz (texto) + lima `#c1f142` para ação e "feito" | Mantém o significado que já existia (verde = feito, laranja = descanso, vermelho = apagar), com mais contraste (texto sobre a lima 13,9:1) e "feito" × "apagar" 2,5× mais distintos para daltonismo. Foge do esmeralda padrão do Tailwind |
-| **Uma cor, um significado**: lima = ação e feito; laranja (`warning`) = timer de descanso; pervinca (`info`) = contexto (volta de pausa, isometria, Saúde); rosa (`injury`) = dor e lesão; vermelho (`danger`) = só apagar e erro; recorde = giz + ★ + a palavra | O olho aprende uma cor por coisa. Nenhum estado depende só da cor (sempre ✓, ★, "—", ícone ou texto junto) |
+| **Uma cor, um significado**: lima = ação e feito; laranja (`warning`) = timer de descanso e **atenção** (Estagnado, avisos de backup, alertas que pedem cuidado; confirmado pelo dono em 22/12/2026); pervinca (`info`) = contexto (volta de pausa, isometria, Saúde); rosa (`injury`) = dor e lesão; vermelho (`danger`) = só apagar e erro; recorde = giz + ★ + a palavra | O olho aprende uma cor por coisa. Nenhum estado depende só da cor (sempre ✓, ★, "—", ícone ou texto junto) |
 | **Escolhido é neutro** (aba, filtro, opção marcada): chapa clara + texto giz em negrito + contorno fino (`src/components/tones.ts`) | Antes o amarelo de "atenção" também marcava o escolhido |
 | Linguagem "Chapa, Fio e Disco": superfícies foscas separadas por luz (sem sombra, exceto o que flutua), o fio de 3 pt para progresso, o disco para "feito" | Três peças reconhecíveis, usadas do mesmo jeito em todas as telas |
 | Cantos concêntricos: cartão 22, controle 14, folha 28 | O de dentro = o de fora − o espaço entre eles; parece desenhado, não montado |
@@ -57,7 +62,7 @@ Padrões escolhidos na 0.5 (padrão de 21/12/2026; o dono pode mudar depois).
 | Meta em Ajustes › Corpo: ganhar 0,25 ou 0,5%/sem; perder 0,5, 0,75 ou 1%/sem; manter ±0,2%/sem; peso-alvo opcional. "No ritmo" = alvo × 0,5 a × 1,5; menos de 0,1%/sem para o lado errado conta como "devagar" | Iraki e outros (2019) para ganho; Helms e outros (2014) e Garthe e outros (2011) para perda |
 | "Confere?" (não bloqueia): peso > 3% longe da tendência, medida > 5% da última, % de gordura > 5 pontos. Fora da faixa (peso 20–400 kg, medidas e gordura com faixas próprias) não salva | Pega 8,2 no lugar de 82 sem impedir uma mudança real |
 | "Colar do Saúde" ignora datas e horas do texto copiado e prefere o número antes de "kg" | "20/12" virava 20 kg |
-| Cintura **na altura do umbigo**; braço **contraído**; lado direito; medir 2 vezes e usar a média; menos de 0,5 cm aparece como "=" | O umbigo é o ponto da fórmula da Marinha dos EUA (Hodgdon e Beckett, 1984) e fácil de achar sozinho; pontos dos membros pela ISAK |
+| Cintura **na altura do umbigo**; braço **contraído** (confirmado pelo dono em 22/12/2026: é como ele já media, sem degrau nos números antigos); lado direito; medir 2 vezes e usar a média; menos de 0,5 cm aparece como "=" | O umbigo é o ponto da fórmula da Marinha dos EUA (Hodgdon e Beckett, 1984) e fácil de achar sozinho; pontos dos membros pela ISAK |
 | % de gordura guarda só o **medido** (bioimpedância, adipômetro, DEXA, outro) e nunca mistura métodos no gráfico; a estimativa pela fita é calculada, não guardada | Aparelhos diferentes dão números diferentes |
 | Altura e sexo ficam em Ajustes (`settings`), uma vez só; sem IMC | Usados só na estimativa de gordura pela fita; IMC confunde músculo com gordura |
 | Excluir ou editar um registro do corpo pede confirmação (excluir) e guarda uma cópia interna antes | Regra das ações destrutivas |
