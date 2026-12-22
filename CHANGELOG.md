@@ -151,6 +151,25 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - **Antes e depois a partir da Jornada**: as fotos do mês aparecem como miniaturas; um toque compara com a foto anterior
   da mesma pose (ou a de 3 meses antes, ou a primeira), com peso (média de 7 dias), medidas, treinos e recordes entre
   as duas datas.
+- **Tela de treino com a cara nova (identidade visual 0.5, parte 2)**. O jeito de treinar não mudou: mesmos passos e
+  o mesmo número de toques (28 no Treino A, com o check-in).
+  - **A série da vez acende**: a linha da próxima série fica numa chapa mais clara com contorno verde-lima, e o círculo
+    de concluir vira um anel verde. Série feita = disco verde cheio com ✓, e os números dela ficam mais suaves (sem a
+    caixa preta). Nenhuma linha muda de lugar ao concluir: o polegar não erra.
+  - **O fio**: uma linha fina mostra quanto do exercício já foi feito, na borda de cima do cartão, embaixo de cada
+    passo do topo (que agora mostram o nome: "2/3 Supino…") e na linha dos exercícios fechados.
+  - **Doca do descanso** embaixo, onde o polegar alcança: tempo grande em **laranja**, −15, +15 e Pular, e uma linha
+    nova **"A seguir: série 3 · 24 kg · Supino…"** (na supersérie, "rodada 2"; no Cluster, "bloco 2"). A micropausa
+    continua verde-lima e a isometria azul.
+  - Supersérie, Cluster e Myo-Reps sem laranja fora do descanso: a rodada atual acende em verde-lima, as rodadas feitas
+    não ficam mais apagadas (dava pouco contraste), A1/A2 em etiqueta neutra. Minibloco ou mini do Myo que saiu com
+    menos reps vira um anel verde com o número (antes era laranja).
+  - A nota do exercício aparece numa linha neutra com o ícone de nota. "Finalizar" e "Descartar" pedem confirmação
+    na parte de baixo da tela, perto do polegar.
+  - **3 animações discretas**: o disco enche ao concluir a série, o fio desliza ao avançar e a doca sobe ao começar o
+    descanso. Com **Reduzir movimento** ligado no iPhone, nenhuma delas acontece (a informação é a mesma).
+- Gráficos de Treinos por semana, Peso e o detalhe do músculo usam só as cores de gráfico da paleta; a linha da meta
+  ficou cinza com o texto "meta 3" (o laranja é do descanso e da atenção). Restos de cores soltas viraram as cores da paleta.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 

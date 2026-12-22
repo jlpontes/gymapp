@@ -6,6 +6,7 @@ import { join } from 'node:path'
  * Percorre todas as telas e um Treino A completo, como no uso real, e salva capturas 440×956.
  * Conta os toques do treino (cliques + campos preenchidos; "Pular" do timer não conta, porque no
  * uso real o descanso acaba sozinho) e grava em toques.json, para comparar antes e depois.
+ * Texto maior: CAPTURAS_TEXTO=1.3 npm run capturas (ou 1.15).
  */
 const OUT = process.env.CAPTURAS_DIR ?? join(import.meta.dirname, '../../capturas')
 const AMOSTRA = join(import.meta.dirname, '../amostra/amostra-12-semanas.json')
@@ -22,6 +23,8 @@ test.use({ timezoneId: 'America/Sao_Paulo' })
 
 test('capturas de todas as telas e toques do Treino A', async ({ page }) => {
   test.setTimeout(180_000)
+  // CAPTURAS_TEXTO=1.3: as mesmas capturas com o texto a 130% (Dynamic Type, ver src/lib/device.ts)
+  if (process.env.CAPTURAS_TEXTO) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), process.env.CAPTURAS_TEXTO)
   await page.clock.install({ time: new Date('2026-12-15T09:00:00-03:00') })
   await page.clock.resume()
   await page.goto('./')
@@ -97,6 +100,8 @@ test('capturas de todas as telas e toques do Treino A', async ({ page }) => {
     await tap('Concluir série')
     await waitRest()
     await tap('Concluir série')
+    // a doca do descanso (depois do A2), com o "A seguir"
+    if (r === 0) await shot(page, 'treino-descanso')
     await waitRest()
   }
   // última rodada: o RIR de cada um conclui a série (A1, depois A2)

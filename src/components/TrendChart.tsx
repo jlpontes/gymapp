@@ -56,19 +56,19 @@ export function TrendChart({
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--color-line-strong)" />
-            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-subtle)">{num(Math.round(t * 10) / 10)}</text>
+            <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--color-chart-grid)" />
+            <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-chart-axis)">{num(Math.round(t * 10) / 10)}</text>
           </g>
         ))}
-        <text x={pad.l} y={H - 6} fontSize="11" fill="var(--color-subtle)">{fmt(t0)}</text>
-        {t1 !== t0 && <text x={W - pad.r} y={H - 6} textAnchor="end" fontSize="11" fill="var(--color-subtle)">{fmt(t1)}</text>}
-        {bandPath && <path d={bandPath} fill="var(--color-accent)" fillOpacity={0.16} />}
-        {connect && points.length > 1 && <path d={path(points)} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" />}
+        <text x={pad.l} y={H - 6} fontSize="11" fill="var(--color-chart-axis)">{fmt(t0)}</text>
+        {t1 !== t0 && <text x={W - pad.r} y={H - 6} textAnchor="end" fontSize="11" fill="var(--color-chart-axis)">{fmt(t1)}</text>}
+        {bandPath && <path d={bandPath} fill="var(--color-chart-band)" />}
+        {connect && points.length > 1 && <path d={path(points)} fill="none" stroke="var(--color-chart-series-1)" strokeWidth="2.5" strokeLinejoin="round" />}
         {points.map((p, i) => (
-          <circle key={i} cx={x(p.ts)} cy={y(p.v)} r={line ? 2.5 : 3.5} fill={line ? 'var(--color-subtle)' : 'var(--color-accent)'} />
+          <circle key={i} cx={x(p.ts)} cy={y(p.v)} r={line ? 2.5 : 3.5} fill={line ? 'var(--color-chart-axis)' : 'var(--color-chart-series-1)'} />
         ))}
-        {line && line.length > 1 && <path d={path(line)} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
-        <circle cx={x(last.ts)} cy={y(last.v)} r="5" fill="var(--color-surface)" stroke="var(--color-accent)" strokeWidth="2.5" />
+        {line && line.length > 1 && <path d={path(line)} fill="none" stroke="var(--color-chart-series-1)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />}
+        <circle cx={x(last.ts)} cy={y(last.v)} r="5" fill="var(--color-surface)" stroke="var(--color-chart-series-1)" strokeWidth="2.5" />
         <text
           x={x(last.ts) + 9}
           y={y(last.v) + 4}

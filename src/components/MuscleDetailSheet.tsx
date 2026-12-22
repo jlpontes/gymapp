@@ -27,13 +27,13 @@ function WeeksChart({ weeks, label }: { weeks: MuscleWeek[]; label: string }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={label}>
       <defs>
         <pattern id={hatch} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-subtle)" strokeOpacity="0.35" strokeWidth="1.5" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-chart-pause-hatch)" strokeWidth="1.5" />
         </pattern>
       </defs>
-      <rect x={pad.l} y={y(VOLUME_BANDS.high)} width={W - pad.l - pad.r} height={y(VOLUME_BANDS.common) - y(VOLUME_BANDS.high)} fill="var(--color-accent)" fillOpacity="0.1" />
-      <line x1={pad.l} x2={W - pad.r} y1={y(VOLUME_BANDS.high)} y2={y(VOLUME_BANDS.high)} stroke="var(--color-subtle)" strokeDasharray="3 4" strokeWidth="1" />
-      <line x1={pad.l} x2={W - pad.r} y1={y(VOLUME_BANDS.common)} y2={y(VOLUME_BANDS.common)} stroke="var(--color-subtle)" strokeDasharray="3 4" strokeWidth="1" />
-      <text x={W - pad.r} y={y(VOLUME_BANDS.high) - 4} textAnchor="end" fontSize="10" fill="var(--color-subtle)">faixa comum 10–20</text>
+      <rect x={pad.l} y={y(VOLUME_BANDS.high)} width={W - pad.l - pad.r} height={y(VOLUME_BANDS.common) - y(VOLUME_BANDS.high)} fill="var(--color-chart-band)" />
+      <line x1={pad.l} x2={W - pad.r} y1={y(VOLUME_BANDS.high)} y2={y(VOLUME_BANDS.high)} stroke="var(--color-chart-axis)" strokeDasharray="3 4" strokeWidth="1" />
+      <line x1={pad.l} x2={W - pad.r} y1={y(VOLUME_BANDS.common)} y2={y(VOLUME_BANDS.common)} stroke="var(--color-chart-axis)" strokeDasharray="3 4" strokeWidth="1" />
+      <text x={W - pad.r} y={y(VOLUME_BANDS.high) - 4} textAnchor="end" fontSize="10" fill="var(--color-chart-axis)">faixa comum 10–20</text>
       {weeks.map((w, i) => {
         const x = pad.l + i * bw + bw * 0.18
         const cx = pad.l + i * bw + bw / 2
@@ -42,18 +42,18 @@ function WeeksChart({ weeks, label }: { weeks: MuscleWeek[]; label: string }) {
           return (
             <g key={w.from}>
               <rect x={x} y={y(VOLUME_BANDS.common)} width={bwi} height={base - y(VOLUME_BANDS.common)} rx="3" fill={`url(#${hatch})`} />
-              {i % 3 === 0 && <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-subtle)">{fmt(w.from)}</text>}
+              {i % 3 === 0 && <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--color-chart-axis)">{fmt(w.from)}</text>}
             </g>
           )
         return (
           <g key={w.from}>
             {w.current && (
-              <rect x={x} y={y(VOLUME_BANDS.common)} width={bwi} height={base - y(VOLUME_BANDS.common)} rx="3" fill="none" stroke="var(--color-accent)" strokeOpacity="0.6" strokeDasharray="3 3" />
+              <rect x={x} y={y(VOLUME_BANDS.common)} width={bwi} height={base - y(VOLUME_BANDS.common)} rx="3" fill="none" stroke="var(--color-chart-series-1)" strokeOpacity="0.6" strokeDasharray="3 3" />
             )}
-            <rect x={x} y={y(w.sets)} width={bwi} height={Math.max(0, base - y(w.sets))} rx="3" fill="var(--color-accent)" fillOpacity={w.current ? 1 : 0.6} />
-            <text x={cx} y={y(w.sets) - 3} textAnchor="middle" fontSize="10" fill="var(--color-subtle)">{sets(w.sets)}</text>
+            <rect x={x} y={y(w.sets)} width={bwi} height={Math.max(0, base - y(w.sets))} rx="3" fill="var(--color-chart-series-1)" fillOpacity={w.current ? 1 : 0.6} />
+            <text x={cx} y={y(w.sets) - 3} textAnchor="middle" fontSize="10" fill="var(--color-chart-axis)">{sets(w.sets)}</text>
             {(w.current || i % 3 === 0) && (
-              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill={w.current ? 'var(--color-accent-fg)' : 'var(--color-subtle)'}>
+              <text x={cx} y={H - 6} textAnchor="middle" fontSize="10" fill={w.current ? 'var(--color-accent-fg)' : 'var(--color-chart-axis)'}>
                 {w.current ? 'atual' : fmt(w.from)}
               </text>
             )}
