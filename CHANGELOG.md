@@ -24,7 +24,7 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - **Cara nova (identidade visual 0.5, parte 1)**: paleta "Giz e Lima" (grafite, texto cor de giz e verde-lima para ação
   e "feito"), cantos mais redondos e concêntricos, e uma fonte própria nos títulos e números (funciona sem internet).
   Os números têm largura fixa no app inteiro: carga, reps e timer não "pulam" ao mudar.
-- **Uma cor, um significado**: o laranja fica só para o descanso; a opção escolhida (abas, filtros, check-in, nota do
+- **Uma cor, um significado**: o laranja fica para o descanso e para os avisos de atenção (Estagnado, backup); a opção escolhida (abas, filtros, check-in, nota do
   exercício, músculos) agora é cinza-claro com contorno, não mais amarelo; dor e lesão têm cor própria; o vermelho fica
   só para apagar e erro.
 - Barra de abas flutuante ("ilha") com a aba ativa marcada por um traço verde-lima. Interruptores iguais em todo o app.
@@ -58,6 +58,19 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - Recordes mais justos: aquecimento não conta; no Cluster, reps e 1RM só se comparam com treinos em Cluster
   (trocar de formato não gera recorde falso); peso do corpo ganha recorde de reps. A fórmula do 1RM é a mesma
   (Epley) e nenhum número já mostrado muda. Linha do tempo e relatórios usam as mesmas regras.
+- **Duplicar treino** (Rotina › Fichas, no fim da ficha): cria "Treino A (cópia)" logo abaixo do original, com os
+  mesmos exercícios. Histórico, recordes e sugestões de carga continuam valendo na cópia.
+- **Copiar para…** (cartão de cada exercício na ficha): copia o exercício (ou a supersérie) com séries, método e
+  descanso para o fim de outra ficha. A ficha que já tem o exercício aparece desativada.
+- **Reaproveitar versões antigas** (Rotina › Versões › abrir uma versão): "Copiar treino para as fichas atuais" traz um
+  treino inteiro ("Treino A (Ficha 1)"), e "Copiar…" traz um exercício para a ficha que você escolher. As fichas atuais
+  não mudam; um exercício arquivado na biblioteca volta para a lista ao ser copiado.
+- **Nome repetido**: renomear uma ficha (ou dar nome a uma versão nova) com um nome que já existe mostra um aviso.
+  "+ Novo treino" já começa com um nome livre ("Treino D").
+- **Compartilhar** (no fim da ficha): manda a ficha como texto (séries, reps, método e descanso, sem cargas) pela folha
+  de compartilhar do iPhone; onde ela não existe, copia o texto. Nada passa por servidor.
+- **Por que este treino hoje** (Hoje, sob "Próximo treino"): uma frase com o último treino e quando foi, e a regra
+  (a ordem das fichas; depois da última, recomeça; ficha apagada; pausa longa não muda a ordem).
 - **Aviso com o app fechado** (Ajustes › Timer, desligado por padrão): com o iPhone bloqueado ou outro app na frente,
   chega a notificação **"Descanso acabou"** no fim do descanso, com o som de notificação do iPhone (a música continua) e
   vibração no Garmin. Usa o Coach (precisa estar configurado) e internet; o servidor só fica sabendo a hora em que o

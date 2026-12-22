@@ -27,6 +27,27 @@ export async function shareFile(name: string, text: string): Promise<boolean> {
   return true
 }
 
+/**
+ * Compartilha um texto pela folha de compartilhar do iPhone (Mensagens, WhatsApp, Notas…).
+ * Sem a folha, copia para a área de transferência. Nada passa por servidor.
+ */
+export async function shareText(title: string, text: string): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text })
+      return 'shared'
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'cancelled'
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text)
+    return 'copied'
+  } catch {
+    return 'failed'
+  }
+}
+
 export async function exportBackup(state: AppState): Promise<boolean> {
   const date = new Date().toISOString().slice(0, 10)
   return shareFile(`gymapp-backup-${date}.json`, backupJson(state))

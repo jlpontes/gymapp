@@ -95,6 +95,10 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
   `validateState` não valida o corpo por dentro (um registro estranho não pode mandar tudo para a quarentena): as contas de
   `src/domain/body.ts` ignoram valores inválidos. Ao **Mesclar**, registros do corpo com id novo entram e `settings`
   (altura, sexo, meta) fica o do iPhone; ao **Substituir**, vem do arquivo.
+- Modelos e rotinas (0.5) **não acrescentam campo nenhum**: duplicar uma ficha, copiar um exercício ou trazer um treino
+  de uma versão antiga cria `Workout`/`Block` comuns com **id novo** (ficha e bloco), mas os exercícios mantêm o **id da
+  biblioteca**, então o histórico, os recordes e as sugestões continuam valendo (contas em `src/domain/routine.ts`).
+  A mescla de backup não muda: as cópias têm id próprio.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
 - "Aviso com o app fechado" (Ajustes › Timer): a inscrição de push do iPhone e se a última tentativa falhou ficam só no
   aparelho (`localStorage` `gymapp:aviso-fechado`), fora do estado e do backup. O formato dos dados não muda.

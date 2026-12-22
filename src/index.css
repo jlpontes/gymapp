@@ -6,7 +6,7 @@
  *   fundos: bg-bg, bg-surface (cartão), bg-surface-2 (botão neutro, campo), bg-surface-3 (pressionado e ESCOLHIDO), bg-sheet
  *   texto:  text-fg, text-soft, text-muted, text-subtle, text-faint (todos com contraste ≥ 4,5:1 sobre os fundos)
  *   cores:  accent (lima: ação principal, série atual e feita, fio de progresso)
- *           warning (laranja: o timer de descanso), info (pervinca: contexto, volta de pausa, isometria, Saúde)
+ *           warning (laranja: o timer de descanso e avisos de atenção, ex.: Estagnado, backup), info (pervinca: contexto, volta de pausa, isometria, Saúde)
  *           injury (dor e lesão), danger (vermelho: só apagar e erro ao salvar)
  *           recorde = text-fg (giz) + ★ + a palavra "Recorde". "Escolhido" (aba, filtro) é neutro, nunca amarelo.
  *           "-fg" = versão para texto e ícone; on-accent / on-danger = texto sobre a cor cheia.
