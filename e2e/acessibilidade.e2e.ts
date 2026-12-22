@@ -11,6 +11,19 @@ const REPORT = !!process.env.A11Y_REPORT
 
 async function audit(page: Page, screen: string) {
   await page.waitForTimeout(250) // espera as transições de cor terminarem
+  // Espera também as animações de entrada (folha subindo, fade): no CI o WebKit é mais lento e o axe media o
+  // contraste com a folha ainda meio transparente. Só animações CSS finitas e curtas: transições (como o fio do
+  // descanso, que anda o tempo todo) e o "carregando" infinito ficam de fora.
+  await page.waitForFunction(
+    () =>
+      document.getAnimations().every((a) => {
+        const t = a.effect?.getTiming()
+        if (a.playState !== 'running' || !t || !(a instanceof CSSAnimation)) return true
+        return t.iterations === Infinity || Number(t.duration) > 1000
+      }),
+    undefined,
+    { timeout: 5000 },
+  )
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   const violations = axe.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}× ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)
   const small = await page.evaluate(() => {
