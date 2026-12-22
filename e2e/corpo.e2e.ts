@@ -124,7 +124,7 @@ test('medidas: gráfico, "Como medir", meta em Ajustes, editar e excluir com con
 // PNG de 2 × 2 pixels (foto de teste)
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==', 'base64')
 
-test('composição: estimativa com faixa, figura das medidas, "O que mudou" e data da foto', async ({ page }) => {
+test('composição: estimativa com faixa, figura das medidas e "O que mudou"', async ({ page }) => {
   const noErrors = failOnErrors(page)
   await restore(page)
   await page.getByRole('button', { name: 'Progresso', exact: true }).click()
@@ -168,9 +168,16 @@ test('composição: estimativa com faixa, figura das medidas, "O que mudou" e da
   const changes = page.locator('section', { has: page.getByRole('heading', { name: /^O que mudou/ }) })
   await expect(changes.getByText('Confira uma medida')).toBeVisible()
   await expect(changes.getByText(/^Cintura mudou 3,5 cm em 3 dias\./)).toBeVisible()
-  await page.screenshot({ path: test.info().outputPath('corpo-composicao.png'), fullPage: true })
+  noErrors()
+})
 
-  // foto antiga com a data certa, e a data pode ser corrigida depois
+test('fotos: escolher a data de uma foto antiga e corrigir depois', async ({ page, browserName }) => {
+  // O WebKit do Playwright abre em sessão privada, que não grava imagens (Blob) no IndexedDB; no iPhone funciona.
+  test.skip(browserName === 'webkit', 'WebKit do Playwright não grava Blob no IndexedDB em sessão privada')
+  const noErrors = failOnErrors(page)
+  await restore(page)
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+  await page.getByRole('button', { name: 'Corpo', exact: true }).click()
   await page.locator('input[type=file][accept="image/*"]').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: PNG })
   const nova = page.getByRole('dialog', { name: 'Nova foto' })
   await expect(nova.getByLabel('Data da foto')).toHaveValue('2026-12-21')
