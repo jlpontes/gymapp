@@ -12,6 +12,7 @@ Revisado em 17/12/2026.
 | Ilha Dinâmica e barra de início (áreas seguras) | Respeitadas em todas as telas, folhas, timer e barra de abas | classes `env(safe-area-inset-*)` |
 | Teclado numérico | Todo campo de número abre o teclado numérico (com vírgula quando aceita decimal) | `NumField` em `src/components/ui.tsx` |
 | Som e música | Por padrão o bipe toca **junto** com a música (não a para) e respeita o silencioso. "Sempre tocar" em Ajustes toca no silencioso, mas para a música | `unlockAudio` em `src/lib/device.ts` |
+| Aviso do fim do descanso com o iPhone bloqueado | Opcional (desligado por padrão): notificação "Descanso acabou" agendada no Coach. Precisa de internet. Atalho `GymTimer` é o plano B | `src/lib/timerPush.ts`, `public/push-sw.js` |
 | Tela acesa no treino | Pede ao abrir o treino e **pede de novo** ao voltar para o app | `keepScreenOn` em `src/lib/device.ts` (testado) |
 | Safari × ícone da Tela de Início | Dados **separados**. O app avisa quando aberto no Safari | `SafariBanner` |
 | Apagamento após 7 dias sem uso | Só atinge abas do Safari, não o app da Tela de Início | — |
@@ -92,10 +93,60 @@ A escolha fica só no aparelho (`localStorage`, chave `gymapp:som-modo`), como o
 formato dos dados nem vai para o backup. No silencioso, o aviso de fim do descanso continua chegando pelo atalho
 `GymTimer` (vibra no Garmin).
 
-- O som só toca com o app **na tela**. Com a tela bloqueada ou outro app aberto, o iPhone congela o app: o timer continua
-  certo (ele guarda o horário de término), mas o bipe não sai. Para isso existe o atalho `GymTimer` (vibra no Garmin).
+- O bipe do app só toca com o app **na tela**. Com a tela bloqueada ou outro app aberto, o iPhone congela o app: o timer
+  continua certo (ele guarda o horário de término), mas o bipe não sai. Para isso existe o **"Aviso com o app fechado"**
+  (seção abaixo) e, como plano B, o atalho `GymTimer` (vibra no Garmin).
 - Ao voltar de outro app (Atalhos, ligação, tela bloqueada) o iOS deixa o áudio "interrompido". Antes, o app só liberava o
   áudio no **primeiro** toque; agora libera a cada toque e tenta religar antes de cada bipe.
+
+## Aviso com o app fechado (fim do descanso com o iPhone bloqueado)
+
+Aprovado pelo dono em 21/12/2026. Um site da Tela de Início **não consegue tocar som sozinho** com o iPhone bloqueado ou
+outro app na frente. O único caminho é uma **notificação push** mandada por um servidor na hora em que o descanso acaba.
+O servidor é o mesmo Worker do Coach (rotas `/v1/timer`, plano grátis da Cloudflare) e a entrega é pelo serviço de push da
+Apple. Pedidos e o que vai em cada um: `docs/COACH.md` ("Aviso de fim do descanso").
+
+**Ligar (uma vez):** Ajustes › Timer › **Aviso com o app fechado** → o iPhone pergunta "GymApp deseja enviar
+notificações" → **Permitir**. Só funciona:
+- no app aberto pelo **ícone da Tela de Início** (no Safari não existe push para sites), com **iOS 16.4 ou mais novo**;
+- com o **Coach configurado** (Ajustes › Coach): usa o mesmo endereço e token;
+- com **internet** na academia (dados móveis ou Wi-Fi). Sem internet o treino segue igual, só o aviso não chega.
+
+| Situação | O que acontece |
+|---|---|
+| App na tela no fim | Só o bipe do app, como sempre. O aviso é cancelado 5 s antes do fim |
+| iPhone bloqueado ou outro app na frente | Notificação "Descanso acabou" com o **som padrão de notificação** (não dá para escolher outro num app web), 1 a 3 s depois do fim |
+| Música tocando | O som da notificação toca por cima e a música continua (conferir no aparelho) |
+| Modo silencioso | Sem som; o iPhone vibra (se "Tátil no modo silencioso" estiver ligado) e o Garmin vibra |
+| Foco (Não Perturbe, Academia…) | A notificação fica calada, a não ser que o GymApp esteja nos apps permitidos daquele Foco |
+| Garmin | Mostra a notificação se as Notificações inteligentes estiverem ligadas (e **Durante a atividade**, se grava a musculação no relógio) |
+| Toque na notificação | Abre o GymApp, com o descanso já terminado |
+| Voltou ao app depois do fim | Sem bipe atrasado (a notificação já avisou); só o "BORA!" |
+| Micropausa do Myo (15 s) e isometria | Sem aviso: você está com o app na mão |
+
+- No iOS 18.4+ a mensagem usa o formato **Declarative Web Push**: o iPhone mostra a notificação sem acordar o app.
+  `public/push-sw.js` (carregado pelo service worker gerado, `workbox.importScripts` no `vite.config.ts`) é a reserva
+  para iOS 16.4–18.3 e navegadores de computador: mostra sempre a notificação e abre o app no toque. O cache sem
+  internet e o aviso de atualização não mudam (`e2e/pwa.e2e.ts`).
+- A Apple cancela a inscrição de quem recebe push sem mostrar notificação; por isso o app **não** manda push quando está
+  na tela (cancela antes) em vez de mandar e esconder.
+- Se a última tentativa de agendar falhou (sem internet, Coach fora do ar, notificações desligadas no iPhone), Ajustes ›
+  Timer mostra uma linha discreta. No treino nada aparece.
+
+**Plano B: atalho `GymTimer`.** Toca **sem internet e no silencioso** (é o Timer do relógio do iPhone), mas tira você do
+app a cada descanso, **para a música** quando toca e não acompanha −15/+15/Pular. Use em academia sem sinal. No descanso
+em que o atalho abre sozinho ("Abrir o atalho automaticamente"), o aviso pelo Coach não é marcado, para não tocar em dobro.
+
+**Como testar no iPhone (5 minutos):**
+1. Atualize o app (aviso "Nova versão" no Hoje) e confira que o Coach está configurado (Ajustes › Coach).
+2. Ajustes › Timer › ligue **Aviso com o app fechado** e toque em **Permitir**.
+3. Ajustes do iPhone › Notificações › GymApp: **Permitir notificações**, **Sons**, **Tela Bloqueada** e **Banners** ligados.
+4. Toque em **Testar aviso (10 s)** e bloqueie o iPhone pelo botão lateral: em ~10 s chega "Descanso acabou".
+5. No treino: ponha uma música, marque uma série com descanso, **ajuste o descanso para 30 s** com −15 e bloqueie a tela.
+   Confira: a notificação chega no fim (1 a 3 s de atraso é normal), o som toca por cima, a música continua, o Garmin vibra.
+6. Repita com o app aberto até o fim: só o bipe do app deve tocar (nada de notificação).
+7. Repita com o iPhone no silencioso: só vibração.
+8. Plano B: desligue o Wi-Fi e os dados móveis, marque uma série e confira que o treino segue normal (sem aviso).
 
 ## Tela acesa durante o treino
 
@@ -171,4 +222,6 @@ primeiro quadro (antes de o CSS chegar).
    A música deve continuar e o bipe tocar por cima. Em Ajustes › Timer, "Testar som" faz o mesmo teste.
 3. **Tela acesa:** no treino, não toque na tela por 2 minutos: ela não deve apagar. Vá ao app Atalhos e volte: idem.
 4. **Sem internet:** modo avião, feche o app (deslize para cima) e abra pelo ícone: deve abrir e deixar treinar.
-5. **Atualização:** quando aparecer "Nova versão disponível" no Hoje, toque em Atualizar: o app recarrega e o histórico continua.
+5. **Aviso com o app fechado:** se estiver ligado, Ajustes › Timer › "Testar aviso (10 s)" e bloqueie o iPhone: chega
+   "Descanso acabou" (passo a passo completo na seção "Aviso com o app fechado").
+6. **Atualização:** quando aparecer "Nova versão disponível" no Hoje, toque em Atualizar: o app recarrega e o histórico continua.

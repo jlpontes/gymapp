@@ -71,6 +71,12 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   de compartilhar do iPhone; onde ela não existe, copia o texto. Nada passa por servidor.
 - **Por que este treino hoje** (Hoje, sob "Próximo treino"): uma frase com o último treino e quando foi, e a regra
   (a ordem das fichas; depois da última, recomeça; ficha apagada; pausa longa não muda a ordem).
+- **Aviso com o app fechado** (Ajustes › Timer, desligado por padrão): com o iPhone bloqueado ou outro app na frente,
+  chega a notificação **"Descanso acabou"** no fim do descanso, com o som de notificação do iPhone (a música continua) e
+  vibração no Garmin. Usa o Coach (precisa estar configurado) e internet; o servidor só fica sabendo a hora em que o
+  descanso acaba. Com o app na tela, só o bipe do app toca (nada em dobro). Ao ligar, o iPhone pede para permitir
+  notificações; só funciona no app da Tela de Início (iOS 16.4+). "Testar aviso (10 s)" para conferir. Sem internet o
+  treino segue igual. O atalho `GymTimer` continua como plano B (toca sem internet e no silêncio).
 - Progresso › Painel: o cartão "Séries por músculo" virou **Músculos**: mapa do corpo (frente e costas) pintado
   pelas séries por semana de cada músculo, com filtros **Semana · Mês · Ano · Tudo**, a lista com o número e o nível
   em palavras (pouco, moderado, na faixa comum, acima) e o **equilíbrio** empurrar × puxar, superior × inferior
@@ -79,6 +85,12 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   sobre a faixa de 10 a 20 séries, quais exercícios dão o volume (toque abre o exercício), quantos dias por semana
   e o último treino.
 - Uma regra só para contar séries em todo o app (painel, relatórios e Coach). Os números de antes não mudam.
+- **Próximo treino com as cargas** (Hoje): cada exercício mostra com quanto vai começar e por quê, por exemplo
+  "▲ 26 kg · bateu 3×8", "= 24 kg · faltou 1 rep na 3ª série" ou "▲ 22 kg · volta de pausa", e uma linha de resumo
+  ("3 sobem · 1 repete"). É só uma prévia: no treino a sugestão continua num botão que só vale com o seu toque.
+- **"Próxima vez" no resumo do treino**: embaixo de cada exercício, o que o app vai sugerir no próximo treino e o
+  porquê ("Bateu 3×8 com 24 kg.", "Faltou 1 rep na 3ª série para subir.", "Faltou anotar o RIR: sem ele o Cluster não
+  sobe."). As regras de progressão **não mudaram**: o texto sai da mesma conta que monta o treino.
 - Tela do exercício: novo cartão **Como está**, logo no topo, com uma frase: **subindo**, **estável**, **caindo**,
   **estagnado** ou **voltando** de afastamento (ex.: "Força +3% por mês nas últimas 8 sessões"). Mostra a tendência da
   força (1RM estimado) e do volume por mês, a consistência (quantas vezes por semana, intervalo típico e séries feitas
