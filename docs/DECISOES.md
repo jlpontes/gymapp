@@ -27,6 +27,9 @@ Cada decisão tem o porquê. Mudar alguma delas é decisão do dono do app, não
 | Som do timer junto com a música por padrão (`audioSession` `ambient`); "Sempre tocar" (`playback`) é opção em Ajustes (17/12/2026) | O modo antigo parava o Spotify/Apple Music a cada toque. O preço: no silencioso o bipe não toca; o atalho `GymTimer` (Garmin) continua vibrando |
 | Check-in "Como você está hoje?" antes de todo treino com histórico | Um toque ("Estou bem") e dá dados para o app aprender o que te afeta |
 | Body Battery digitado | O Garmin não envia o Body Battery ao app Saúde, e um app da Tela de Início não lê o Saúde |
+| "Aviso com o app fechado" (21/12/2026): o fim do descanso é agendado no Worker do Coach, que manda a notificação "Descanso acabou" pelo serviço de push da Apple. Desligado por padrão; liga em Ajustes › Timer, com o Coach configurado. Exceção à regra "nada de rede no meio da série": só agendar/cancelar, sem esperar resposta | Um app da Tela de Início não consegue tocar som com o iPhone bloqueado ou outro app na frente; a notificação toca sem parar a música e vibra o Garmin. O servidor só fica sabendo a hora do fim do descanso. Serviço novo aprovado pelo dono, plano grátis |
+| Com o app na tela, o aviso é cancelado 5 s antes do fim e só o bipe do app toca; ao voltar ao app mais de 3 s depois do fim (com o aviso ligado) o bipe atrasado não toca, só o "BORA!" (21/12/2026) | Nada toca duas vezes. Isometria e micropausa do Myo não ganham aviso (o texto é "Descanso acabou" e você está com o app na mão) |
+| Atalho `GymTimer` continua como plano B do aviso (21/12/2026); no descanso em que ele abre sozinho, o aviso pelo Coach não é marcado | Toca no silencioso e sem internet, mas para a música e tira você do app. Os dois juntos tocariam em dobro |
 
 ## Identidade visual (escolhida em 21/12/2026)
 
