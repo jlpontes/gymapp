@@ -1,7 +1,7 @@
 import type { AppState, BodyEntry, LibraryExercise, RoutineVersion, Session, TimelineEvent } from '../types'
 import { finishedSessions } from '../lib/progress'
 import { num } from '../lib/format'
-import { dailySeries, MEASURES, weightTrend, type BodyMetric, type MeasureKey } from './body'
+import { BODY_RANGES, dailySeries, MEASURES, weightTrend, type MeasureKey } from './body'
 import { BODY_PART_LABEL } from './bodyParts'
 import { trainingBreaks } from './breaks'
 import { addDays, dayStart } from './dates'
@@ -138,7 +138,9 @@ export function milestones(input: Pick<JourneyInput, 'sessions' | 'library' | 'e
 const injuryDetail = (ev: TimelineEvent) =>
   [ev.bodyPart && BODY_PART_LABEL[ev.bodyPart], ev.immobilized && 'imobilizada', ev.clearedAt && `liberada em ${shortDate(ev.clearedAt)}`].filter(Boolean).join(' · ')
 
-const VALID_MEASURE = (key: BodyMetric, v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
+/** Mesma faixa válida das contas do corpo (body.ts): valor estranho não entra. */
+const validMeasure = (key: MeasureKey, v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v) && v >= BODY_RANGES[key][0] && v <= BODY_RANGES[key][1]
 
 /** Peso perto de uma data: média dos dias com pesagem até 3 dias antes ou depois (janela de 7 dias). */
 export function weightNear(body: BodyEntry[], ts: number): number | null {
@@ -175,7 +177,7 @@ export function buildJourney(input: JourneyInput, now: number): JourneyItem[] {
   // marcos de carga substituem o recorde do mesmo exercício no mesmo treino (uma linha só)
   const ms = milestones(input, now)
   const replaced = new Set(ms.map((m) => m.sessionKey).filter(Boolean))
-  for (const { sessionKey: _key, ...m } of ms) items.push(m)
+  items.push(...ms)
   for (const ex of input.library) {
     const compound = exerciseProfile(ex).compound
     for (const p of prEvents(input.sessions, ex.id, ex.name)) {
@@ -232,7 +234,7 @@ export function buildJourney(input: JourneyInput, now: number): JourneyItem[] {
 
   for (const e of input.body) {
     if (typeof e.date !== 'number') continue
-    const parts = MEASURES.filter((m) => VALID_MEASURE(m.key, e[m.key])).map((m) => `${m.label.toLowerCase()} ${num(e[m.key]!)}`)
+    const parts = MEASURES.filter((m) => validMeasure(m.key, e[m.key])).map((m) => `${m.label.toLowerCase()} ${num(e[m.key]!)}`)
     if (!parts.length) continue
     items.push({ id: `measure-${e.id}`, kind: 'measure', ts: e.date + 2, text: `Medidas: ${parts.join(' · ')} cm` })
   }
