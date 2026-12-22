@@ -136,7 +136,7 @@ export interface ReportOptions {
  * Séries MARCADAS (caixinhas) e reps do relatório, sem aquecimento: cada mini-série do Myo conta como uma.
  * Não é o volume por músculo (esse segue `countSets` em src/domain/volume.ts).
  */
-function markedSetsAndReps(sessions: Session[]) {
+export function markedSetsAndReps(sessions: Session[]) {
   let sets = 0
   let reps = 0
   for (const s of sessions)

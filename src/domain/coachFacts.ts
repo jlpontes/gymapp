@@ -1,5 +1,5 @@
 import type { AppState, Exercise, ExerciseLog, Session } from '../types'
-import { finishedSessions, findPrevLog } from '../lib/progress'
+import { finishedSessions, findPrevLog, setReps } from '../lib/progress'
 import { num } from '../lib/format'
 import { muscleAverage, consistency, weekStart } from './analytics'
 import { DAY } from './breaks'
@@ -130,6 +130,46 @@ export function exerciseFact(state: CoachFactsState, log: ExerciseLog, now: numb
   return { name: def.name, app, allowed, detail, notes }
 }
 
+/**
+ * Pausa, volta de pausa ou modo retorno: a mesma linha em todas as análises (treino, exercício, período, corpo).
+ * O Coach escolhe a parte da base de conhecimento por estas palavras (gymcoach/src/montar.ts).
+ */
+export function breakLine(state: CoachFactsState, now: number): string {
+  const ret = returnStatus(suggestContext(state, now))
+  if (ret?.phase === 'break') return `- Pausa: parado há ${offLabel(ret.offDays)}. O próximo treino é volta de pausa (desconto típico de ${Math.round(ret.discount * 100)}%).`
+  if (ret?.phase === 'ramp') return `- Volta de pausa: voltou depois de ${offLabel(ret.offDays)} parado; rampa de volta até ${ret.endsAt ? ddmm(ret.endsAt) : 'algumas semanas'}.`
+  if (ret?.phase === 'plan') return `- Modo retorno manual ligado${ret.endsAt ? ` até ${ddmm(ret.endsAt)}` : ''}.`
+  return '- Sem pausa recente (14 dias ou mais).'
+}
+
+/** Lesões ativas ou liberadas há menos de 6 semanas, uma linha cada (iguais em todas as análises). */
+export function injuryLines(state: CoachFactsState, now: number): string[] {
+  const injuries = injuryEvents(state.events).filter((ev) => ev.date <= now && (ev.clearedAt == null || ev.clearedAt > now - 42 * DAY))
+  return injuries.map((ev) => {
+    const part = ev.bodyPart ? ` (${BODY_PART_LABEL[ev.bodyPart].toLowerCase()})` : ''
+    const status = ev.clearedAt == null || ev.clearedAt > now ? 'sem liberação' : `liberada em ${ddmm(ev.clearedAt)}`
+    return `- Lesão: ${ev.title}${part}, desde ${ddmm(ev.date)}, ${status}${ev.immobilized ? ', houve imobilização' : ''}.`
+  })
+}
+
+/** A linha `- Nome | permitido: ... | app: ... | observações` (lida pelo Coach em gymcoach/src/fatos.ts). */
+export function factLine(f: ExerciseFact): string {
+  return `- ${f.name} | permitido: ${f.allowed.join(', ')} | app: ${f.detail}${f.notes.length ? ` | ${f.notes.join('; ')}` : ''}`
+}
+
+/** Séries feitas de um registro, como no texto do treino: "20kg×8, 20kg×6 (3/3 blocos)", "ativ 10kg×15, 10kg×4", "40s". */
+export function setsText(e: ExerciseLog): string {
+  return e.sets
+    .filter((x) => x.done)
+    .map((x, idx) => {
+      if (e.def.type === 'isometric') return `${e.def.duration}s`
+      const label = e.def.type === 'myo' ? (idx === 0 ? 'ativ ' : '') : ''
+      const blocks = e.def.type === 'cluster' ? ` (${(x.blocks ?? []).filter(Boolean).length}/${e.def.miniBlocks.length} blocos)` : ''
+      return `${label}${num(x.load ?? 0)}kg×${setReps(x, e.def)}${blocks}`
+    })
+    .join(', ')
+}
+
 /** Linhas gerais: datas, pausa, frequência, volume por músculo, check-in, lesões, peso. */
 function generalLines(state: CoachFactsState, s: Session | undefined, now: number): string[] {
   const out: string[] = []
@@ -142,11 +182,7 @@ function generalLines(state: CoachFactsState, s: Session | undefined, now: numbe
     out.push(`- Último treino: ${since === 0 ? 'hoje' : `há ${since} dias`} (${ddmm(last.startedAt)})${gap != null ? `; intervalo até o treino anterior: ${gap} dias` : ''}.`)
   }
 
-  const ret = returnStatus(suggestContext(state, now))
-  if (ret?.phase === 'break') out.push(`- Pausa: parado há ${offLabel(ret.offDays)}. O próximo treino é volta de pausa (desconto típico de ${Math.round(ret.discount * 100)}%).`)
-  else if (ret?.phase === 'ramp') out.push(`- Volta de pausa: voltou depois de ${offLabel(ret.offDays)} parado; rampa de volta até ${ret.endsAt ? ddmm(ret.endsAt) : 'algumas semanas'}.`)
-  else if (ret?.phase === 'plan') out.push(`- Modo retorno manual ligado${ret.endsAt ? ` até ${ddmm(ret.endsAt)}` : ''}.`)
-  else out.push('- Sem pausa recente (14 dias ou mais).')
+  out.push(breakLine(state, now))
 
   const c = consistency(state.sessions, state.settings.weeklyGoal, 28, now)
   out.push(`- Frequência (últimos ${c.days} dias): ${c.done} de ${c.planned} treinos planejados (${c.pct}%; meta ${state.settings.weeklyGoal} por semana)${c.pausedDays ? `, com ${c.pausedDays} dias de pausa` : ''}.`)
@@ -169,12 +205,7 @@ function generalLines(state: CoachFactsState, s: Session | undefined, now: numbe
   }
   if (s?.note) out.push(`- Nota do treino em foco: ${quote(s.note)}.`)
 
-  const injuries = injuryEvents(state.events).filter((ev) => ev.date <= now && (ev.clearedAt == null || ev.clearedAt > now - 42 * DAY))
-  for (const ev of injuries) {
-    const part = ev.bodyPart ? ` (${BODY_PART_LABEL[ev.bodyPart].toLowerCase()})` : ''
-    const status = ev.clearedAt == null || ev.clearedAt > now ? 'sem liberação' : `liberada em ${ddmm(ev.clearedAt)}`
-    out.push(`- Lesão: ${ev.title}${part}, desde ${ddmm(ev.date)}, ${status}${ev.immobilized ? ', houve imobilização' : ''}.`)
-  }
+  out.push(...injuryLines(state, now))
 
   const weights = state.body.filter((b) => b.weight != null && b.date <= now).sort((a, b) => b.date - a.date)
   if (weights.length) {
@@ -200,8 +231,7 @@ export function coachFacts(state: CoachFactsState, focus: Session | undefined, n
     lines.push('', '## Próximo treino de cada exercício (motor de carga do app)')
     lines.push('Formato: nome | ações permitidas ao Coach | decisão do app | observações.')
     for (const log of logs) {
-      const f = exerciseFact(state, log, now)
-      lines.push(`- ${f.name} | permitido: ${f.allowed.join(', ')} | app: ${f.detail}${f.notes.length ? ` | ${f.notes.join('; ')}` : ''}`)
+      lines.push(factLine(exerciseFact(state, log, now)))
     }
   }
   return lines.join('\n')

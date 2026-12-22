@@ -1,7 +1,8 @@
 import type { Session } from '../types'
-import { finishedSessions, metGoal, sessionVolume, setReps } from './progress'
-import { dateLabel, duration, num, prescription } from './format'
-import { coachFacts, type CoachFactsState } from '../domain/coachFacts'
+import { finishedSessions, metGoal, sessionVolume } from './progress'
+import { dateLabel, duration, prescription } from './format'
+import { coachFacts, setsText, type CoachFactsState } from '../domain/coachFacts'
+import type { CoachKind } from '../domain/coachAnalyses'
 
 /**
  * Análise dos treinos por IA. Os dois caminhos usam o mesmo texto (`coachContext`):
@@ -11,7 +12,8 @@ import { coachFacts, type CoachFactsState } from '../domain/coachFacts'
  */
 export interface CoachProvider<R = string | void> {
   id: string
-  analyze(context: string): Promise<R>
+  /** `kind`: qual análise (sem ele ou "treino" = análise de treino, como sempre foi) */
+  analyze(context: string, kind?: CoachKind): Promise<R>
 }
 
 export const clipboardProvider: CoachProvider = {
@@ -29,17 +31,10 @@ export function sessionText(s: Session): string {
     const ss = b.exercises.length > 1
     b.exercises.forEach((e, i) => {
       const tag = ss ? `[Supersérie ${String.fromCharCode(65 + i)}] ` : ''
-      const done = e.sets.filter((x) => x.done)
-      const parts = done.map((x, idx) => {
-        if (e.def.type === 'isometric') return `${e.def.duration}s`
-        const label = e.def.type === 'myo' ? (idx === 0 ? 'ativ ' : '') : ''
-        const blocks = e.def.type === 'cluster' ? ` (${(x.blocks ?? []).filter(Boolean).length}/${e.def.miniBlocks.length} blocos)` : ''
-        return `${label}${num(x.load ?? 0)}kg×${setReps(x, e.def)}${blocks}`
-      })
       const rir = e.rir != null ? ` · RIR ${e.rir === 3 ? '3+' : e.rir}` : ''
       const goal = metGoal(e) ? ' · ✅ meta batida' : ''
       const note = e.def.note ? ` · nota: ${e.def.note}` : ''
-      lines.push(`- ${tag}${e.def.name} (${prescription(e.def)}): ${parts.join(', ') || 'não feito'}${rir}${goal}${note}`)
+      lines.push(`- ${tag}${e.def.name} (${prescription(e.def)}): ${setsText(e) || 'não feito'}${rir}${goal}${note}`)
     })
   }
   return lines.join('\n')
@@ -164,6 +159,7 @@ export type CoachErrorKind =
   | 'too_large'
   | 'server'
   | 'invalid'
+  | 'bad_request'
 
 export const COACH_ERROR_TEXT: Record<CoachErrorKind, string> = {
   offline: 'Sem internet. Conecte-se e tente de novo.',
@@ -176,6 +172,7 @@ export const COACH_ERROR_TEXT: Record<CoachErrorKind, string> = {
   too_large: 'Texto dos treinos grande demais para o Coach.',
   server: 'O Coach não conseguiu responder agora. Tente de novo em instantes.',
   invalid: 'O Coach respondeu num formato inesperado. Tente de novo.',
+  bad_request: 'O Coach não aceitou o texto desta análise. Atualize o app (Ajustes) e tente de novo.',
 }
 
 export class CoachError extends Error {
@@ -221,14 +218,23 @@ function kindForStatus(status: number): CoachErrorKind {
   if (status === 429) return 'limit'
   if (status === 403) return 'forbidden'
   if (status === 413) return 'too_large'
+  if (status === 400) return 'bad_request'
   return 'server'
 }
 
-/** Envia o texto dos treinos para a API do Coach. Só lê: a resposta nunca muda dados do app. */
+/**
+ * Corpo do pedido (docs/COACH.md, gymcoach/docs/CONTRATO-TIPOS.md). A análise de treino vai só com `contexto`,
+ * exatamente como antes; as análises novas levam também o `tipo`.
+ */
+export function coachRequestBody(context: string, kind: CoachKind = 'treino'): string {
+  return JSON.stringify(kind === 'treino' ? { contexto: context } : { contexto: context, tipo: kind })
+}
+
+/** Envia o texto para a API do Coach. Só lê: a resposta nunca muda dados do app. */
 export function gymcoachProvider(cfg: CoachConfig, fetchFn: typeof fetch = (...a) => fetch(...a)): CoachProvider<CoachAnalysis> {
   return {
     id: 'gymcoach',
-    async analyze(context) {
+    async analyze(context, kind = 'treino') {
       const endpoint = coachEndpoint(cfg.url)
       if (!endpoint) throw new CoachError('network')
       if (isOffline()) throw new CoachError('offline')
@@ -237,7 +243,7 @@ export function gymcoachProvider(cfg: CoachConfig, fetchFn: typeof fetch = (...a
         res = await fetchFn(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
-          body: JSON.stringify({ contexto: context }),
+          body: coachRequestBody(context, kind),
           signal: AbortSignal.timeout(COACH_TIMEOUT_MS),
           cache: 'no-store',
           credentials: 'omit',
