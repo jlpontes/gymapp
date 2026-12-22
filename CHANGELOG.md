@@ -121,6 +121,16 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   (mais de 3 cm em poucos dias) e a boa notícia da recomposição. Só avisa: nada muda no treino.
 - **Fotos**: dá para escolher a **data** ao adicionar (foto antiga) e corrigir a data de uma foto depois. A data vai no
   backup completo (ZIP), como antes.
+- **Mais análises do Coach** (com o Coach configurado; cada toque usa 1 das 20 análises do dia, e nada é chamado sozinho):
+  - **Tela do exercício**: "Analisar este exercício com o Coach" (com 2 treinos ou mais) lê as últimas 12 sessões,
+    o 1RM estimado, o recorde e a decisão do app para o próximo treino, e diz o que está travando e o que fazer.
+  - **Progresso › Semana passada / Mês passado**: "Analisar a semana (o mês) com o Coach" compara com o período anterior
+    e traz até 5 destaques. O "Copiar para o Claude" desses cartões agora copia o mesmo texto completo.
+  - **Progresso › Corpo**: cartão "Análise do corpo" com "Analisar com Claude" e "Analisar meu corpo com o Coach": peso,
+    ritmo (o mesmo "no ritmo/devagar" do cartão Peso), medidas e gordura estimada. **As fotos nunca são enviadas**, nem a altura.
+  - A resposta só aconselha: nada muda no app. Os erros são os mesmos de sempre (sem internet, token errado, limite do dia,
+    cota de IA, fora do ar); novo só o aviso "O Coach não aceitou o texto desta análise", se um dia o app e o Coach se desencontrarem.
+  - A análise de treino (resumo do treino e Histórico) continua exatamente igual.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 
