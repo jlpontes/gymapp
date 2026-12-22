@@ -66,6 +66,19 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   sobre a faixa de 10 a 20 séries, quais exercícios dão o volume (toque abre o exercício), quantos dias por semana
   e o último treino.
 - Uma regra só para contar séries em todo o app (painel, relatórios e Coach). Os números de antes não mudam.
+- Progresso › Corpo › **Medidas**: uma **figura do corpo de frente** mostra onde a fita passa em cada medida, ao lado
+  da lista com os números (a forma do corpo não muda com os números). As medidas que você ainda não tirou aparecem
+  como "— medir" e abrem o registro.
+- Cartão novo **Composição (estimativa)**: % de gordura estimada pela fita (fórmula da Marinha dos EUA, com pescoço,
+  cintura no umbigo e altura), sempre como "≈ 20%, provável entre 16% e 23%", com o método e a data. Também massa
+  magra, FFMI normalizado e cintura ÷ altura (faixas do NICE), a mudança nas últimas 12 semanas e um gráfico só com as
+  estimativas. Cada número abre "o que isso quer dizer" com um toque. Sem IMC. Nada disso é guardado: é recalculado
+  das suas medidas, e o % de aparelhos (bioimpedância etc.) continua separado, em Medidas.
+- Cartão novo **O que mudou** (aparece só quando há algo): peso caindo rápido com braço ou coxa menores (possível perda
+  de massa magra), cintura subindo mais que braço e peito no ganho, ritmo do peso fora da faixa, medida estranha
+  (mais de 3 cm em poucos dias) e a boa notícia da recomposição. Só avisa: nada muda no treino.
+- **Fotos**: dá para escolher a **data** ao adicionar (foto antiga) e corrigir a data de uma foto depois. A data vai no
+  backup completo (ZIP), como antes.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 
