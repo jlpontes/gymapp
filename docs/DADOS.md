@@ -101,6 +101,10 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
 - Fotos: a **data** de uma foto pode ser escolhida ao adicionar e corrigida depois (`setPhotoDate` em `src/db/photos.ts`).
   É o mesmo campo `date` de sempre, que já vai no `fotos/manifesto.json` do backup completo; o teste confere que uma
   foto com a data corrigida volta igual pelo ZIP. Formato dos dados e do manifesto continuam iguais.
+- Modelos e rotinas (0.5) **não acrescentam campo nenhum**: duplicar uma ficha, copiar um exercício ou trazer um treino
+  de uma versão antiga cria `Workout`/`Block` comuns com **id novo** (ficha e bloco), mas os exercícios mantêm o **id da
+  biblioteca**, então o histórico, os recordes e as sugestões continuam valendo (contas em `src/domain/routine.ts`).
+  A mescla de backup não muda: as cópias têm id próprio.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
 - Endereço e token do Coach (IA) ficam só no aparelho (`localStorage` `gymapp:coach`), fora do estado e do backup
   (JSON e ZIP): o formato dos dados não muda e o token nunca vai parar num arquivo. Ver `docs/COACH.md`.

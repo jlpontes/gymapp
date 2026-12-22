@@ -10,6 +10,7 @@ import { inRange, monthStart, monthlyReport, weekStart, weeklyReport } from '../
 import { Button, Card } from '../components/ui'
 import { finishedSessions, nextWorkout } from '../lib/progress'
 import { buildSession } from '../domain/session'
+import { nextWorkoutReason } from '../domain/routine'
 import { suggestContext } from '../domain/suggest'
 import { useVolume } from '../lib/useVolume'
 import { dateLabel, duration } from '../lib/format'
@@ -29,6 +30,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   const next = nextWorkout(state.workouts, state.sessions)
   const last = finishedSessions(state.sessions)[0]
   const now = useNow()
+  const reason = useMemo(() => nextWorkoutReason(state.workouts, state.sessions, now), [state.workouts, state.sessions, now])
   const thisWeek = weekStart(now)
   const weekCount = inRange(state.sessions, thisWeek, thisWeek + 7 * DAY).length
   const dismissed = state.meta.dismissedReports ?? []
@@ -79,6 +81,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
         <Card className="ring-accent/40">
           <p className="text-caption font-bold uppercase tracking-wider text-accent-fg">Próximo treino</p>
           <h2 className="mt-1 font-display text-2xl font-extrabold">{next.name}</h2>
+          {reason && <p className="mt-1 text-footnote text-muted"><span className="sr-only">Por que este treino: </span>{reason}</p>}
           <div className="mt-4">
             <WorkoutPreview workout={next} />
           </div>
