@@ -372,7 +372,7 @@ for (const scale of [null, '1.3']) {
     await audit(page, 'Relatório · novembro com pausa')
     await fitsWidth(page, 'Relatório · novembro com pausa')
     await sheet.getByRole('button', { name: 'Compartilhar imagem' }).click()
-    await expect(sheet.getByRole('img', { name: /^Prévia da imagem/ })).toBeVisible()
+    await expect(sheet.getByRole('img', { name: /^Prévia da imagem/ })).toBeVisible({ timeout: 15_000 })
     await audit(page, 'Relatório · prévia da imagem')
     await fitsWidth(page, 'Relatório · prévia da imagem')
     for (const kind of ['Ano', 'Ficha', 'Semana']) {

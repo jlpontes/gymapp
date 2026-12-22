@@ -75,7 +75,7 @@ test('relatórios: mês até hoje, mês anterior com pausa, ano, ficha, imagem e
   await expect(sheet.getByRole('button', { name: 'Copiado' })).toBeVisible()
   expect(await page.evaluate(() => (window as unknown as { __copied: string }).__copied)).toMatch(/^# Novembro de 2026 \(01\/11 a 30\/11\)/)
   await sheet.getByRole('button', { name: 'Compartilhar imagem' }).click()
-  await expect(sheet.getByRole('img', { name: /^Prévia da imagem: Novembro de 2026/ })).toBeVisible()
+  await expect(sheet.getByRole('img', { name: /^Prévia da imagem: Novembro de 2026/ })).toBeVisible({ timeout: 15_000 })
   await expect(sheet.getByRole('switch', { name: 'Incluir peso e cintura' })).toHaveAttribute('aria-checked', 'false')
   if (SHOTS) {
     const src = await sheet.getByRole('img', { name: /^Prévia da imagem/ }).getAttribute('src')

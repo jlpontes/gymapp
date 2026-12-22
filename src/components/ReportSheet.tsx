@@ -171,7 +171,11 @@ function ImagePreview({ r, onClose }: { r: PeriodReport; onClose: () => void }) 
   const [img, setImg] = useState<{ url: string; blob: Blob } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
-  const model = useMemo(() => reportImageModel(r, { includeBody }), [r, includeBody])
+  // a imagem só é refeita quando o conteúdo muda (não a cada atualização da tela)
+  const fresh = reportImageModel(r, { includeBody })
+  const key = JSON.stringify(fresh)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const model = useMemo(() => fresh, [key])
   const hasBody = r.body.weight != null || r.body.waist != null
   useEffect(() => {
     let url: string | null = null

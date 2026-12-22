@@ -104,7 +104,8 @@ export async function renderReportImage(m: ImageModel): Promise<Blob> {
   const display = '"GymApp Display", -apple-system, system-ui, sans-serif'
   const sans = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif'
   try {
-    await document.fonts?.load(`800 72px "GymApp Display"`)
+    // nunca espera a fonte para sempre: em 1,5 s sem ela, desenha com a do sistema
+    await Promise.race([document.fonts?.load(`800 72px "GymApp Display"`), new Promise((res) => setTimeout(res, 1500))])
   } catch {
     // sem a fonte própria, usa a do sistema
   }
