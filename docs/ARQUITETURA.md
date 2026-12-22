@@ -16,7 +16,7 @@ iPhone (ícone na Tela de Início) ◄── service worker baixa e guarda ─�
 |---|---|---|---|
 | Modelo | `src/types.ts` | Tipos de tudo que é salvo; `SCHEMA_VERSION` | nada |
 | Banco | `src/db/` | Dexie (`db.ts`), abrir/gravar/quarentena/cópias (`repo.ts`), migrações (`migrate.ts`), fotos (`photos.ts`) | modelo |
-| Regras | `src/lib/progress.ts`, `flow.ts`, `format.ts`, `coach.ts` | Progressão, volume, 1RM, qual timer vem depois, textos; `coach.ts` também fala com a API do Coach (só leitura, `docs/COACH.md`) | modelo |
+| Regras | `src/lib/progress.ts`, `flow.ts`, `format.ts`, `coach.ts`, `timerPush.ts` | Progressão, volume, 1RM, qual timer vem depois, textos; `coach.ts` também fala com a API do Coach (só leitura, `docs/COACH.md`); `timerPush.ts` decide quando agendar/cancelar o aviso do fim do descanso no Coach (`useTimerPush`, montado em `App.tsx`) | modelo |
 | Fatos do Coach | `src/domain/coachFacts.ts` | Contas exatas para o Coach (IA): pausa, frequência, volume, check-in, lesões, peso e a decisão do motor de carga com as ações permitidas por exercício (função pura; `coach.ts` a usa) | domínio |
 | Domínio | `src/domain/` | Biblioteca, músculos, sinais (subiu/caiu), recordes e 1RM estimado (`records.ts`: `e1rm`, `exerciseRecords`, `recordsList`), painel, relatórios, descanso real, versões da ficha (`routine.ts`: guardar as fichas atuais em Versões); `volume.ts` = regra única de séries (`countSets`), volume por músculo e período, faixas, equilíbrio; `bodyMap.ts` = desenho do mapa do corpo (e onde a fita passa em cada medida); `body.ts` = peso e medidas; `composition.ts` = composição corporal estimada, avisos do corpo e fatos do corpo para o Coach; `dates.ts` = semanas e dias na hora local | modelo, regras |
 | Estado | `src/store.tsx` | Carrega, guarda o estado em memória, grava por diferença, timer | banco |
@@ -80,6 +80,11 @@ Tudo passa por `suggestLoad(def, ctx)` em `src/domain/suggest.ts`, chamada por `
 
 O resultado vai em `ExerciseLog.suggestion` e aparece no `SuggestionChip` como botão. `breaks.ts` detecta pausas
 (também usado pelo Progresso). O recorde vem de `exercisePR` e nunca é alterado.
+
+**Explicação** (`src/domain/progressionExplain.ts`, 22/12/2026): só põe em palavras o que o motor já decidiu.
+`nextLoad`/`previewWorkout` chamam o próprio `buildLog` (a carga mostrada é sempre a do treino) e `goalGap` diz o que
+faltou para a meta com a mesma regra de `metGoal`. Usado na prévia do Hoje (`WorkoutPreview`) e no "Próxima vez" do
+`FinishSummary`. Os testes travam as cargas do motor nas 12 semanas de exemplo e `goalGap(log).met === metGoal(log)`.
 
 ## Testes
 

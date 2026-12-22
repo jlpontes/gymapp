@@ -4,6 +4,9 @@ import { beep, finishAlarm, openShortcut } from '../lib/device'
 import { clock } from '../lib/format'
 import { afterSet } from '../lib/flow'
 import { myoPauseInPlace } from '../lib/myo'
+import { lateFinish } from '../lib/timerPush'
+import { useTimerPushConfig } from '../lib/useTimerPush'
+import { useCoachConfig } from '../lib/useCoachConfig'
 import { IconWatch } from './icons'
 
 /** Timer fixo no rodapé. Usa horário de término, então sobrevive a recarregar o app. */
@@ -14,6 +17,10 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
   const lastBeep = useRef<number | null>(null)
   const handled = useRef<number | null>(null)
   const [flash, setFlash] = useState(false)
+  // Com o "Aviso com o app fechado" ligado, a notificação já avisou quem voltou ao app depois do fim
+  const pushConfig = useTimerPushConfig()
+  const coachConfig = useCoachConfig()
+  const pushOn = !!pushConfig && !!coachConfig
 
   useEffect(() => {
     if (!timer) return
@@ -32,7 +39,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
     }
     if (remaining <= 0 && handled.current !== timer.endAt) {
       handled.current = timer.endAt
-      if (settings.sound) finishAlarm()
+      if (settings.sound && !(pushOn && lateFinish(timer.endAt, Date.now()))) finishAlarm()
       setFlash(true)
       setTimeout(() => setFlash(false), 1500)
       const pending = timer.pending
@@ -49,7 +56,7 @@ export function TimerBar({ focus = false }: { focus?: boolean }) {
         if (next) startTimer(next.seconds, next.label, next.kind)
       }
     }
-  }, [remaining, timer, settings.sound, update, startTimer, state.active])
+  }, [remaining, timer, settings.sound, pushOn, update, startTimer, state.active])
 
   // Anunciado pelo VoiceOver só quando muda: início do timer e fim ("Tempo acabou").
   const spoken = timer ? `${timer.label}: ${clock(timer.total)}` : flash ? 'Tempo acabou. Bora!' : ''

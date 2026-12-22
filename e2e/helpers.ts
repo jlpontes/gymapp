@@ -133,3 +133,68 @@ export async function dumpDb(page: Page): Promise<string> {
       }),
   )
 }
+
+// ---------------------------------------------------------------------------------------------
+// Aviso com o app fechado: push do navegador e rotas /v1/timer simulados (nada de Worker ou push de verdade)
+
+export const PUSH_ENDPOINT = 'https://web.push.apple.com/inscricao-de-teste-e2e'
+const SERVER_KEY = 'B' + 'A'.repeat(86)
+
+export type TimerReq = { method: string; path: string; authorization: string | null; body: any }
+
+/** Navegador com push simulado: permissão, inscrição e service worker falsos. */
+export async function fakePush(page: Page, permission: NotificationPermission = 'default') {
+  await page.addInitScript(
+    ({ endpoint, permission }) => {
+      const w = window as any
+      w.__push = { permission, subscribed: 0, unsubscribed: 0, asked: 0 }
+      let current: any = null
+      const pushManager = {
+        getSubscription: async () => current,
+        subscribe: async (o: { applicationServerKey: ArrayBuffer }) => {
+          w.__push.subscribed++
+          current = {
+            endpoint,
+            options: { applicationServerKey: o.applicationServerKey },
+            toJSON: () => ({ endpoint, keys: { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) } }),
+            unsubscribe: async () => { w.__push.unsubscribed++; current = null; return true },
+          }
+          return current
+        },
+      }
+      const reg = { pushManager, getNotifications: async () => [] }
+      if (!('PushManager' in window)) w.PushManager = function PushManager() {}
+      class FakeNotification {
+        static get permission() { return w.__push.permission }
+        static async requestPermission() { w.__push.asked++; return (w.__push.permission = 'granted') }
+      }
+      w.Notification = FakeNotification
+      Object.defineProperty(navigator.serviceWorker, 'ready', { configurable: true, get: () => Promise.resolve(reg) })
+      navigator.serviceWorker.getRegistration = async () => reg as any
+    },
+    { endpoint: PUSH_ENDPOINT, permission },
+  )
+}
+
+const TIMER_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+  'Access-Control-Allow-Methods': 'GET, PUT, DELETE, OPTIONS',
+}
+
+/** Worker do Coach simulado: rotas /v1/timer. `reply` pode atrasar ou derrubar a resposta. */
+export async function mockTimer(page: Page, reply: (r: TimerReq) => Promise<'ok' | 'abort' | 'hang'> | 'ok' | 'abort' | 'hang' = () => 'ok') {
+  const requests: TimerReq[] = []
+  await page.route(`${COACH_URL}/v1/timer**`, async (route) => {
+    const req = route.request()
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: TIMER_CORS })
+    const r: TimerReq = { method: req.method(), path: new URL(req.url()).pathname, authorization: await req.headerValue('authorization'), body: req.postDataJSON() }
+    requests.push(r)
+    const what = await reply(r)
+    if (what === 'abort') return route.abort('failed')
+    if (what === 'hang') return // nunca responde (o app desiste sozinho em 5 s)
+    const body = r.path.endsWith('/chave') ? { chavePublica: SERVER_KEY } : r.method === 'PUT' ? { estado: 'agendado', fimEm: r.body.fimEm } : { estado: 'cancelado' }
+    await route.fulfill({ status: 200, headers: TIMER_CORS, contentType: 'application/json', body: JSON.stringify(body) })
+  })
+  return requests
+}
