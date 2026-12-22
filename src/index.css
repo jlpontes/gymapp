@@ -63,6 +63,14 @@
   --color-info: #38bdf8;
   --color-info-fg: #7dd3fc;
 
+  /* NOVOS: mapa muscular (intensidade). heat-0 = não treinado; 1…5 = pouco → muito. Valores da paleta A (D2). */
+  --color-heat-0: #222623;
+  --color-heat-1: #405522;
+  --color-heat-2: #5c7b23;
+  --color-heat-3: #7aa21a;
+  --color-heat-4: #9fce22;
+  --color-heat-5: #d6f567;
+
   --radius-control: 0.75rem;
   --radius-card: 1rem;
   --radius-sheet: 1.5rem;

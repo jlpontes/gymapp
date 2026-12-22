@@ -9,6 +9,7 @@ import { injuryEvents, offLabel, returnStatus } from './retorno'
 import { BREAK_DAYS, entriesFor, progressState } from './signals'
 import { exercisePR, suggestContext, suggestLoad } from './suggest'
 import { TAG_LABEL } from './tags'
+import { roundHalf } from './volume'
 
 /**
  * "Fatos calculados pelo app" para o Coach (IA): as contas exatas que o GymApp já faz, em texto.
@@ -150,8 +151,9 @@ function generalLines(state: CoachFactsState, s: Session | undefined, now: numbe
   const c = consistency(state.sessions, state.settings.weeklyGoal, 28, now)
   out.push(`- Frequência (últimos ${c.days} dias): ${c.done} de ${c.planned} treinos planejados (${c.pct}%; meta ${state.settings.weeklyGoal} por semana)${c.pausedDays ? `, com ${c.pausedDays} dias de pausa` : ''}.`)
 
+  // contagem pela regra única de séries (countSets em src/domain/volume.ts), via setsPerMuscle
   const avg = muscleAverage(state.sessions, state.library, weekStart(now), 4)
-  const muscles = MUSCLES.filter((m) => avg.avg[m] > 0).map((m) => `${MUSCLE_LABEL[m]} ${num(Math.round(avg.avg[m] * 2) / 2)}`)
+  const muscles = MUSCLES.filter((m) => avg.avg[m] > 0).map((m) => `${MUSCLE_LABEL[m]} ${num(roundHalf(avg.avg[m]))}`)
   if (muscles.length) out.push(`- Séries válidas por semana, por músculo (média de ${avg.weeks} semana${avg.weeks === 1 ? '' : 's'} com treino; principal = 1, secundário = 0,5): ${muscles.join(' · ')}.`)
 
   const ci = s?.checkin
