@@ -51,7 +51,7 @@ export function RecordsPanel() {
       <ul className="divide-y divide-line">
         {shown.map((i) => (
           <li key={i.id}>
-            <button onClick={() => nav.openExercise(i.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-white/5">
+            <button onClick={() => nav.openExercise(i.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left active:bg-fg/5">
               <span className="min-w-0 flex-1">
                 <span className={`block truncate font-semibold ${i.archived ? 'text-muted' : ''}`}>
                   {i.name}
@@ -80,7 +80,7 @@ export function RecordsPanel() {
           <button
             aria-expanded={all}
             onClick={() => setAll((v) => !v)}
-            className="min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-white/5"
+            className="min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-fg/5"
           >
             {all ? 'Mostrar menos' : `Ver todos (${items.length})`}
           </button>
