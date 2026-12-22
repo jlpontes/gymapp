@@ -121,11 +121,44 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   (mais de 3 cm em poucos dias) e a boa notícia da recomposição. Só avisa: nada muda no treino.
 - **Fotos**: dá para escolher a **data** ao adicionar (foto antiga) e corrigir a data de uma foto depois. A data vai no
   backup completo (ZIP), como antes.
+- **Relatórios** (Progresso › Painel): botões **Semana, Mês, Ano e Ficha**. Cada relatório tem setas para ver períodos
+  antigos, recordes, semanas na meta, mais subiu/mais caiu, fichas e exercícios mais feitos, séries por músculo e peso
+  médio. A comparação é **justa**: o mês em andamento compara com o mesmo número de dias do mês anterior (1 a 22/12 ×
+  1 a 22/11); meses de tamanhos diferentes e fichas comparam **por semana**. Pausa de 14+ dias e lesão registrada são
+  ditas com clareza ("Pausa: 24 dias sem treinar… não é piora") e a queda aparece em cinza (▽), nunca em vermelho.
+  Uma queda sem pausa aparece em laranja (▼), de atenção.
+- **Relatório por ficha**: cada versão da ficha (mesociclo) com a duração, treinos por semana, recordes e o 1RM estimado
+  de cada exercício no começo × no fim, comparada com a ficha anterior.
+- **Ano**: treinos por mês (mês parado aparece como "pausa") e o melhor mês.
+- **Sequência de semanas na meta**: no Painel e no Hoje ("2 semanas seguidas na meta"), com a melhor sequência. A semana
+  em andamento não quebra a sequência; semana com lesão registrada (até a liberação) fica congelada. No calendário do
+  Histórico, cada semana ganha um ✓ quando bateu a meta.
+- **Destaque** do período (um só): o exercício com mais recordes, a maior sequência, o mês com mais treinos ou a volta
+  da pausa com todas as semanas na meta.
+- **Compartilhar imagem** do relatório: feita no próprio iPhone, abre a folha de compartilhar (Fotos, Mensagens…) ou baixa
+  o arquivo. Leva só números de treino: nunca fotos, notas, check-in ou lesões. Peso e cintura só se você ligar a opção.
+  **Copiar texto** continua para colar no Claude.
+- O cartão "Sua semana"/"Seu mês" do Hoje ganhou **Ver relatório completo**. A queda de treinos sem pausa passou de
+  vermelho para laranja (o vermelho é só para apagar e erro).
+- **Jornada nova** (Progresso › Jornada): "Sua história até aqui" (treinos, fichas, recordes, peso e cintura do começo
+  até hoje), **por mês ou por ficha**, e filtros **Tudo · Fotos e corpo · Recordes · Fichas · Pausas e lesões · Marcos**.
+  Cada mês mostra treinos, peso médio e cintura com a variação. Entram **pausas** (com o que aconteceu durante),
+  **liberação da lesão**, **medidas**, **fim de cada ficha** (treinos e recordes) e **marcos automáticos**: 10º, 25º,
+  50º, 100º treino…, 6 meses e cada ano de GymApp, "Primeira vez com 30 kg" (degraus: 5 kg halteres, 10 kg barra,
+  polia e máquina, 50 kg leg press) e "Voltou ao nível de antes" depois de uma pausa. Os recordes mostram os **4 que
+  mais importam** por mês (carga e multiarticulares primeiro); os outros ficam em "Ver todos". Nada disso é gravado:
+  é recalculado do histórico. Marcos e lesões que você escreve continuam iguais.
+- **Antes e depois a partir da Jornada**: as fotos do mês aparecem como miniaturas; um toque compara com a foto anterior
+  da mesma pose (ou a de 3 meses antes, ou a primeira), com peso (média de 7 dias), medidas, treinos e recordes entre
+  as duas datas.
 - **Mais análises do Coach** (com o Coach configurado; cada toque usa 1 das 20 análises do dia, e nada é chamado sozinho):
   - **Tela do exercício**: "Analisar este exercício com o Coach" (com 2 treinos ou mais) lê as últimas 12 sessões,
     o 1RM estimado, o recorde e a decisão do app para o próximo treino, e diz o que está travando e o que fazer.
-  - **Progresso › Semana passada / Mês passado**: "Analisar a semana (o mês) com o Coach" compara com o período anterior
-    e traz até 5 destaques. O "Copiar para o Claude" desses cartões agora copia o mesmo texto completo.
+  - **Progresso › Relatórios › Semana e Mês**: na folha do relatório de uma semana ou mês já fechado, a seção "Análise"
+    tem "Analisar com Claude" e "Analisar a semana (o mês) com o Coach", que compara com o período anterior e traz até
+    5 destaques. No período em andamento, a folha explica como abrir o anterior.
+  - **A última análise de cada lugar fica guardada**: ao voltar ao exercício, à mesma semana ou mês, ao Corpo ou ao treino
+    do Histórico, a resposta do Coach reaparece com a data, e ver de novo não gasta análise. Só "Analisar de novo…" chama o Coach.
   - **Progresso › Corpo**: cartão "Análise do corpo" com "Analisar com Claude" e "Analisar meu corpo com o Coach": peso,
     ritmo (o mesmo "no ritmo/devagar" do cartão Peso), medidas e gordura estimada. **As fotos nunca são enviadas**, nem a altura.
   - A resposta só aconselha: nada muda no app. Os erros são os mesmos de sempre (sem internet, token errado, limite do dia,

@@ -28,12 +28,16 @@ app Senhas.
 | Onde | Botão | Quando aparece | `tipo` no pedido |
 |---|---|---|---|
 | Tela do exercício (logo depois de "Próximo treino") | "Analisar este exercício com o Coach" | 2 treinos ou mais do exercício (aquecimento não conta) | `exercicio` |
-| Progresso › Painel › Semana passada / Mês passado | "Analisar a semana com o Coach" / "Analisar o mês com o Coach" | período com 1 treino ou mais | `periodo` |
+| Progresso › Painel › Relatórios › Semana / Mês (seção "Análise" da folha) | "Analisar a semana com o Coach" / "Analisar o mês com o Coach" | semana ou mês **já fechado** com 1 treino ou mais (no período em andamento, a folha explica como abrir o anterior: o Coach compara com o período anterior inteiro) | `periodo` |
 | Progresso › Corpo › Análise do corpo | "Analisar meu corpo com o Coach" | 3 pesagens ou mais nas últimas 4 semanas (senão, o cartão explica o que falta) | `corpo` |
 
-- Cada uma tem também o "Analisar com Claude" (copiar), com **o mesmo texto**. Nos cartões de semana e mês do Progresso,
-  o "Copiar para o Claude" que já existia passou a copiar esse texto completo. No cartão do Hoje continua o resumo curto
-  e não há Coach (para o Hoje não pesar).
+- Cada uma tem também o "Analisar com Claude" (copiar), com **o mesmo texto**. O "Copiar texto" da folha do relatório
+  continua copiando o relatório curto. No cartão do Hoje continua o resumo curto e não há Coach (para o Hoje não pesar).
+- **A última análise de cada lugar fica guardada** (pedido do dono em 22/12/2026): ao voltar ao exercício, à mesma semana
+  ou mês, ao Corpo ou ao treino do Histórico, a resposta reaparece com a data ("De 22/12 às 21:40") e **ver de novo não
+  gasta análise**; só "Analisar de novo…" chama o Coach. Fica só neste aparelho (`localStorage`, chave
+  `gymapp:coach-ultimas`, até 60 lugares, os mais antigos saem), fora do banco e do backup: é uma cópia de leitura e nunca
+  muda dados. Se a análise nova der erro, a guardada continua na tela. Código: `src/lib/coachSaved.ts`.
 - Embaixo do botão, em letra pequena: "Cada toque usa 1 das 20 análises do dia do Coach." Nada é chamado sozinho.
 - O texto é montado no toque, por funções puras de `src/domain/coachAnalyses.ts` (`exerciseCoachContext`,
   `periodCoachContext`, `bodyCoachContext`), no formato exato de `gymcoach/docs/CONTRATO-TIPOS.md`. Elas reaproveitam

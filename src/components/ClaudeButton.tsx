@@ -45,5 +45,5 @@ export function AnalysisButtons({ className = '', copy = true, ...coach }: Coach
 /** Análise de treino (resumo do treino e Histórico): o texto de sempre, sem `tipo`. */
 export function ClaudeButton({ focus, className = '' }: { focus?: Session; className?: string }) {
   const { state } = useStore()
-  return <AnalysisButtons className={className} build={(now) => coachContext(state, focus, now)} />
+  return <AnalysisButtons className={className} build={(now) => coachContext(state, focus, now)} saveKey={focus ? `treino:${focus.id}` : 'treino'} />
 }

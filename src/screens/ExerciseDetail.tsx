@@ -363,6 +363,7 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               label="Analisar este exercício com o Coach"
               reading="o histórico deste exercício"
               build={(t) => exerciseCoachContext(state, id, t)}
+              saveKey={`exercicio:${id}`}
             />
           )}
 

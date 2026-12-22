@@ -7,13 +7,13 @@ import { Card, Segmented } from '../components/ui'
 import { PageHeader } from '../components/PageHeader'
 import { Bars } from '../components/Bars'
 import { SignalChip } from '../components/SignalChip'
-import { ReportCard } from '../components/ReportCard'
+import { ReportsCard } from '../components/ReportSheet'
 import { Explain, InfoDot } from '../components/Explain'
 import { BodyPanel } from '../components/BodyPanel'
 import { TimelinePanel } from '../components/TimelinePanel'
 import { RecordsPanel } from '../components/RecordsPanel'
 import { MusclesCard } from '../components/MusclesCard'
-import { consistency, exerciseStatuses, inRange, monthlyReport, weeklyCounts, weeklyReport } from '../domain/analytics'
+import { consistency, exerciseStatuses, inRange, weeklyCounts } from '../domain/analytics'
 import { trainingBreaks } from '../domain/breaks'
 import { BREAK_DAYS, RETURN_WINDOW, STAGNATION_SESSIONS } from '../domain/signals'
 import { exerciseLogs } from '../domain/records'
@@ -57,8 +57,6 @@ function Panel({ onExercises }: { onExercises: () => void }) {
   const statuses = useMemo(() => exerciseStatuses(sessions, library, events), [sessions, library, events])
   const freq = useMemo(() => [30, 60, 90].map((d) => ({ d, ...consistency(sessions, goal, d, now) })), [sessions, goal, now])
   const lastBreak = useMemo(() => trainingBreaks(sessions, now, BREAK_DAYS).filter((b) => b.to !== now).at(-1), [sessions, now])
-  const week = useMemo(() => weeklyReport(sessions, library, now, events), [sessions, library, now, events])
-  const month = useMemo(() => monthlyReport(sessions, library, now, events), [sessions, library, now, events])
   const progressing = statuses.filter((s) => s.signal === 'load_up' || s.signal === 'reps_up')
   const stagnant = statuses.filter((s) => s.stagnant)
   const returning = statuses.filter((s) => s.returning && !s.stagnant)
@@ -213,8 +211,7 @@ function Panel({ onExercises }: { onExercises: () => void }) {
         </Card>
       )}
 
-      <ReportCard title="Semana passada" report={week} analyze />
-      <ReportCard title="Mês passado" report={month} analyze />
+      <ReportsCard />
       <DayInsightsCard />
     </div>
   )

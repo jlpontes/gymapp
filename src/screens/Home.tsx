@@ -5,6 +5,8 @@ import { useNav } from '../nav'
 import { PageHeader } from '../components/PageHeader'
 import { IconAnilha } from '../components/icons'
 import { ReportCard } from '../components/ReportCard'
+import { ReportSheet } from '../components/ReportSheet'
+import { periodOf, shiftPeriod, weekStreak, type CalendarKind } from '../domain/reports'
 import { QuickWeight } from '../components/BodyPanel'
 import { inRange, monthStart, monthlyReport, weekStart, weeklyReport } from '../domain/analytics'
 import { Button, Card } from '../components/ui'
@@ -41,6 +43,8 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   const week = useMemo(() => (showWeek ? weeklyReport(state.sessions, state.library, now, state.events) : null), [showWeek, state.sessions, state.library, now, state.events])
   const month = useMemo(() => (showMonth ? monthlyReport(state.sessions, state.library, now, state.events) : null), [showMonth, state.sessions, state.library, now, state.events])
   const dismiss = (key: string) => update((d) => { d.meta.dismissedReports = [...(d.meta.dismissedReports ?? []).slice(-20), key] })
+  const streak = useMemo(() => weekStreak(state.sessions, state.settings.weeklyGoal, now, state.events), [state.sessions, state.settings.weeklyGoal, now, state.events])
+  const [report, setReport] = useState<CalendarKind | null>(null)
 
   // Check-in "como estou hoje?" antes de começar. Sem histórico não há carga para ajustar: começa direto.
   const [pending, setPending] = useState<Workout | null>(null)
@@ -70,6 +74,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
         <PageHeader title={<span className="inline-flex items-center gap-2"><IconAnilha size={26} top="var(--color-accent)" className="shrink-0 text-fg" />GymApp</span>} settings />
         <p className="text-footnote text-muted">
           Esta semana: <b className={weekCount >= state.settings.weeklyGoal ? 'text-accent-fg' : 'text-fg'}>{weekCount}</b> de {state.settings.weeklyGoal} treinos
+          {streak.current >= 2 && <> · <b className="text-accent-fg">{streak.current} semanas seguidas</b> na meta</>}
         </p>
       </div>
 
@@ -97,8 +102,9 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
         <BackupReminder />
       </div>
 
-      {month && month.workouts > 0 && <ReportCard title="Seu mês" report={month} onDismiss={() => dismiss(monthKey)} />}
-      {!month?.workouts && week && week.workouts > 0 && <ReportCard title="Sua semana" report={week} onDismiss={() => dismiss(weekKey)} />}
+      {month && month.workouts > 0 && <ReportCard title="Seu mês" report={month} onDismiss={() => dismiss(monthKey)} onOpen={() => setReport('month')} />}
+      {!month?.workouts && week && week.workouts > 0 && <ReportCard title="Sua semana" report={week} onDismiss={() => dismiss(weekKey)} onOpen={() => setReport('week')} />}
+      {report && <ReportSheet initial={report} initialPeriod={shiftPeriod(periodOf(report, now), -1)} onClose={() => setReport(null)} />}
 
       <div className="space-y-2">
         <p className="text-footnote font-semibold text-muted">Ou escolha outro</p>

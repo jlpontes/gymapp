@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNow } from '../lib/useNow'
 import { useNav } from '../nav'
 import { PageHeader } from '../components/PageHeader'
@@ -13,11 +13,12 @@ import { finishedSessions, metGoal, setReps } from '../lib/progress'
 import { useVolume } from '../lib/useVolume'
 import { dateLabel, duration, num } from '../lib/format'
 import { TAG_LABEL } from '../domain/tags'
+import { weekStreak, type WeekMark } from '../domain/reports'
 
 const DAY = 86_400_000
 
 /** Calendário das últimas 12 semanas (colunas = semanas, linhas = seg…dom). */
-function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: string) => void }) {
+function Calendar({ sessions, onOpen, marks }: { sessions: Session[]; onOpen: (id: string) => void; marks: Map<number, WeekMark> }) {
   const today = new Date(useNow())
   today.setHours(0, 0, 0, 0)
   const start = weekStart(today.getTime()) - 11 * 7 * DAY
@@ -29,10 +30,13 @@ function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: stri
   }
   const weeks = Array.from({ length: 12 }, (_, w) => start + w * 7 * DAY)
   const count = sessions.filter((x) => x.startedAt >= start).length
+  const met = weeks.filter((w) => marks.get(w)?.state === 'met').length
+  // embaixo de cada semana: ✓ na meta, o número de treinos se não bateu, "–" pausa ou lesão (cor neutra)
+  const glyph = (m?: WeekMark) => (!m || m.state === 'current' ? '' : m.state === 'met' ? '✓' : m.state === 'paused' || m.state === 'injury' ? '–' : String(m.count))
   return (
     <Card className="!p-3">
       {/* Grade visual (toque rápido). O VoiceOver ouve o resumo; cada treino está na lista abaixo, com botão grande. */}
-      <p className="sr-only">Calendário das últimas 12 semanas: {count} treino{count === 1 ? '' : 's'}. A lista de treinos vem a seguir.</p>
+      <p className="sr-only">Calendário das últimas 12 semanas: {count} treino{count === 1 ? '' : 's'}, {met} semana{met === 1 ? '' : 's'} na meta. A lista de treinos vem a seguir.</p>
       <div className="flex gap-1" aria-hidden>
         <div className="flex flex-col gap-1 pt-5 text-[11px] leading-6 text-faint">
           {['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((d, i) => <span key={i} className="h-6">{i % 2 === 0 ? d : ''}</span>)}
@@ -59,6 +63,7 @@ function Calendar({ sessions, onOpen }: { sessions: Session[]; onOpen: (id: stri
                   />
                 )
               })}
+              <span className={`h-4 text-center text-[11px] font-bold leading-4 ${marks.get(w)?.state === 'met' ? 'text-accent-fg' : 'text-subtle'}`}>{glyph(marks.get(w))}</span>
             </div>
           )
         })}
@@ -109,6 +114,11 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
   const nav = useNav()
   const volume = useVolume()
   const sessions = finishedSessions(state.sessions)
+  const now = useNow()
+  const marks = useMemo(
+    () => new Map(weekStreak(state.sessions, state.settings.weeklyGoal, now, state.events).weeks.map((w) => [w.from, w])),
+    [state.sessions, state.settings.weeklyGoal, now, state.events],
+  )
   const open = sessions.find((s) => s.id === openId)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -126,7 +136,7 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
         </EmptyState>
       ) : (
         <>
-          <Calendar sessions={sessions} onOpen={(id) => onOpen(id)} />
+          <Calendar sessions={sessions} onOpen={(id) => onOpen(id)} marks={marks} />
           <ClaudeButton />
         </>
       )}

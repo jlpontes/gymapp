@@ -444,7 +444,7 @@ function BodyCoachCard() {
         Peso, medidas e gordura estimada comparados com o seu treino. As fotos nunca são enviadas.
       </p>
       {ready ? (
-        <AnalysisButtons kind="corpo" label="Analisar meu corpo com o Coach" reading="seu peso e suas medidas" build={(t) => bodyCoachContext(state, t)} />
+        <AnalysisButtons kind="corpo" label="Analisar meu corpo com o Coach" reading="seu peso e suas medidas" build={(t) => bodyCoachContext(state, t)} saveKey="corpo" />
       ) : (
         <p className="text-footnote text-muted">Registre o peso pelo menos 3 vezes em 4 semanas para analisar.</p>
       )}

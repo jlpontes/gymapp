@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { useStore } from '../store'
 import { CoachError, gymcoachProvider, type CoachAction, type CoachAnalysis } from '../lib/coach'
 import { useCoachConfig } from '../lib/useCoachConfig'
+import { loadSaved, savedWhen, storeSaved } from '../lib/coachSaved'
 import type { CoachKind } from '../domain/coachAnalyses'
 import { Badge, Button } from './ui'
 
@@ -19,7 +20,8 @@ const LIST: Record<CoachKind, { label: string; heading?: string } | null> = {
   corpo: null,
 }
 
-type Status = { kind: 'idle' } | { kind: 'loading' } | { kind: 'done'; analysis: CoachAnalysis } | { kind: 'error'; message: string }
+type Done = { analysis: CoachAnalysis; at: number }
+type Status = { kind: 'idle' } | { kind: 'loading' } | ({ kind: 'done' } & Done) | { kind: 'error'; message: string }
 
 export interface CoachButtonProps {
   /** Qual análise (sem = treino, o pedido de sempre) */
@@ -30,6 +32,8 @@ export interface CoachButtonProps {
   label?: string
   /** O que o Coach está lendo, no "carregando" (padrão: "seus treinos") */
   reading?: string
+  /** Onde guardar a última análise deste lugar (ex.: "corpo", "exercicio:<id>"); reabre sem gastar a cota. */
+  saveKey?: string
 }
 
 /**
@@ -37,10 +41,20 @@ export interface CoachButtonProps {
  * e mostra a resposta. Só aparece se o Coach estiver configurado em Ajustes e nunca durante o treino.
  * Só chama a API quando você toca. A resposta só aconselha: nada no app muda (carga, sugestão e recorde ficam como estão).
  */
-export function CoachButton({ kind = 'treino', build, label = 'Analisar com o Coach', reading = 'seus treinos' }: CoachButtonProps) {
+export function CoachButton(props: CoachButtonProps) {
+  // lugar novo (outro exercício, outro período) = começa do zero, com a análise guardada daquele lugar
+  return <CoachButtonFor key={props.saveKey ?? ''} {...props} />
+}
+
+function CoachButtonFor({ kind = 'treino', build, label = 'Analisar com o Coach', reading = 'seus treinos', saveKey }: CoachButtonProps) {
   const { state } = useStore()
   const config = useCoachConfig()
-  const [status, setStatus] = useState<Status>({ kind: 'idle' })
+  const [status, setStatus] = useState<Status>(() => {
+    const saved = saveKey ? loadSaved(saveKey) : null
+    return saved ? { kind: 'done', ...saved } : { kind: 'idle' }
+  })
+  // a última resposta boa continua na tela se a nova der erro
+  const [last, setLast] = useState<Done | null>(() => (status.kind === 'done' ? status : null))
   const titleId = useId()
 
   if (!config || state.active) return null
@@ -54,7 +68,10 @@ export function CoachButton({ kind = 'treino', build, label = 'Analisar com o Co
     setStatus({ kind: 'loading' })
     try {
       const analysis = await gymcoachProvider(config).analyze(context, kind)
-      setStatus({ kind: 'done', analysis })
+      const done = { analysis, at: Date.now() }
+      if (saveKey) storeSaved(saveKey, done)
+      setLast(done)
+      setStatus({ kind: 'done', ...done })
     } catch (e) {
       setStatus({ kind: 'error', message: e instanceof CoachError ? e.message : 'Algo deu errado ao falar com o Coach. Tente de novo.' })
     }
@@ -62,19 +79,20 @@ export function CoachButton({ kind = 'treino', build, label = 'Analisar com o Co
 
   const loading = status.kind === 'loading'
   const list = LIST[kind]
-  const items = status.kind === 'done' && list ? status.analysis.exercicios : []
+  const shown = status.kind === 'done' ? status : status.kind === 'error' ? last : null
+  const items = shown && list ? shown.analysis.exercicios : []
   const again = label.replace(/^Analisar/, 'Analisar de novo')
   return (
     <div className="space-y-2">
       <Button className="w-full" onClick={run} disabled={loading} aria-busy={loading}>
-        {loading ? 'Analisando…' : status.kind === 'done' ? again : label}
+        {loading ? 'Analisando…' : shown ? again : label}
       </Button>
 
       <div role="status" aria-live="polite">
         {loading ? (
           <p className="text-center text-footnote text-muted">O Coach está lendo {reading}. Pode levar até 30 segundos.</p>
         ) : (
-          status.kind !== 'done' && <p className="text-center text-caption text-subtle">Cada toque usa 1 das 20 análises do dia do Coach.</p>
+          <p className="text-center text-caption text-subtle">Cada toque usa 1 das 20 análises do dia do Coach.</p>
         )}
       </div>
 
@@ -84,10 +102,15 @@ export function CoachButton({ kind = 'treino', build, label = 'Analisar com o Co
         </p>
       )}
 
-      {status.kind === 'done' && (
+      {shown && !loading && (
         <section aria-labelledby={titleId} className="space-y-3 rounded-card bg-surface p-4 ring-1 ring-info/40">
-          <h3 id={titleId} className="font-bold">Análise do Coach</h3>
-          <p className="text-footnote text-soft">{status.analysis.resumo}</p>
+          <div>
+            <h3 id={titleId} className="font-bold">Análise do Coach</h3>
+            <p className="text-caption text-subtle">
+              De {savedWhen(shown.at)}.{saveKey && ' Fica guardada neste iPhone: ver de novo não gasta análise.'}
+            </p>
+          </div>
+          <p className="text-footnote text-soft">{shown.analysis.resumo}</p>
 
           {list && items.length > 0 && (
             <div className="space-y-1">
@@ -112,11 +135,11 @@ export function CoachButton({ kind = 'treino', build, label = 'Analisar com o Co
             </div>
           )}
 
-          {status.analysis.alertas.length > 0 && (
+          {shown.analysis.alertas.length > 0 && (
             <div className="rounded-control bg-warning/10 p-3 ring-1 ring-warning/35">
               <h4 className="text-footnote font-bold text-warning-fg">Alertas</h4>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-footnote text-soft">
-                {status.analysis.alertas.map((t, i) => <li key={i}>{t}</li>)}
+                {shown.analysis.alertas.map((t, i) => <li key={i}>{t}</li>)}
               </ul>
             </div>
           )}

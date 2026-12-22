@@ -348,6 +348,108 @@ for (const scale of [null, '1.3']) {
   })
 }
 
+/** Relatórios e Jornada (0.5): folha do relatório (mês com pausa, ano, ficha, prévia da imagem), filtros e por ficha. Também a 130%. */
+for (const scale of [null, '1.3']) {
+  test(`Relatórios e Jornada${scale ? ' com texto em 130%' : ''}: passam na revisão`, async ({ page }) => {
+    test.setTimeout(90_000)
+    if (scale) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await page.clock.install({ time: new Date('2026-12-15T09:00:00-03:00') })
+    await page.clock.resume()
+    await openApp(page)
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    await page.locator('input[type=file]').setInputFiles(new URL('./amostra/amostra-12-semanas.json', import.meta.url).pathname)
+    await page.getByRole('button', { name: 'Substituir tudo pelo arquivo' }).click()
+    await expect(page.getByText('Backup restaurado.')).toBeVisible()
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    await audit(page, 'Hoje · sequência e "Sua semana"')
+    await fitsWidth(page, 'Hoje · sequência e "Sua semana"')
+    await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+    await audit(page, 'Progresso · Relatórios')
+    await fitsWidth(page, 'Progresso · Relatórios')
+    await page.getByRole('group', { name: 'Abrir relatório' }).getByRole('button', { name: 'Mês' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Relatório' })
+    await sheet.getByRole('button', { name: 'Mês anterior' }).click()
+    await expect(sheet.getByText('Novembro de 2026', { exact: true })).toBeVisible()
+    await audit(page, 'Relatório · novembro com pausa')
+    await fitsWidth(page, 'Relatório · novembro com pausa')
+    await sheet.getByRole('button', { name: 'Compartilhar imagem' }).click()
+    await expect(sheet.getByRole('img', { name: /^Prévia da imagem/ })).toBeVisible({ timeout: 15_000 })
+    await audit(page, 'Relatório · prévia da imagem')
+    await fitsWidth(page, 'Relatório · prévia da imagem')
+    for (const kind of ['Ano', 'Ficha', 'Semana']) {
+      await sheet.getByRole('button', { name: kind, exact: true }).click()
+      await audit(page, `Relatório · ${kind}`)
+      await fitsWidth(page, `Relatório · ${kind}`)
+    }
+    await sheet.getByRole('button', { name: 'Fechar' }).click()
+    await page.getByRole('button', { name: 'Jornada', exact: true }).click()
+    await audit(page, 'Jornada · por mês')
+    await fitsWidth(page, 'Jornada · por mês')
+    await page.getByRole('button', { name: 'Pausas e lesões' }).click()
+    await audit(page, 'Jornada · pausas e lesões')
+    await page.getByRole('button', { name: 'Tudo', exact: true }).click()
+    await page.getByRole('button', { name: 'Por ficha' }).click()
+    await audit(page, 'Jornada · por ficha')
+    await fitsWidth(page, 'Jornada · por ficha')
+    await page.getByRole('button', { name: 'Histórico', exact: true }).click()
+    await audit(page, 'Histórico · semanas na meta')
+
+    // antes e depois a partir da Jornada: duas fotos de frente (28/09 e 07/12), gravadas direto no banco de fotos.
+    // A sessão anônima do WebKit do Playwright não guarda Blob no IndexedDB (o app instalado no iPhone guarda):
+    // nela esta parte fica de fora, como em e2e/dados.e2e.ts.
+    const blobsOk = await page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const req = indexedDB.open('teste-blob')
+          req.onupgradeneeded = () => req.result.createObjectStore('x')
+          req.onerror = () => resolve(false)
+          req.onsuccess = () => {
+            const tx = req.result.transaction('x', 'readwrite')
+            tx.objectStore('x').put(new Blob(['ok'], { type: 'text/plain' }), 'k')
+            tx.oncomplete = () => { req.result.close(); resolve(true) }
+            tx.onerror = () => { req.result.close(); resolve(false) }
+            tx.onabort = () => { req.result.close(); resolve(false) }
+          }
+        }),
+    )
+    if (!blobsOk) return
+    await page.evaluate(async () => {
+      const jpeg = async (color: string) => {
+        const c = document.createElement('canvas')
+        c.width = 30
+        c.height = 40
+        const ctx = c.getContext('2d')!
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 30, 40)
+        return new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg'))
+      }
+      const rows = [
+        { id: 'f1', date: new Date(2026, 8, 28, 10).getTime(), pose: 'front', blob: await jpeg('#556'), w: 30, h: 40 },
+        { id: 'f2', date: new Date(2026, 11, 7, 10).getTime(), pose: 'front', blob: await jpeg('#665'), w: 30, h: 40 },
+      ]
+      await new Promise<void>((resolve, reject) => {
+        const req = indexedDB.open('gymapp')
+        req.onerror = () => reject(req.error)
+        req.onsuccess = () => {
+          const tx = req.result.transaction('photos', 'readwrite')
+          for (const r of rows) tx.objectStore('photos').put(r)
+          tx.oncomplete = () => { req.result.close(); resolve() }
+          tx.onerror = (e) => reject((e.target as IDBRequest).error ?? tx.error)
+        }
+      })
+    })
+    await page.reload()
+    await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+    await page.getByRole('button', { name: 'Jornada', exact: true }).click()
+    await page.getByRole('button', { name: 'Comparar foto de frente de 07/12 com uma anterior' }).click()
+    const cmp = page.getByRole('dialog', { name: 'Antes e depois' })
+    await expect(cmp.getByRole('img', { name: 'Antes: frente, 28/09' })).toBeVisible()
+    await expect(cmp.getByRole('row', { name: /^Data 28\/09 07\/12 70 dias$/ })).toBeVisible()
+    await audit(page, 'Jornada · antes e depois')
+    await fitsWidth(page, 'Jornada · antes e depois')
+  })
+}
+
 /** Análises novas do Coach (exercício, semana/mês, corpo): botões, carregando e resposta. Também com texto em 130%. */
 for (const scale of [null, '1.3']) {
   test(`Análises do Coach${scale ? ' com texto em 130%' : ''}: exercício, semana e corpo passam na revisão`, async ({ page }) => {
@@ -391,10 +493,14 @@ for (const scale of [null, '1.3']) {
     await page.getByRole('button', { name: 'Voltar' }).click()
     await page.getByRole('button', { name: 'Painel', exact: true }).click()
     reply = { body: COACH_ANALYSIS }
-    await page.getByRole('button', { name: 'Analisar a semana com o Coach' }).click()
-    await expect(page.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
-    await audit(page, 'Painel · análise da semana')
-    if (scale) await fitsWidth(page, 'Painel · análise da semana')
+    await page.getByRole('group', { name: 'Abrir relatório' }).getByRole('button', { name: 'Semana' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Relatório' })
+    if (await sheet.getByText('A semana ainda não acabou.', { exact: false }).isVisible()) await sheet.getByRole('button', { name: 'Semana anterior' }).click()
+    await sheet.getByRole('button', { name: 'Analisar a semana com o Coach' }).click()
+    await expect(sheet.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
+    await audit(page, 'Relatório · análise da semana')
+    if (scale) await fitsWidth(page, 'Relatório · análise da semana')
+    await sheet.getByRole('button', { name: 'Fechar' }).click()
 
     // corpo: sem lista de exercícios
     await page.getByRole('button', { name: 'Corpo', exact: true }).click()

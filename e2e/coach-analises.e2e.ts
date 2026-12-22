@@ -94,29 +94,54 @@ test('exercício, semana, mês e corpo: cada botão manda o seu tipo, o mesmo te
   expect((await copied(page)).at(-1)).toBe(requests[0]!.body.contexto)
   await expect(page.getByRole('button', { name: 'Analisar de novo este exercício com o Coach' })).toBeVisible()
 
-  // Painel: semana e mês passados
+  // Relatórios (Painel): semana e mês já fechados, na folha do relatório
   await page.getByRole('button', { name: 'Voltar' }).click()
   await page.getByRole('button', { name: 'Painel', exact: true }).click()
   next = ANSWER.periodo
-  const weekBtn = page.getByRole('button', { name: 'Analisar a semana com o Coach' })
+  await page.getByRole('group', { name: 'Abrir relatório' }).getByRole('button', { name: 'Semana' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Relatório' })
+  if (await sheet.getByText('A semana ainda não acabou.', { exact: false }).isVisible()) await sheet.getByRole('button', { name: 'Semana anterior' }).click()
+  await expect(sheet.getByText(/^Semana de 07\/12/)).toBeVisible()
+  const weekBtn = sheet.getByRole('button', { name: 'Analisar a semana com o Coach' })
   await weekBtn.scrollIntoViewIfNeeded()
   await weekBtn.click()
   await expect.poll(() => requests.length).toBe(2)
   expect(requests[1]!.body.tipo).toBe('periodo')
   expect(requests[1]!.body.contexto).toContain('\n- Período: semana de 07/12 a 13/12/2026; comparada com a semana de 30/11 a 06/12.\n')
-  result = page.getByRole('region', { name: 'Análise do Coach' })
+  result = sheet.getByRole('region', { name: 'Análise do Coach' })
   await expect(result).toContainText(ANSWER.periodo.resumo)
   await expect(result.getByRole('heading', { name: 'Destaques' })).toBeVisible()
   await expect(result.getByRole('list', { name: 'Destaques do período' }).getByRole('listitem')).toHaveCount(2)
   await expect(result).toContainText(ANSWER.periodo.alertas[0]!)
-  // "Copiar para o Claude" do mesmo cartão copia o mesmo texto
-  await page.getByRole('button', { name: '✳ Copiar para o Claude' }).first().click()
+  // "Analisar com Claude" da mesma folha copia o mesmo texto
+  await sheet.getByRole('button', { name: '✳ Analisar com Claude' }).click()
   expect((await copied(page)).at(-1)).toBe(requests[1]!.body.contexto)
 
-  await page.getByRole('button', { name: 'Analisar o mês com o Coach' }).click()
+  // mês em andamento: explica e não oferece; o mês anterior, sim
+  await sheet.getByRole('button', { name: 'Mês', exact: true }).click()
+  await expect(sheet.getByText('O mês ainda não acabou.', { exact: false })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: /com o Coach/ })).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Mês anterior' }).click()
+  await sheet.getByRole('button', { name: 'Analisar o mês com o Coach' }).click()
   await expect.poll(() => requests.length).toBe(3)
   expect(requests[2]!.body.tipo).toBe('periodo')
   expect(requests[2]!.body.contexto).toContain('- Período: mês de novembro de 2026 (01/11 a 30/11); comparado com outubro de 2026 (01/10 a 31/10).')
+  await expect(sheet.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
+
+  // a última análise fica guardada: fechar e abrir de novo mostra a mesma, sem chamar o Coach
+  await sheet.getByRole('button', { name: 'Fechar' }).click()
+  await page.getByRole('group', { name: 'Abrir relatório' }).getByRole('button', { name: 'Semana' }).click()
+  if (await sheet.getByText('A semana ainda não acabou.', { exact: false }).isVisible()) await sheet.getByRole('button', { name: 'Semana anterior' }).click()
+  await expect(sheet.getByRole('region', { name: 'Análise do Coach' })).toContainText(ANSWER.periodo.resumo)
+  await expect(sheet.getByText('ver de novo não gasta análise', { exact: false })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Analisar de novo a semana com o Coach' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Fechar' }).click()
+  await page.reload()
+  await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+  await openExercise(page, /^Supino Inclinado com Halteres/)
+  await expect(page.getByRole('region', { name: 'Análise do Coach' })).toContainText(ANSWER.exercicio.resumo)
+  await page.getByRole('button', { name: 'Voltar' }).click()
+  expect(requests).toHaveLength(3)
 
   // Corpo
   await page.getByRole('button', { name: 'Corpo', exact: true }).click()
