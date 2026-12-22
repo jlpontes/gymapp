@@ -6,6 +6,8 @@ import { PageHeader } from '../components/PageHeader'
 import { useNav } from '../nav'
 import { buildLibrary } from '../domain/library'
 import { initialState } from '../lib/storage'
+import { archiveCurrent, sameWorkouts } from '../domain/routine'
+import { APP_VERSION } from '../lib/version'
 import { BackupCard, SnapshotsCard } from '../components/BackupCard'
 import { CoachSetting } from '../components/CoachSetting'
 import { SoundModeSetting } from '../components/SoundModeSetting'
@@ -28,6 +30,27 @@ export function Settings() {
   const nav = useNav()
   const s = state.settings
   const [confirmReset, setConfirmReset] = useState(false)
+  const [resetDone, setResetDone] = useState<string | null>(null)
+
+  /** Volta às fichas de fábrica, guardando antes as atuais em Versões (como "Nova versão da ficha"). */
+  const restoreOriginal = async () => {
+    const original = initialState().workouts
+    if (sameWorkouts(state.workouts, original)) setResetDone('As fichas já eram as originais: nada mudou.')
+    else {
+      await checkpoint('Antes de restaurar as fichas')
+      const now = Date.now()
+      const archived = archiveCurrent(state, now)
+      update((d) => {
+        d.routines.push(archived)
+        d.workouts = original
+        d.library = buildLibrary(d.workouts, d.sessions, d.library)
+        d.meta.routineName = 'Ficha original'
+        d.meta.routineStartedAt = now
+      })
+      setResetDone('Fichas restauradas. As anteriores foram guardadas em Rotina › Versões.')
+    }
+    setConfirmReset(false)
+  }
 
   const setS = (patch: Partial<typeof s>) => update((d) => { d.settings = { ...d.settings, ...patch } })
 
@@ -112,16 +135,19 @@ export function Settings() {
 
       <Card className="space-y-3">
         <h2 className="font-bold">Restaurar ficha original</h2>
-        <p className="text-footnote text-muted">Volta os treinos A, B e C ao padrão. O histórico é mantido.</p>
+        <p className="text-footnote text-muted">
+          Volta os treinos A, B e C ao padrão. As fichas atuais ficam guardadas em Rotina › Versões. O histórico é mantido.
+        </p>
         {!confirmReset ? (
-          <Button className="w-full" onClick={() => setConfirmReset(true)}>Restaurar fichas</Button>
+          <Button className="w-full" onClick={() => { setResetDone(null); setConfirmReset(true) }}>Restaurar fichas</Button>
         ) : (
-          <Button variant="danger" className="w-full" onClick={async () => { await checkpoint('Antes de restaurar as fichas'); update((d) => { d.workouts = initialState().workouts; d.library = buildLibrary(d.workouts, d.sessions, d.library) }); setConfirmReset(false) }}>
+          <Button variant="danger" className="w-full" onClick={() => void restoreOriginal()}>
             Confirmar
           </Button>
         )}
+        {resetDone && <p role="status" className="text-footnote text-accent-fg">{resetDone}</p>}
       </Card>
-      <p className="text-center text-caption text-faint">GymApp v4 · dados só neste aparelho</p>
+      <p className="text-center text-caption text-faint">GymApp v{APP_VERSION} · dados só neste aparelho</p>
     </div>
   )
 }

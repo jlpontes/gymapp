@@ -9,6 +9,18 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 Formato dos dados: continua **3** (só campos opcionais novos).
 
+- **Treinos por semana** (Progresso): as barras voltam a aparecer na cor do app. Elas saíam pretas por um erro de cor.
+- **Lixeira do exercício na ficha** (Rotina › Fichas): o primeiro toque só mostra "Remover?" (some sozinho em 4 segundos);
+  o segundo toque remove. Antes um toque sem querer já apagava o exercício da ficha. Antes de remover, o app guarda
+  uma cópia interna (Ajustes › Cópias automáticas).
+- **Excluir este treino** (ficha): agora também guarda uma cópia interna antes, para dar para desfazer.
+- **Restaurar ficha original** (Ajustes): as fichas que você usava não se perdem mais. Elas ficam guardadas em
+  Rotina › Versões (como em "Nova versão da ficha") e a versão nova se chama "Ficha original". Se as fichas já eram
+  as originais, nada muda.
+- Rodapé de Ajustes mostra a versão certa do app (ex.: "GymApp v0.4.2"), em vez de "GymApp v4".
+- Com **Reduzir movimento** ligado no iPhone, o treino pula para o próximo exercício sem a rolagem animada.
+- O texto que vai para o Coach e para o "Analisar com Claude" agora diz que o RIR é anotado depois da **última série**
+  (antes dizia "série mais pesada", que nem sempre é a mesma).
 - **Peso de hoje em 1 a 3 toques**: o campo mostra a última pesagem e os botões **−0,1** e **+0,1** partem dela.
   Um número longe da tendência (ex.: 8,2 no lugar de 82) pede **"Confere?"** antes de salvar; fora de 20–400 kg não salva.
 - **"Colar do Saúde"** não confunde mais a data ("20/12") com o peso.

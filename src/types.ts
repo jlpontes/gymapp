@@ -90,7 +90,7 @@ export interface ExerciseLog {
   def: Exercise
   /** Myo-Reps: sets[0] = ativação, demais = mini-séries */
   sets: SetLog[]
-  /** RIR da série mais pesada / última série válida */
+  /** RIR anotado uma vez, depois da última série do exercício (decisão do dono: não é por série) */
   rir: number | null
   myoEnded?: boolean
   /** Sessão anterior bateu a meta: carga sugerida (só aplicada se você tocar) */

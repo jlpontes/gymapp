@@ -49,6 +49,10 @@ describe('backups antigos sempre importam', () => {
     }
   })
 
+  it('pelo menos um backup de exemplo tem registros do corpo (para o teste abaixo valer)', () => {
+    expect(files.some((f) => (JSON.parse(f.raw).body ?? []).length > 0)).toBe(true)
+  })
+
   it('os backups de exemplo nunca foram editados', async () => {
     expect(files.map((f) => f.name).sort()).toEqual(Object.keys(CONGELADOS).sort())
     for (const f of files) expect(await sha256(f.raw), f.name).toBe(CONGELADOS[f.name])
@@ -71,11 +75,14 @@ describe('backups antigos sempre importam', () => {
       for (const s of state.sessions) for (const b of s.blocks) for (const e of b.exercises) expect(lib.has(e.exerciseId)).toBe(true)
       // campo antigo "bumped" vira "suggestApplied"
       expect(JSON.stringify(state)).not.toContain('"bumped"')
+      // registros do corpo (peso, cintura...) voltam iguais; formatos sem corpo viram lista vazia
+      expect(state.body).toEqual(original.body ?? [])
     })
 
     it('mesclar num iPhone novo traz todos os treinos', () => {
       const merged = mergeStates(initialState(), migrateData(JSON.parse(raw)))
       expect(merged.sessions.map((s) => s.id)).toEqual(original.sessions.map((s: Session) => s.id))
+      expect(merged.body).toEqual(original.body ?? [])
     })
 
     it('vindo do armazenamento antigo, abre, grava e reabre igual', async () => {
@@ -88,6 +95,7 @@ describe('backups antigos sempre importam', () => {
       if (!again.ok) throw new Error(again.error)
       expect(again.state.sessions.map(essence).sort((a, b) => a.startedAt - b.startedAt)).toEqual(original.sessions.map(essence))
       expect(again.state.active?.id).toBe(original.active.id)
+      expect(again.state.body).toEqual(original.body ?? [])
     })
   })
 })
