@@ -125,7 +125,7 @@ function workSets(log: ExerciseLog): WorkSet[] {
 }
 
 /** Volume do exercício no treino (mesma regra do volume do treino: Cluster conta os miniblocos marcados). */
-function logVolume(log: ExerciseLog): number {
+export function logVolume(log: ExerciseLog): number {
   if (log.def.type === 'isometric') return 0
   let v = 0
   for (const x of log.sets) if ((x.done || log.def.type === 'cluster') && x.load) v += x.load * setReps(x, log.def)
