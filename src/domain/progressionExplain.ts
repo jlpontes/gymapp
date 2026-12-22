@@ -115,7 +115,7 @@ function gapPhrases(items: GapItem[]): string[] {
   for (const unit of ['série', 'mini'] as const) {
     const nd = items.filter((i) => i.kind === 'notDone' && i.unit === unit) as Extract<GapItem, { kind: 'notDone' }>[]
     if (nd.length === 1) out.push(itemText(nd[0]))
-    else if (nd.length > 1) out.push(`${nd.map((i) => `a ${ordF(i.n)}`).join(', ').replace(/, (a [^,]+)$/, ' e $1')} ${unit} não foram feitas`)
+    else if (nd.length > 1) out.push(`${nd.map((i) => `a ${ordF(i.n)}`).join(', ').replace(/, (a [^,]+)$/, ' e $1')} ${unit}s não foram feitas`)
   }
   for (const it of items) if (it.kind !== 'reps' && !(it.kind === 'notDone' && it.unit !== 'ativação')) out.push(itemText(it))
   return out
@@ -230,7 +230,11 @@ function explainBuilt(def: Exercise, log: ExerciseLog, prev: ExerciseLog | null)
     return { ...base, kind: 'same', load, gap, why: 'Meta batida, mas o exercício está sem incremento de carga na ficha.', short: 'sem incremento na ficha' }
   const text = gapText(gap)
   const onlyRir = gap.items.length === 1 && gap.items[0].kind === 'rir' && gap.items[0].got == null
-  return { ...base, kind: 'same', load, gap, why: onlyRir ? 'Faltou anotar o RIR: sem ele o Cluster não sobe.' : sentence(`${text} para subir`), short: text }
+  // "Faltou 1 rep na 3ª série para subir." quando é só falta de reps; senão "Não sobe: …"
+  const why = onlyRir ? 'Faltou anotar o RIR: sem ele o Cluster não sobe.'
+    : /^falt/.test(text) && !/[;(]/.test(text) ? sentence(`${text} para subir`)
+    : sentence(`Não sobe: ${text}`)
+  return { ...base, kind: 'same', load, gap, why, short: text }
 }
 
 /**

@@ -120,7 +120,7 @@ describe('goalGap: o que faltou para a meta (mesma regra de metGoal)', () => {
     })
     expect(gapText(goalGap(myo(13, [4, 4, 4, 4])))).toBe('ativação com 13 de 15 reps')
     expect(gapText(goalGap(myo(15, [4, 4, 4, 3])))).toBe('4ª mini com 3 de 4 reps')
-    expect(gapText(goalGap(myo(15, [4, 4, null, null])))).toBe('a 3ª e a 4ª mini não foram feitas')
+    expect(gapText(goalGap(myo(15, [4, 4, null, null])))).toBe('a 3ª e a 4ª minis não foram feitas')
     expect(goalGap(myo(15, [4, 4, 4, 4])).met).toBe(true)
   })
 
@@ -179,6 +179,17 @@ describe('nextLoad: o que o app vai sugerir na próxima vez, com o porquê', () 
     expect(n.why).toBe('Faltou 1 rep na 3ª série para subir.')
     expect(n.short).toBe('faltou 1 rep na 3ª série')
     expect(nextLabel(n)).toEqual({ symbol: '=', spoken: 'repete', text: '24 kg' })
+  })
+
+  it('série não feita ou RIR esquecido: "Não sobe: …" com o motivo', () => {
+    const at = (log: ExerciseLog) => nextLoad(log.def, ctxOf([sessionOf(T0, log)], T0 + 2 * DAY))
+    expect(at(trad(SUPINO, 24, [8, null, null])).why).toBe('Não sobe: a 2ª e a 3ª séries não foram feitas.')
+    const cluster = (rir: number | null): ExerciseLog => ({
+      exerciseId: DESENV.id, def: DESENV, rir,
+      sets: emptySets(DESENV).map((s) => ({ ...s, load: 20, done: true, blocks: [true, true, true] })),
+    })
+    expect(at(cluster(null)).why).toBe('Faltou anotar o RIR: sem ele o Cluster não sobe.')
+    expect(at(cluster(0)).why).toBe('Não sobe: RIR 0 (precisa de 1 ou mais).')
   })
 
   it('meta batida mas exercício sem incremento: diz por que não sobe', () => {

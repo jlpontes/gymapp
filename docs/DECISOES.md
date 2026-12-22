@@ -104,6 +104,7 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | ★ só no resumo do fim do treino, na tela do exercício e na lista de recordes; nada novo durante a série (padrão de 21/12/2026) | O treino não pode ser interrompido; a comemoração é discreta (sem som, sem animação nova) |
 | Volume do exercício e duração da isometria aparecem só na tela do exercício, sem ★ (padrão de 21/12/2026) | Volume sobe só por fazer mais séries; comemorar incentivaria volume inútil |
 | Recorde nunca é guardado à parte: sai sempre do histórico (padrão de 21/12/2026) | Um recorde guardado poderia divergir do histórico. Só muda se você corrigir ou apagar o treino em que ele foi batido |
+| Explicação da progressão (padrão de 21/12/2026): prévia das cargas no Hoje e "Próxima vez" no resumo do treino, com o porquê ("bateu 3×8", "faltou 1 rep na 3ª série", "volta de pausa"). Nenhuma regra nova (semana leve, autorregulação por RIR etc. ficam para o dono decidir) | Explicar sem mudar a decisão: o texto sai do mesmo `buildLog` do treino e um teste trava as cargas do motor nas 12 semanas de exemplo (`src/domain/progressionExplain.ts`) |
 
 ## Volume por músculo (21/12/2026, versão 0.5)
 

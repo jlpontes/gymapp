@@ -66,6 +66,12 @@ Formato dos dados: continua **3** (só campos opcionais novos).
   sobre a faixa de 10 a 20 séries, quais exercícios dão o volume (toque abre o exercício), quantos dias por semana
   e o último treino.
 - Uma regra só para contar séries em todo o app (painel, relatórios e Coach). Os números de antes não mudam.
+- **Próximo treino com as cargas** (Hoje): cada exercício mostra com quanto vai começar e por quê, por exemplo
+  "▲ 26 kg · bateu 3×8", "= 24 kg · faltou 1 rep na 3ª série" ou "▲ 22 kg · volta de pausa", e uma linha de resumo
+  ("3 sobem · 1 repete"). É só uma prévia: no treino a sugestão continua num botão que só vale com o seu toque.
+- **"Próxima vez" no resumo do treino**: embaixo de cada exercício, o que o app vai sugerir no próximo treino e o
+  porquê ("Bateu 3×8 com 24 kg.", "Faltou 1 rep na 3ª série para subir.", "Faltou anotar o RIR: sem ele o Cluster não
+  sobe."). As regras de progressão **não mudaram**: o texto sai da mesma conta que monta o treino.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 
