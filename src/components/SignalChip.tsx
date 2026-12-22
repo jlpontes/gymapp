@@ -4,9 +4,9 @@ import { SIGNAL_LABEL } from '../domain/signals'
 const TONE: Record<Signal, string> = {
   load_up: 'bg-accent/15 text-accent-fg ring-accent/40',
   reps_up: 'bg-accent/10 text-accent-fg ring-accent/30',
-  same: 'bg-white/5 text-soft ring-line-strong',
+  same: 'bg-fg/5 text-soft ring-line-strong',
   down: 'bg-danger-press/10 text-danger-fg ring-danger/30',
-  first: 'bg-white/5 text-muted ring-line-strong',
+  first: 'bg-fg/5 text-muted ring-line-strong',
 }
 
 /**

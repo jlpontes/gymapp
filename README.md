@@ -9,7 +9,9 @@ Tradicional, Cluster Set, Supersérie, Myo-Reps e Isometria.
 - Botão "Analisar com Claude" copia um resumo para colar no Claude.
 - Botão "Analisar com o Coach" (opcional): manda o mesmo resumo para a API do Coach (projeto `gymcoach`) e mostra a análise. Só aconselha.
 
-Licença: todos os direitos reservados (ver `LICENSE`). Versões: abaixo de 1.0 enquanto o app está em refinamento; tags `v0.4.0` em diante e `CHANGELOG.md`.
+Licença: todos os direitos reservados (ver `LICENSE`). Exceção, de terceiros: a fonte de títulos e números
+(recorte da **Archivo**, Omnibus-Type) é **SIL Open Font License 1.1**; o texto vai junto com o app em
+`public/licencas/Archivo-OFL.txt` (detalhes em `src/assets/fonts/LEIA-ME.md`). Versões: abaixo de 1.0 enquanto o app está em refinamento; tags `v0.4.0` em diante e `CHANGELOG.md`.
 
 ## Documentação
 

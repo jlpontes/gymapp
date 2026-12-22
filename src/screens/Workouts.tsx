@@ -126,7 +126,7 @@ function WorkoutEditor({ workout, onBack }: { workout: Workout; onBack: () => vo
             <span className="text-footnote text-muted">s</span>
             <div className="flex-1" />
             <button
-              className={isArmed ? 'h-11 shrink-0 rounded-control bg-danger px-3 font-semibold text-white' : `${iconBtn} text-danger-fg`}
+              className={isArmed ? 'h-11 shrink-0 rounded-control bg-danger px-3 font-semibold text-on-danger active:bg-danger-press' : `${iconBtn} text-danger-fg`}
               aria-label={isArmed ? `Remover? Toque de novo para tirar ${blockName} da ficha` : 'Remover exercício da ficha'}
               onClick={() => (isArmed ? void removeBlock(b.id, blockName) : setArmed(b.id))}
             >

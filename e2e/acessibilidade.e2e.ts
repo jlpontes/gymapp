@@ -196,3 +196,43 @@ for (const scale of [null, '1.3']) {
     if (scale) await fitsWidth(page, 'Coach · erro')
   })
 }
+
+/** Corpo (0.5): peso com tendência e meta, medidas, folhas e Ajustes › Corpo. Também com texto em 130%. */
+for (const scale of [null, '1.3']) {
+  test(`Corpo${scale ? ' com texto em 130%' : ''}: peso, medidas, folhas e meta passam na revisão`, async ({ page }) => {
+    test.setTimeout(60_000)
+    if (scale) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await page.clock.install({ time: new Date('2026-12-21T08:00:00-03:00') })
+    await page.clock.resume()
+    await openApp(page)
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    await page.locator('input[type=file]').setInputFiles(fixture('backup-formato3-app-v0.4.2.json'))
+    await page.getByRole('button', { name: 'Substituir tudo pelo arquivo' }).click()
+    await expect(page.getByText('Backup restaurado.')).toBeVisible()
+    await page.getByRole('button', { name: 'Ganhar' }).click()
+    await page.getByRole('textbox', { name: 'Peso-alvo (kg, opcional)' }).fill('84')
+    await audit(page, 'Ajustes · Corpo com meta')
+    await fitsWidth(page, 'Ajustes · Corpo com meta')
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    if (await page.getByRole('button', { name: 'Descartar treino' }).isVisible()) {
+      await page.getByRole('button', { name: 'Descartar treino' }).click()
+      await page.getByRole('button', { name: 'Descartar', exact: true }).click()
+    }
+    await audit(page, 'Hoje · peso de hoje')
+    await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+    await page.getByRole('button', { name: 'Corpo', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Peso de hoje' }).fill('85')
+    await page.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page.getByRole('button', { name: 'Confere? 85 kg' })).toBeVisible()
+    await audit(page, 'Corpo · Confere?')
+    await fitsWidth(page, 'Corpo · Confere?')
+    for (const [open, name] of [[/^Cintura /, 'Cintura'], [/^Como medir$/, 'Como medir'], [/^\+ Registrar$/, 'Novo registro']] as const) {
+      await page.getByRole('button', { name: open }).click()
+      const sheet = page.getByRole('dialog', { name })
+      await expect(sheet).toBeVisible()
+      await audit(page, `Corpo · ${name}`)
+      await fitsWidth(page, `Corpo · ${name}`)
+      await sheet.getByRole('button', { name: 'Fechar' }).click()
+    }
+  })
+}

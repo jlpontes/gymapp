@@ -12,7 +12,7 @@ export function ClaudeButton({ focus, className = '' }: { focus?: Session; class
   return (
     <div className={`space-y-2 ${className}`}>
       <Button
-        variant="amber"
+        variant="ghost"
         className="w-full"
         onClick={async () => {
           await clipboardProvider.analyze(coachContext(state, focus, Date.now()))
@@ -24,7 +24,7 @@ export function ClaudeButton({ focus, className = '' }: { focus?: Session; class
       {copied && (
         <p className="text-center text-footnote text-muted">
           Copiado! Abra o{' '}
-          <a href="https://claude.ai/new" target="_blank" rel="noreferrer" className="font-semibold text-warning-fg underline">
+          <a href="https://claude.ai/new" target="_blank" rel="noreferrer" className="font-semibold text-fg underline">
             Claude
           </a>{' '}
           e cole na conversa.

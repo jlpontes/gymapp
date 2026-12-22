@@ -9,6 +9,7 @@ import { recordText, sessionRecord } from '../domain/records'
 import { useVolume } from '../lib/useVolume'
 import { duration } from '../lib/format'
 import { TAG_LABEL, TAGS } from '../domain/tags'
+import { CHOSEN, UNCHOSEN } from './tones'
 
 /**
  * Resumo logo depois de salvar: o que evoluiu e nota do dia. As etiquetas (Ótimo, Técnica ruim, Dor)
@@ -92,7 +93,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
                       key={t.id}
                       aria-pressed={on}
                       onClick={() => toggleTag(bi, ei, t.id)}
-                      className={`min-h-11 rounded-full px-3 text-footnote font-semibold ${on ? (t.id === 'otimo' ? 'bg-accent text-black' : 'bg-warning text-black') : 'bg-surface-2 text-soft'}`}
+                      className={`min-h-11 rounded-full px-3 text-footnote font-semibold ${on ? CHOSEN : UNCHOSEN}`}
                     >
                       {t.label}
                     </button>
@@ -106,7 +107,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
       <button
         aria-expanded={tagging}
         onClick={() => setTagging((v) => !v)}
-        className="mt-2 min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-white/5"
+        className="mt-2 min-h-11 w-full rounded-control text-footnote font-semibold text-soft ring-1 ring-line-strong active:bg-fg/5"
       >
         {tagging ? 'Pronto' : 'Etiquetar: ótimo, técnica ruim ou dor'}
       </button>

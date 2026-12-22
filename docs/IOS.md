@@ -117,10 +117,38 @@ formato dos dados nem vai para o backup. No silencioso, o aviso de fim do descan
 - Espaço: os dados de anos de treino têm poucos MB, muito abaixo do limite do iOS. Fotos ocupam mais, e ficam fora do backup.
 - Apagar o ícone da Tela de Início **apaga os dados** do app. Antes, exporte o backup.
 
+## Trocar o ícone da Tela de Início (ícone novo da 0.5)
+
+- **O ícone já instalado não muda sozinho.** O iPhone guarda o desenho e o nome debaixo do ícone no momento em que o app é
+  adicionado e não busca de novo (WebKit bug 216197: a correção depende do iOS, fora do Safari). Tudo **dentro** do app
+  (cores, fonte, telas) chega com a atualização normal; só o desenho do ícone e o nome debaixo dele ficam antigos.
+- **Não trocar é uma opção válida.** O ícone antigo funciona igual e pode ficar quanto tempo você quiser.
+- Para ver o ícone novo é preciso **adicionar o app de novo** pelo Safari, e **apagar o ícone antigo apaga os dados dele**.
+  O ícone novo deve abrir **vazio** (cada ícone tem os seus dados). Por isso, só com este procedimento
+  (≈ 10 minutos, num dia sem treino, com Wi-Fi):
+  1. No ícone **antigo**, toque em **Atualizar** se aparecer "Nova versão disponível".
+  2. Ainda no antigo: **Ajustes › Backup › backup completo (ZIP, com fotos)** e salve em **iCloud Drive › GymApp**.
+     Anote o número de treinos, a data do último treino e um recorde que você conhece.
+  3. Confira que o token do Coach está no app **Senhas**.
+  4. No **Safari**, abra `jlpontes.github.io/gymapp`, toque em **Compartilhar › Adicionar à Tela de Início**, deixe
+     **"Abrir como App Web" ligado** e toque em **Adicionar**. O ícone novo aparece **ao lado** do antigo, que continua intacto.
+  5. Abra o **ícone novo** e vá em **Ajustes › Backup › Importar**, escolhendo o ZIP do passo 2. Confira os três itens
+     anotados e as fotos. Se o ícone novo já abrir com o seu histórico, não importe nada.
+  6. No ícone novo, configure de novo o que não vai no backup: **Coach** (endereço + token), **Som e música** e
+     **Tamanho do texto**. Toque em "Testar som".
+  7. Leve o ícone antigo para uma pasta (para não treinar nele por engano) e **treine uma semana no novo**.
+  8. Só então: faça **um backup novo pelo ícone novo**, apague o antigo (toque longo › Remover) e abra o novo para
+     conferir que os treinos continuam lá. Se algo tiver sumido, importe o backup deste passo.
+- A regra que protege tudo: **nunca apagar um ícone sem um backup feito há pouco e conferido.**
+- Os PNGs do ícone saem de `public/icon.svg` e `public/icon-maskable.svg` com `node scripts/icones.mjs` (usa o Playwright
+  do projeto, sem dependência nova).
+
 ## Sem internet e atualizações
 
 - O service worker (vite-plugin-pwa, modo `prompt`) guarda o app inteiro no iPhone na primeira abertura. Depois disso o app
   abre sem internet: `e2e/pwa.e2e.ts` desliga a rede, recarrega, começa um treino, recarrega no meio e finaliza.
+  A fonte de títulos e números (`.woff2`) também entra no cache (`workbox.globPatterns` no `vite.config.ts`); o mesmo
+  teste confere que ela carrega sem internet.
 - Versão nova: o iPhone procura ao abrir o app, a cada hora com o app aberto e ao voltar para o app (se passou 15 min da
   última busca e há internet). A versão nova fica esperando; nada recarrega sozinho. O aviso "Nova versão disponível" só
   aparece no Hoje, fora do treino. `e2e/pwa.e2e.ts` publica uma versão nova no meio de um treino e confere: o treino

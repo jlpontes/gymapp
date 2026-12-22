@@ -38,8 +38,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="space-y-3">
           <p className="text-lg font-bold">Não foi possível abrir o armazenamento do app.</p>
-          <p className="text-sm text-neutral-400">{fatal}</p>
-          <p className="text-sm text-neutral-400">Nada foi apagado. Feche o app e abra de novo.</p>
+          <p className="text-sm text-muted">{fatal}</p>
+          <p className="text-sm text-muted">Nada foi apagado. Feche o app e abra de novo.</p>
         </div>
       </div>
     )

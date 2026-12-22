@@ -59,7 +59,7 @@ export function PhotosCard() {
             {list.map((p) => (
               <button key={p.id} onClick={() => setViewing(p)} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface-2">
                 <img src={p.url} alt={POSE_LABEL[p.pose]} className="h-full w-full object-cover" />
-                <span className="absolute bottom-1 left-1 rounded bg-black/60 px-1.5 text-caption font-semibold">{POSE_LABEL[p.pose]}</span>
+                <span className="absolute bottom-1 left-1 rounded bg-bg/75 px-1.5 text-caption font-semibold">{POSE_LABEL[p.pose]}</span>
               </button>
             ))}
           </div>

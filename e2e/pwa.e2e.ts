@@ -61,6 +61,8 @@ test('sem internet: o app abre do service worker e registra um treino', async ({
   await page.reload()
   await home(page)
   expect(await page.evaluate(() => navigator.onLine)).toBe(false)
+  // a fonte de títulos e números também vem do cache (não cai para a do sistema sem internet)
+  expect(await page.evaluate(async () => (await document.fonts.load('800 28px "GymApp Display"')).length)).toBeGreaterThan(0)
 
   await startAndLogOneSet(page)
   // recarregar sem internet no meio do treino também abre (e não perde a série)

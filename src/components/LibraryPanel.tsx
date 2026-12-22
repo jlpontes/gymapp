@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { Button, Field, Sheet } from './ui'
+import { Button, Field, Sheet, Switch } from './ui'
+import { CHOSEN, UNCHOSEN } from './tones'
 import { MUSCLE_LABEL, MUSCLES, guessMuscles, libraryEntry } from '../domain/muscles'
 import { PATTERN_ANCHOR, PATTERN_LABEL, PATTERNS, exerciseProfile, upsertLibrary, usedIn } from '../domain/library'
 import { EQUIPMENT_LABEL, num, parseNum } from '../lib/format'
@@ -10,8 +11,8 @@ import type { Equipment, LibraryExercise, Muscle } from '../types'
 
 const EQUIPMENTS = Object.keys(EQUIPMENT_LABEL) as Equipment[]
 const input = 'h-12 w-full rounded-control bg-surface-2 px-3 text-base outline-none focus:ring-2 focus:ring-accent'
-const chip = (on: boolean, tone: 'green' | 'amber' = 'green') =>
-  `h-11 rounded-full px-3 text-footnote font-semibold ${on ? (tone === 'green' ? 'bg-accent text-black' : 'bg-warning text-black') : 'bg-surface-2 text-soft'}`
+/** Chip de músculo: escolhido = neutro (CHOSEN), como todo "escolhido" do app. */
+const chip = (on: boolean) => `h-11 rounded-full px-3 text-footnote ${on ? CHOSEN : `${UNCHOSEN} font-semibold`}`
 
 /** Músculo principal e secundários (chips). */
 export function MuscleFields({
@@ -28,7 +29,7 @@ export function MuscleFields({
       <Field label="Músculo principal">
         <div className="flex flex-wrap gap-1.5">
           {MUSCLES.map((m) => (
-            <button key={m} type="button" className={chip(muscle === m)} onClick={() => onChange(m, secondary.filter((x) => x !== m))}>
+            <button key={m} type="button" aria-pressed={muscle === m} className={chip(muscle === m)} onClick={() => onChange(m, secondary.filter((x) => x !== m))}>
               {MUSCLE_LABEL[m]}
             </button>
           ))}
@@ -39,7 +40,7 @@ export function MuscleFields({
           {MUSCLES.filter((m) => m !== muscle).map((m) => {
             const on = secondary.includes(m)
             return (
-              <button key={m} type="button" className={chip(on, 'amber')} onClick={() => onChange(muscle, on ? secondary.filter((x) => x !== m) : [...secondary, m])}>
+              <button key={m} type="button" aria-pressed={on} className={chip(on)} onClick={() => onChange(muscle, on ? secondary.filter((x) => x !== m) : [...secondary, m])}>
                 {MUSCLE_LABEL[m]}
               </button>
             )
@@ -160,21 +161,10 @@ export function LibraryEditor({ entry, onClose, onSaved }: { entry: LibraryExerc
             {EQUIPMENTS.map((q) => <option key={q} value={q}>{EQUIPMENT_LABEL[q]}</option>)}
           </select>
         </Field>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={e.perSide}
-          onClick={() => set({ perSide: !e.perSide })}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-control bg-surface p-3 text-left"
-        >
-          <span>
-            <span className="block font-semibold">Carga de um lado só</span>
-            <span className="block text-caption text-subtle">Ex: 1 halter. O volume conta em dobro.</span>
-          </span>
-          <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${e.perSide ? 'bg-accent' : 'bg-surface-3'}`}>
-            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white transition-all ${e.perSide ? 'left-[22px]' : 'left-0.5'}`} />
-          </span>
-        </button>
+        <Switch on={e.perSide} onChange={(perSide) => set({ perSide })} className="rounded-control bg-surface p-3">
+          <span className="block font-semibold">Carga de um lado só</span>
+          <span className="block text-caption text-subtle">Ex: 1 halter. O volume conta em dobro.</span>
+        </Switch>
         <MuscleFields muscle={e.muscle} secondary={e.secondary} onChange={(muscle, secondary) => { setMusclesTouched(true); set({ muscle, secondary }) }} />
         <StartLoadFields entry={e} onChange={set} />
         {used.length > 0 && <p className="text-footnote text-subtle">Usado em: {used.join(', ')}</p>}
@@ -218,7 +208,7 @@ export function LibraryPanel() {
   const groups = MUSCLES.map((m) => ({ m, items: active.filter((e) => e.muscle === m).sort((a, b) => a.name.localeCompare(b.name)) })).filter((g) => g.items.length)
 
   const row = (e: LibraryExercise) => (
-    <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2.5 text-left active:bg-white/5">
+    <button key={e.id} onClick={() => setEditing(e)} className="flex min-h-12 w-full items-center justify-between gap-2 px-4 py-2.5 text-left active:bg-fg/5">
       <span className="min-w-0">
         <span className="block truncate font-semibold">{e.name}</span>
         {e.secondary.length > 0 && <span className="block text-caption text-subtle">+ {e.secondary.map((m) => MUSCLE_LABEL[m]).join(', ')}</span>}
