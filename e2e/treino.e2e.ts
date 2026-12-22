@@ -47,7 +47,7 @@ test('treino A completo: Cluster com parcial, supersérie, Myo-Reps guiado, fina
   await page.getByRole('button', { name: /^Bloco 2 da série 3,/ }).click()
   await skipTimer(page)
   // falta só o último minibloco: o RIR já aparece (tocar nele concluiria a série)
-  await expect(page.getByText('Última série: ao terminar, toque no RIR')).toBeVisible()
+  await expect(page.getByText('Última série: sobrou quantas reps?')).toBeVisible()
   await audit(page, 'Cluster · RIR junto com o último bloco')
   // segurar o último minibloco: só saiu 1 rep (2+2+1)
   await longPress(page, /^Bloco 3 da série 3,/)

@@ -12,14 +12,11 @@ import { PRESS, prevText, repsFieldId, useExerciseActions, type ExerciseActions 
 import { MyoFlow } from './MyoFlow'
 import { LibraryEditor } from './LibraryPanel'
 import { libraryEntry } from '../domain/muscles'
+import { rirLabel, rirMeaning, rpeLabel } from '../domain/effort'
 import { newId } from '../data/seed'
 
-const RIR_OPTIONS = [
-  { value: 0, label: 'RIR 0' },
-  { value: 1, label: '1' },
-  { value: 2, label: '2' },
-  { value: 3, label: '3+' },
-]
+/** Os 4 botões com o mesmo jeito de escrever; o VoiceOver ouve o significado e o RPE (ex.: "1, sobrava 1 rep, RPE 9"). */
+const RIR_OPTIONS = [0, 1, 2, 3].map((v) => ({ value: v, label: rirLabel(v), hint: `${rirMeaning(v)}, RPE ${rpeLabel(v)}` }))
 
 type Actions = ExerciseActions
 
@@ -91,16 +88,22 @@ export function ExerciseHeader({ log, tag, actions, showType = true, chips = tru
 export function RirPicker({ log, prev, actions, tag }: { log: ExerciseLog; prev: ExerciseLog | null; actions: Actions; tag?: string }) {
   if (!rirVisible(log)) return null
   const pending = rirCanFinish(log)
+  // "antes" com a carga: sem ela, o número engana quando a carga mudou
+  const prevLoad = prev?.rir != null ? Math.max(0, ...prev.sets.filter((s) => s.done).map((s) => s.load ?? 0)) : 0
   return (
-    <div className={`space-y-1.5 rounded-control ${pending ? 'bg-warning/[0.06] p-2 ring-1 ring-warning/40' : ''}`}>
+    <div className={`space-y-1.5 rounded-control ${pending ? 'bg-accent/[0.06] p-2 ring-1 ring-accent/40' : ''}`}>
       <div className="flex items-baseline justify-between gap-2 text-footnote">
-        <span className="font-semibold text-neutral-200">
-          {tag ? `${tag} · ` : ''}{pending ? 'Última série: ao terminar, toque no RIR' : 'RIR da última série'}
+        <span className="font-semibold text-soft">
+          {tag ? `${tag} · ` : ''}{pending ? 'Última série: sobrou quantas reps?' : 'Sobrou quantas reps? (RIR da última série)'}
         </span>
-        {prev?.rir != null && <span className="shrink-0 text-caption text-muted">antes: {prev.rir === 3 ? '3+' : prev.rir}</span>}
+        {prev?.rir != null && (
+          <span className="shrink-0 text-caption text-muted">antes: RIR {rirLabel(prev.rir)}{prevLoad > 0 ? ` com ${num(prevLoad)} kg` : ''}</span>
+        )}
       </div>
-      <Segmented options={RIR_OPTIONS} value={log.rir} onChange={actions.pickRir} />
-      {pending && <p className="text-caption text-muted">RIR = quantas reps ainda sobravam. O toque conclui a série.</p>}
+      <Segmented options={RIR_OPTIONS} value={log.rir} onChange={actions.pickRir} size={pending ? 'lg' : 'md'} label={`${tag ? `${tag}, ` : ''}RIR: quantas reps sobraram na última série`} />
+      <p className="text-caption text-muted">
+        {pending ? 'Ao terminar, toque: o toque conclui a série. ' : ''}0 = nada sobrando (RPE 10) · 3+ = três ou mais
+      </p>
     </div>
   )
 }
