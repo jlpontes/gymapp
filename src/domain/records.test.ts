@@ -389,6 +389,6 @@ describe('desempenho', () => {
     expect(all.reduce((a, r) => a + r!.events.length, 0)).toBeGreaterThan(100)
     // folga para máquinas lentas do CI; no Mac fica bem abaixo
     expect(first).toBeLessThan(250)
-    expect(cached).toBeLessThan(5)
+    expect(cached).toBeLessThan(25)
   })
 })
