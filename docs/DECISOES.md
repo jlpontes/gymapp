@@ -61,6 +61,13 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | Check-in do dia: ajustes pequenos com teto de −15%; dia muito ruim = treino leve; dia de risco nunca sugere recorde; a 1ª série vale mais que o check-in | Autorregulação por RIR/RPE e cautela onde a evidência é fraca (`docs/ESTADO-DO-DIA.md`) |
 | RIR pode ser marcado junto com o último toque do exercício; o bloco só avança depois do RIR | Um toque a menos e o RIR nunca some antes de ser anotado |
 | Estagnação recomeça depois de 14+ dias sem o exercício ou de lesão registrada; "voltando" dura até 8 sessões ou até igualar o recorde | Queda depois de pausa é esperada, não regressão |
+| Recordes (padrão de 21/12/2026): três tipos com ★ — maior carga, recorde de reps (uma série com carga e reps que nenhuma série anterior igualou, com carga igual ou maior) e maior 1RM estimado. Um por exercício em cada treino, nesta ordem de importância. Empate e primeiro treino não contam | O recorde de reps é o que a progressão dupla mais bate; a carga diz mais que o 1RM. Regras em `src/domain/records.ts` |
+| 1RM estimado continua Epley, carga × (1 + reps ÷ 30), sem somar o RIR (padrão de 21/12/2026) | Na faixa de 3–15 reps dá o mesmo que Wathan; trocar de fórmula mudaria (e baixaria) números já mostrados. RIR é palpite (erro médio ~1 rep) |
+| Cluster mantém a conta de hoje (reps somadas), mas reps e 1RM do Cluster só se comparam com treinos em Cluster (padrão de 21/12/2026) | Evita recorde falso quando o exercício troca de formato, sem mudar nenhum número já mostrado |
+| Recorde: aquecimento não conta; Myo-Reps só a ativação; halter = carga de 1 halter; peso do corpo sem carga anotada = recorde de reps, sem 1RM; isometria = maior duração da ficha completada, sem ★ (padrão de 21/12/2026) | Cada tipo de série é comparado só com o que faz sentido. O app não mede o tempo real da isometria |
+| ★ só no resumo do fim do treino, na tela do exercício e na lista de recordes; nada novo durante a série (padrão de 21/12/2026) | O treino não pode ser interrompido; a comemoração é discreta (sem som, sem animação nova) |
+| Volume do exercício e duração da isometria aparecem só na tela do exercício, sem ★ (padrão de 21/12/2026) | Volume sobe só por fazer mais séries; comemorar incentivaria volume inútil |
+| Recorde nunca é guardado à parte: sai sempre do histórico (padrão de 21/12/2026) | Um recorde guardado poderia divergir do histórico. Só muda se você corrigir ou apagar o treino em que ele foi batido |
 
 ## Técnica
 
@@ -78,6 +85,7 @@ Se um dia mudar o endereço: corrigir antes a importação de fotos (hoje a data
 | Commits só no nome do dono | O projeto é dele; o histórico deve refletir isso |
 | Um pacote JS só (~470 KB), sem dividir por tela | Medido em 15/12/2026 (CPU 4x mais lenta): dividir as telas secundárias tira 51 KB e ~16 ms de uma abertura de ~420 ms, dentro do ruído. O grosso é React + Dexie. Dividir criaria o risco de uma tela não abrir logo após uma atualização |
 | Histórico por exercício montado uma vez por lista de treinos (`entriesFor`, cache por referência) | Com 5 anos de dados (780 treinos), Jornada levava ~11 ms e relatórios ~19 ms; agora uma passada só serve todas as telas |
+| Recordes de todos os exercícios numa passada só, com o mesmo cache por lista de treinos (`src/domain/records.ts`, 21/12/2026) | 5 anos sintéticos (≈ 19 mil séries): poucos ms na primeira vez e nada depois; fim do treino, Progresso e Jornada reaproveitam |
 | Relógio do treino isolado num componente | A tela de treino inteira redesenhava a cada segundo por causa do cronômetro |
 | Cores, cantos e tamanhos de texto em tokens (`@theme` de `src/index.css`) | Uma mudança de visual num lugar só; consistência entre telas |
 | Texto escala com o Dynamic Type via `--font-scale`, de 90% a 130%, só o texto (espaços e botões não) | As linhas do treino precisam caber em 440 pt |

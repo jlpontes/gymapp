@@ -5,6 +5,7 @@ import { MUSCLE_LABEL, MUSCLES } from '../domain/muscles'
 import { Button, Card } from './ui'
 import { Explain } from './Explain'
 import { num } from '../lib/format'
+import { recordShort } from '../domain/records'
 
 const fmt = (ts: number) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
 
@@ -38,7 +39,7 @@ function reportText(title: string, r: Report): string {
   const m = MUSCLES.filter((k) => r.muscles[k] || r.prevMuscles[k])
     .map((k) => `${MUSCLE_LABEL[k]} ${num(r.muscles[k])} (antes ${num(r.prevMuscles[k])})`)
   if (m.length) lines.push(`- Séries por músculo: ${m.join(', ')}`)
-  if (r.prs.length) lines.push(`- Recordes: ${r.prs.map((p) => `${p.name} ${p.kind} ${num(p.value)} kg`).join('; ')}`)
+  if (r.prs.length) lines.push(`- Recordes: ${r.prs.map((p) => `${p.name} ${recordShort(p)}`).join('; ')}`)
   if (r.best) lines.push(`- Melhor evolução: ${r.best.name} (${r.best.detail})`)
   if (r.worst) lines.push(`- ${r.worst.afterBreak ? 'Queda depois do afastamento' : 'Pior evolução'}: ${r.worst.name} (${r.worst.detail})`)
   return lines.join('\n')
@@ -53,7 +54,7 @@ function explainText(r: Report) {
         <li><b>Treinos</b>: quantos você finalizou no período.</li>
         <li><b>Séries e reps</b>: séries marcadas como feitas, sem aquecimento (cada mini-série do Myo-Reps conta uma). Isometria não soma reps.</li>
         <li><b>Por músculo</b>: cada série conta 1 para o músculo principal e 0,5 para os secundários; no Myo-Reps, ativação = 1 e cada 2 minis = 1.</li>
-        <li><b>Recordes</b>: maior carga ou maior 1RM estimado já registrados no exercício.</li>
+        <li><b>Recordes</b>: maior carga, mais reps com uma carga (recorde de reps) ou maior 1RM estimado já registrados no exercício; um por exercício em cada treino. Aquecimento não conta.</li>
         <li><b>▲ / ▼</b>: o exercício que mais subiu e o que mais caiu, comparando o último treino do período com o último antes dele (pelo 1RM estimado).</li>
       </ul>
     ),

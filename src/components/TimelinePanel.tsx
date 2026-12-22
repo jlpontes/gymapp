@@ -3,6 +3,7 @@ import { useStore } from '../store'
 import { useNav } from '../nav'
 import { Button, Field, Segmented, Sheet } from './ui'
 import { prEvents } from '../domain/signals'
+import { recordShort } from '../domain/records'
 import { finishedSessions } from '../lib/progress'
 import { usePhotos } from '../db/photos'
 import { dateLabel, num } from '../lib/format'
@@ -53,7 +54,7 @@ export function TimelinePanel() {
     if (first) items.push({ kind: 'first', ts: first.startedAt, text: 'Primeiro treino registrado no GymApp' })
     for (const ex of state.library)
       for (const p of prEvents(state.sessions, ex.id, ex.name))
-        items.push({ kind: 'pr', ts: p.ts, exerciseId: ex.id, text: `${p.name}: ${p.kind === 'carga' ? `${num(p.value)} kg` : `1RM est. ${num(p.value)} kg`}` })
+        items.push({ kind: 'pr', ts: p.ts, exerciseId: ex.id, text: `${p.name}: ${recordShort(p)}` })
     for (const r of state.routines) items.push({ kind: 'routine', ts: r.startedAt, text: `Começou “${r.name}”` })
     if (state.meta.routineStartedAt && state.routines.length)
       items.push({ kind: 'routine', ts: state.meta.routineStartedAt, text: `Começou “${state.meta.routineName ?? 'Ficha'}”` })

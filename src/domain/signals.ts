@@ -1,6 +1,7 @@
 import type { ExerciseLog, Session, TimelineEvent } from '../types'
 import { e1rm, finishedSessions, setReps } from '../lib/progress'
 import { num } from '../lib/format'
+import { exerciseRecords, headlineEvents, type CelebratedKind, type RecordFamily } from './records'
 
 const DAY = 86_400_000
 
@@ -214,22 +215,26 @@ export interface PrEvent {
   ts: number
   exerciseId: string
   name: string
-  kind: 'carga' | '1RM'
+  kind: CelebratedKind
   value: number
+  /** Valor anterior (carga 0 = peso do corpo) */
+  prev: number
+  /** reps e 1RM: carga da série */
+  load?: number
+  family: RecordFamily
 }
 
-/** Recordes batidos ao longo do tempo (o primeiro registro não conta como recorde). */
+/**
+ * Recordes batidos ao longo do tempo, um por treino (carga > reps > 1RM), para a Linha do tempo e os relatórios.
+ * As regras estão em records.ts (o primeiro registro não conta, empate não conta, aquecimento fora).
+ */
 export function prEvents(sessions: Session[], exerciseId: string, name: string): PrEvent[] {
-  const out: PrEvent[] = []
-  let load = -1
-  let rm = -1
-  entriesFor(sessions, exerciseId).forEach((e, i) => {
-    if (i > 0 && e.maxLoad > load) out.push({ ts: e.ts, exerciseId, name, kind: 'carga', value: e.maxLoad })
-    else if (i > 0 && e.bestE1rm > rm) out.push({ ts: e.ts, exerciseId, name, kind: '1RM', value: e.bestE1rm })
-    load = Math.max(load, e.maxLoad)
-    rm = Math.max(rm, e.bestE1rm)
-  })
-  return out
+  const r = exerciseRecords(sessions, exerciseId)
+  if (!r) return []
+  return headlineEvents(r.events).map((e) => ({
+    ts: e.ts, exerciseId, name, kind: e.kind as CelebratedKind, value: e.value, prev: e.prev, family: e.family,
+    ...(e.load != null ? { load: e.load } : {}),
+  }))
 }
 
 /**
