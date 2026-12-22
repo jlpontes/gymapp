@@ -24,7 +24,7 @@ Formato dos dados: continua **3** (só campos opcionais novos).
 - **Cara nova (identidade visual 0.5, parte 1)**: paleta "Giz e Lima" (grafite, texto cor de giz e verde-lima para ação
   e "feito"), cantos mais redondos e concêntricos, e uma fonte própria nos títulos e números (funciona sem internet).
   Os números têm largura fixa no app inteiro: carga, reps e timer não "pulam" ao mudar.
-- **Uma cor, um significado**: o laranja fica só para o descanso; a opção escolhida (abas, filtros, check-in, nota do
+- **Uma cor, um significado**: o laranja fica para o descanso e para os avisos de atenção (Estagnado, backup); a opção escolhida (abas, filtros, check-in, nota do
   exercício, músculos) agora é cinza-claro com contorno, não mais amarelo; dor e lesão têm cor própria; o vermelho fica
   só para apagar e erro.
 - Barra de abas flutuante ("ilha") com a aba ativa marcada por um traço verde-lima. Interruptores iguais em todo o app.
