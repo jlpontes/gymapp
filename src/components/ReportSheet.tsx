@@ -13,6 +13,8 @@ import {
 } from '../domain/reportText'
 import { imageFileName, renderReportImage, reportImageModel, shareImage } from '../lib/reportImage'
 import { num } from '../lib/format'
+import { periodCoachContext } from '../domain/coachAnalyses'
+import { AnalysisButtons } from './ClaudeButton'
 
 const KINDS: { value: ReportKind; label: string }[] = [
   { value: 'week', label: 'Semana' },
@@ -223,6 +225,34 @@ function ImagePreview({ r, onClose }: { r: PeriodReport; onClose: () => void }) 
   )
 }
 
+/**
+ * Semana ou mês já fechados: "Analisar com Claude" (copia) e "Analisar com o Coach" (tipo "periodo"), com o mesmo texto,
+ * montado no toque. Período em andamento não: a comparação do Coach é com o período anterior inteiro.
+ */
+function PeriodAnalysis({ period, r }: { period: Period; r: PeriodReport }) {
+  const { state } = useStore()
+  const kind = period.kind
+  if ((kind !== 'week' && kind !== 'month') || r.stats.workouts === 0) return null
+  const week = kind === 'week'
+  return (
+    <Section title="Análise">
+      {r.inProgress ? (
+        <p className="text-footnote text-muted">
+          {week ? 'A semana' : 'O mês'} ainda não acabou. Para analisar com o Claude ou o Coach, toque em ‹ e abra {week ? 'uma semana já fechada' : 'um mês já fechado'}.
+        </p>
+      ) : (
+        <AnalysisButtons
+          kind="periodo"
+          label={week ? 'Analisar a semana com o Coach' : 'Analisar o mês com o Coach'}
+          reading={week ? 'sua semana' : 'seu mês'}
+          build={(t) => periodCoachContext(state, { period: kind, from: period.from, to: period.to }, t)}
+          saveKey={`periodo:${kind}:${period.from}`}
+        />
+      )}
+    </Section>
+  )
+}
+
 /** Relatório completo: Semana, Mês, Ano ou Ficha, com setas para períodos anteriores. */
 export function ReportSheet({ initial, initialPeriod, onClose }: { initial: ReportKind; initialPeriod?: Period; onClose: () => void }) {
   const input = useReportInput()
@@ -383,6 +413,8 @@ export function ReportSheet({ initial, initialPeriod, onClose }: { initial: Repo
         >
           Como cada número é calculado
         </Explain>
+
+        <PeriodAnalysis period={period} r={r} />
 
         {preview ? (
           <ImagePreview r={r} onClose={() => setPreview(false)} />

@@ -36,6 +36,8 @@ import {
   type MeasureKey,
 } from '../domain/body'
 import { PhotosCard } from './Photos'
+import { AnalysisButtons } from './ClaudeButton'
+import { bodyCoachContext, canAnalyzeBody } from '../domain/coachAnalyses'
 import { MeasureFigure } from './MeasureFigure'
 import { BodyAlertsCard, CompositionCard } from './CompositionCard'
 import { dateLabel, fromInputDate, num, toInputDate } from '../lib/format'
@@ -429,6 +431,27 @@ function EntrySheet({ entry, onClose }: { entry: BodyEntry; onClose: () => void 
   )
 }
 
+/** Análise do corpo com IA (copiar para o Claude ou Coach): peso, medidas e gordura estimada; nunca as fotos. */
+function BodyCoachCard() {
+  const { state } = useStore()
+  const now = useNow()
+  const { body, settings } = state
+  const ready = useMemo(() => canAnalyzeBody({ body, settings }, now), [body, settings, now])
+  return (
+    <Card className="space-y-2">
+      <h2 className="font-bold">Análise do corpo</h2>
+      <p className="text-footnote text-soft">
+        Peso, medidas e gordura estimada comparados com o seu treino. As fotos nunca são enviadas.
+      </p>
+      {ready ? (
+        <AnalysisButtons kind="corpo" label="Analisar meu corpo com o Coach" reading="seu peso e suas medidas" build={(t) => bodyCoachContext(state, t)} saveKey="corpo" />
+      ) : (
+        <p className="text-footnote text-muted">Registre o peso pelo menos 3 vezes em 4 semanas para analisar.</p>
+      )}
+    </Card>
+  )
+}
+
 const changeText = (c: NonNullable<ReturnType<typeof measureChange>>, unit: string) => {
   if (c.diff == null || c.prevDate == null) return '1º registro'
   const weeks = Math.max(1, Math.round((c.lastDate - c.prevDate) / (7 * DAY)))
@@ -548,6 +571,7 @@ export function BodyPanel() {
 
       <CompositionCard onRegister={openNew} />
       <BodyAlertsCard />
+      <BodyCoachCard />
 
       <PhotosCard />
 

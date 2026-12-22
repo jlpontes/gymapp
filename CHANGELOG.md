@@ -170,6 +170,19 @@ Formato dos dados: continua **3** (só campos opcionais novos).
     descanso. Com **Reduzir movimento** ligado no iPhone, nenhuma delas acontece (a informação é a mesma).
 - Gráficos de Treinos por semana, Peso e o detalhe do músculo usam só as cores de gráfico da paleta; a linha da meta
   ficou cinza com o texto "meta 3" (o laranja é do descanso e da atenção). Restos de cores soltas viraram as cores da paleta.
+- **Mais análises do Coach** (com o Coach configurado; cada toque usa 1 das 20 análises do dia, e nada é chamado sozinho):
+  - **Tela do exercício**: "Analisar este exercício com o Coach" (com 2 treinos ou mais) lê as últimas 12 sessões,
+    o 1RM estimado, o recorde e a decisão do app para o próximo treino, e diz o que está travando e o que fazer.
+  - **Progresso › Relatórios › Semana e Mês**: na folha do relatório de uma semana ou mês já fechado, a seção "Análise"
+    tem "Analisar com Claude" e "Analisar a semana (o mês) com o Coach", que compara com o período anterior e traz até
+    5 destaques. No período em andamento, a folha explica como abrir o anterior.
+  - **A última análise de cada lugar fica guardada**: ao voltar ao exercício, à mesma semana ou mês, ao Corpo ou ao treino
+    do Histórico, a resposta do Coach reaparece com a data, e ver de novo não gasta análise. Só "Analisar de novo…" chama o Coach.
+  - **Progresso › Corpo**: cartão "Análise do corpo" com "Analisar com Claude" e "Analisar meu corpo com o Coach": peso,
+    ritmo (o mesmo "no ritmo/devagar" do cartão Peso), medidas e gordura estimada. **As fotos nunca são enviadas**, nem a altura.
+  - A resposta só aconselha: nada muda no app. Os erros são os mesmos de sempre (sem internet, token errado, limite do dia,
+    cota de IA, fora do ar); novo só o aviso "O Coach não aceitou o texto desta análise", se um dia o app e o Coach se desencontrarem.
+  - A análise de treino (resumo do treino e Histórico) continua exatamente igual.
 
 ## v0.4.2 — 18/12/2026 (PRs #8 a #11: Coach, música e backup)
 

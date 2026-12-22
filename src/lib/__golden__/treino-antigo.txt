@@ -1,0 +1,61 @@
+Sou praticante de musculação focado em hipertrofia (Cluster Sets, Superséries Antagonistas e Myo-Reps). Halteres: carga de 1 halter. RIR anotado só uma vez, depois da última série. Analise meu treino, aponte onde subir ou manter carga e qualquer sinal de estagnação.
+
+# Fatos calculados pelo app
+Contas exatas do GymApp em 15/12/2026. Use estes números, não recalcule.
+- Último treino: há 3 dias (11/12); intervalo até o treino anterior: 2 dias.
+- Sem pausa recente (14 dias ou mais).
+- Frequência (últimos 28 dias): 6 de 12 treinos planejados (50%; meta 3 por semana), com 13 dias de pausa.
+- Séries válidas por semana, por músculo (média de 4 semanas com treino; principal = 1, secundário = 0,5): Peito 6 · Costas 7,5 · Ombros 13,5 · Bíceps 11 · Tríceps 12,5 · Quadríceps 3 · Posterior de coxa 3 · Glúteos 3.
+- Peso corporal: 80,5 kg em 14/12 (−1 kg em relação a 16/11); cintura 87,6 cm.
+
+## Próximo treino de cada exercício (motor de carga do app)
+Formato: nome | ações permitidas ao Coach | decisão do app | observações.
+- Desenvolvimento com Halteres | permitido: subir, manter | app: subir para 22 kg (Volta: rumo aos 24 kg de antes (treino 3 de ~3)) | recorde 24 kg × 6 (recorde nunca muda); 1 sessão sem superar a melhor marca; voltando de pausa: melhor marca desde a volta = 83% do recorde
+- Supino Inclinado com Halteres | permitido: subir, manter | app: subir para 22 kg (Volta: rumo aos 26 kg de antes (treino 3 de ~3)) | recorde 26 kg × 8 (recorde nunca muda); superou a melhor marca no último treino; voltando de pausa: melhor marca desde a volta = 77% do recorde
+- Puxada Alta Pronada | permitido: subir, manter | app: subir para 42,5 kg (Volta: rumo aos 50 kg de antes (treino 3 de ~3)) | recorde 50 kg × 8 (recorde nunca muda); 1 sessão sem superar a melhor marca; voltando de pausa: melhor marca desde a volta = 75% do recorde
+- Elevação Lateral na Polia | permitido: manter, reduzir | app: manter 10 kg (meta não batida da última vez) | recorde 10 kg × 15 (recorde nunca muda); 1 sessão sem superar a melhor marca
+
+# Treino de hoje
+## Treino A — Ombros e Tronco — seg., 02 de nov. · 20 min · volume 3622 kg
+- Desenvolvimento com Halteres (3× (2+2+2) · micro 15s): 24kg×6 (3/3 blocos), 24kg×6 (3/3 blocos), 24kg×6 (3/3 blocos) · RIR 2 · ✅ meta batida
+- [Supersérie A] Supino Inclinado com Halteres (3× 6-8): 26kg×8, 26kg×8, 26kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie B] Puxada Alta Pronada (3× 6-8): 50kg×8, 50kg×8, 50kg×8 · RIR 2 · ✅ meta batida
+- Elevação Lateral na Polia (1× 12-15 + 4× 4 · pausa 15s): ativ 10kg×15, 10kg×4, 10kg×4, 10kg×4, 10kg×4 · RIR 2 · ✅ meta batida
+
+# Treinos anteriores
+## Treino C — Costas, Ombros e Braços — sex., 11 de dez. · 31 min · volume 5675 kg
+- [Supersérie A] Remada Baixa Triângulo (3× 6-8): 47,5kg×8, 47,5kg×8, 47,5kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie B] Supino Máquina (3× 6-8): 52,5kg×8, 52,5kg×8, 52,5kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie A] Rosca Direta Barra W (4× 8-10): 20kg×10, 20kg×10, 20kg×10, 20kg×10 · RIR 2 · ✅ meta batida
+- [Supersérie B] Tríceps Testa (4× 8-10): 25kg×9, 25kg×9, 25kg×9, 25kg×8 · RIR 1
+- Elevação Lateral com Halteres (1× 12-15 + 4× 4 · pausa 15s): ativ 10kg×15, 10kg×4, 10kg×4, 10kg×4, 10kg×4 · RIR 2 · ✅ meta batida
+- Crucifixo Inverso Máquina (1× 12-15 + 4× 4 · pausa 15s): ativ 35kg×13, 35kg×4, 35kg×4, 35kg×4, 35kg×3 · RIR 1
+## Treino B — Pernas e Braços — qua., 09 de dez. · 31 min · volume 7775 kg
+- Cadeirinha na Parede (Wall Sit) (2× 40s): 40s, 40s
+- Leg Press 45° (Pés Altos) (3× (3+3+3) · micro 15s): 185kg×9 (3/3 blocos), 185kg×9 (3/3 blocos), 185kg×9 (3/3 blocos) · RIR 2 · ✅ meta batida
+- Stiff (RDL) (3× 6-8): 45kg×8, 45kg×8, 45kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie A] Rosca Inclinada 45° (4× 8-10): 10kg×9, 10kg×9, 10kg×9, 10kg×8 · RIR 1
+- [Supersérie B] Tríceps Francês (4× 8-10): 12,5kg×10, 12,5kg×10, 12,5kg×10, 12,5kg×10 · RIR 2 · ✅ meta batida
+## Treino A — Ombros e Tronco — seg., 07 de dez. · 20 min · volume 2860 kg
+- Desenvolvimento com Halteres (3× (2+2+2) · micro 15s): 20kg×6 (3/3 blocos), 20kg×6 (3/3 blocos), 20kg×6 (3/3 blocos) · RIR 2 · ✅ meta batida
+- [Supersérie A] Supino Inclinado com Halteres (3× 6-8): 20kg×8, 20kg×8, 20kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie B] Puxada Alta Pronada (3× 6-8): 37,5kg×8, 37,5kg×8, 37,5kg×8 · RIR 2 · ✅ meta batida
+- Elevação Lateral na Polia (1× 12-15 + 4× 4 · pausa 15s): ativ 10kg×13, 10kg×4, 10kg×4, 10kg×4, 10kg×3 · RIR 1
+## Treino C — Costas, Ombros e Braços — sex., 04 de dez. · 31 min · volume 5520 kg
+- [Supersérie A] Remada Baixa Triângulo (3× 6-8): 45kg×8, 45kg×8, 45kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie B] Supino Máquina (3× 6-8): 50kg×8, 50kg×8, 50kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie A] Rosca Direta Barra W (4× 8-10): 20kg×9, 20kg×9, 20kg×9, 20kg×8 · RIR 1
+- [Supersérie B] Tríceps Testa (4× 8-10): 25kg×10, 25kg×10, 25kg×10, 25kg×10 · RIR 2 · ✅ meta batida
+- Elevação Lateral com Halteres (1× 12-15 + 4× 4 · pausa 15s): ativ 10kg×13, 10kg×4, 10kg×4, 10kg×4, 10kg×3 · RIR 1
+- Crucifixo Inverso Máquina (1× 12-15 + 4× 4 · pausa 15s): ativ 35kg×13, 35kg×4, 35kg×4, 35kg×4, 35kg×3 · RIR 1
+## Treino B — Pernas e Braços — qua., 02 de dez. · 31 min · volume 7650 kg
+- Cadeirinha na Parede (Wall Sit) (2× 40s): 40s, 40s
+- Leg Press 45° (Pés Altos) (3× (3+3+3) · micro 15s): 185kg×9 (3/3 blocos), 185kg×9 (3/3 blocos), 185kg×9 (3/3 blocos) · RIR 2 · ✅ meta batida
+- Stiff (RDL) (3× 6-8): 45kg×8, 45kg×8, 45kg×8 · RIR 2 · ✅ meta batida
+- [Supersérie A] Rosca Inclinada 45° (4× 8-10): 10kg×9, 10kg×9, 10kg×9, 10kg×8 · RIR 1
+- [Supersérie B] Tríceps Francês (4× 8-10): 12,5kg×9, 12,5kg×9, 12,5kg×9, 12,5kg×8 · RIR 1
+## Treino A — Ombros e Tronco — seg., 30 de nov. · 20 min · volume 2730 kg
+- Desenvolvimento com Halteres (3× (2+2+2) · micro 15s): 20kg×6 (3/3 blocos), 20kg×6 (3/3 blocos), 20kg×6 (3/3 blocos) · RIR 2 · ✅ meta batida
+- [Supersérie A] Supino Inclinado com Halteres (3× 6-8): 20kg×7, 20kg×7, 20kg×6 · RIR 1
+- [Supersérie B] Puxada Alta Pronada (3× 6-8): 37,5kg×8, 37,5kg×8, 37,5kg×8 · RIR 2 · ✅ meta batida
+- Elevação Lateral na Polia (1× 12-15 + 4× 4 · pausa 15s): ativ 10kg×15, 10kg×4, 10kg×4, 10kg×4, 10kg×4 · RIR 2 · ✅ meta batida

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { join } from 'node:path'
 import { COACH_ANALYSIS, fakePush, fixture, mockCoach, mockTimer, openApp, presetCoach, restoreSampleBackup, skipTimer } from './helpers.ts'
 
 /**
@@ -446,5 +447,67 @@ for (const scale of [null, '1.3']) {
     await expect(cmp.getByRole('row', { name: /^Data 28\/09 07\/12 70 dias$/ })).toBeVisible()
     await audit(page, 'Jornada · antes e depois')
     await fitsWidth(page, 'Jornada · antes e depois')
+  })
+}
+
+/** Análises novas do Coach (exercício, semana/mês, corpo): botões, carregando e resposta. Também com texto em 130%. */
+for (const scale of [null, '1.3']) {
+  test(`Análises do Coach${scale ? ' com texto em 130%' : ''}: exercício, semana e corpo passam na revisão`, async ({ page }) => {
+    test.setTimeout(90_000)
+    if (scale) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await presetCoach(page)
+    let release!: () => void
+    let reply: { body?: unknown; wait?: Promise<void> } = {}
+    await mockCoach(page, () => reply)
+    await page.clock.install({ time: new Date('2026-12-15T09:00:00-03:00') })
+    await page.clock.resume()
+    await openApp(page)
+    await page.getByRole('button', { name: 'Ajustes' }).click()
+    await page.locator('input[type=file]').setInputFiles(join(import.meta.dirname, 'amostra/amostra-12-semanas.json'))
+    await page.getByRole('button', { name: 'Substituir tudo pelo arquivo' }).click()
+    await expect(page.getByText('Backup restaurado.')).toBeVisible()
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    await page.getByRole('button', { name: 'Progresso', exact: true }).click()
+
+    // exercício: botões, carregando e resposta com um item
+    await page.getByRole('button', { name: 'Exercícios', exact: true }).click()
+    const more = page.getByRole('button', { name: /^Ver todos/ })
+    if (await more.isVisible()) await more.click()
+    await page.getByRole('button', { name: /^Supino Inclinado com Halteres/ }).first().click()
+    const exBtn = page.getByRole('button', { name: 'Analisar este exercício com o Coach' })
+    await exBtn.scrollIntoViewIfNeeded()
+    await audit(page, 'Exercício · análise do Coach')
+    reply = {
+      body: { resumo: 'Voltou bem da pausa.', exercicios: [{ nome: 'Supino Inclinado com Halteres', acao: 'subir', motivo: 'Meta batida com RIR 2.' }], alertas: ['Observe o ombro.'] },
+      wait: new Promise<void>((ok) => (release = ok)),
+    }
+    await exBtn.click()
+    await expect(page.getByText('O Coach está lendo o histórico deste exercício.')).toBeVisible()
+    await audit(page, 'Exercício · Coach carregando')
+    release()
+    await expect(page.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
+    await audit(page, 'Exercício · resposta do Coach')
+    if (scale) await fitsWidth(page, 'Exercício · resposta do Coach')
+
+    // semana: destaques
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    await page.getByRole('button', { name: 'Painel', exact: true }).click()
+    reply = { body: COACH_ANALYSIS }
+    await page.getByRole('group', { name: 'Abrir relatório' }).getByRole('button', { name: 'Semana' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Relatório' })
+    if (await sheet.getByText('A semana ainda não acabou.', { exact: false }).isVisible()) await sheet.getByRole('button', { name: 'Semana anterior' }).click()
+    await sheet.getByRole('button', { name: 'Analisar a semana com o Coach' }).click()
+    await expect(sheet.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
+    await audit(page, 'Relatório · análise da semana')
+    if (scale) await fitsWidth(page, 'Relatório · análise da semana')
+    await sheet.getByRole('button', { name: 'Fechar' }).click()
+
+    // corpo: sem lista de exercícios
+    await page.getByRole('button', { name: 'Corpo', exact: true }).click()
+    reply = { body: { resumo: 'Peso no ritmo.', exercicios: [], alertas: ['Pese-se mais vezes.'] } }
+    await page.getByRole('button', { name: 'Analisar meu corpo com o Coach' }).click()
+    await expect(page.getByRole('region', { name: 'Análise do Coach' })).toBeVisible()
+    await audit(page, 'Corpo · análise do Coach')
+    if (scale) await fitsWidth(page, 'Corpo · análise do Coach')
   })
 }

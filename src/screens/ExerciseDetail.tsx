@@ -1,6 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { useNow } from '../lib/useNow'
+import { AnalysisButtons } from '../components/ClaudeButton'
+import { canAnalyzeExercise, exerciseCoachContext } from '../domain/coachAnalyses'
 import { Card, Segmented } from '../components/ui'
 import { PageHeader } from '../components/PageHeader'
 import { LineChart } from '../components/LineChart'
@@ -110,6 +112,8 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
   const volumes = useMemo(() => volumeSeries(logs, perSide), [logs, perSide])
   const [view, setView] = useState<'carga' | 'volume'>('carga')
   const effort = an.effort
+  // análise com IA (copiar ou Coach): só com 2 treinos ou mais; o texto é montado no toque
+  const canAnalyze = useMemo(() => canAnalyzeExercise(sessions, id), [sessions, id])
   const chip = STATUS_CHIP[an.status.kind]
 
   const chart = useMemo(() => {
@@ -351,6 +355,16 @@ export function ExerciseDetail({ id, onBack }: { id: string; onBack: () => void 
               {advice && !prog.returning && <p className="text-footnote text-soft">{advice}</p>}
               <p className="text-caption text-subtle">Nada é alterado sozinho. Você decide no próximo treino.</p>
             </Card>
+          )}
+
+          {canAnalyze && (
+            <AnalysisButtons
+              kind="exercicio"
+              label="Analisar este exercício com o Coach"
+              reading="o histórico deste exercício"
+              build={(t) => exerciseCoachContext(state, id, t)}
+              saveKey={`exercicio:${id}`}
+            />
           )}
 
           <div className="grid grid-cols-2 gap-2">

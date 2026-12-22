@@ -4,6 +4,7 @@ import {
   CoachError,
   coachContext,
   coachEndpoint,
+  coachRequestBody,
   gymcoachProvider,
   parseCoachAnalysis,
   readCoachConfig,
@@ -133,6 +134,41 @@ describe('gymcoachProvider', () => {
     expect(rede).toBe('network')
     const demora = Object.assign(new Error('t'), { name: 'TimeoutError' })
     expect(await gymcoachProvider(CONFIG, fakeFetch(demora).fn).analyze('x').catch((e: CoachError) => e.kind)).toBe('timeout')
+  })
+
+  it('análises novas levam o `tipo`; a de treino continua só com `contexto` (como o app 0.4.2)', async () => {
+    const calls: RequestInit[] = []
+    const fn = (async (_url: string, init: RequestInit) => {
+      calls.push(init)
+      return Response.json(ANALYSIS)
+    }) as unknown as typeof fetch
+    const p = gymcoachProvider(CONFIG, fn)
+    await p.analyze('texto do treino', 'treino')
+    await p.analyze('texto do treino')
+    await p.analyze('texto do exercício', 'exercicio')
+    await p.analyze('texto do período', 'periodo')
+    await p.analyze('texto do corpo', 'corpo')
+    const bodies = calls.map((c) => JSON.parse(c.body as string))
+    expect(bodies).toEqual([
+      { contexto: 'texto do treino' },
+      { contexto: 'texto do treino' },
+      { contexto: 'texto do exercício', tipo: 'exercicio' },
+      { contexto: 'texto do período', tipo: 'periodo' },
+      { contexto: 'texto do corpo', tipo: 'corpo' },
+    ])
+    expect(coachRequestBody('x', 'treino')).toBe(JSON.stringify({ contexto: 'x' }))
+  })
+
+  it('HTTP 400 (texto recusado pelo Coach) tem mensagem própria', async () => {
+    const { fn } = fakeFetch(Response.json({ erro: 'x', codigo: 'entrada_invalida' }, { status: 400 }))
+    const err = await gymcoachProvider(CONFIG, fn).analyze('x', 'corpo').catch((e: unknown) => e)
+    expect((err as CoachError).kind).toBe('bad_request')
+    expect((err as CoachError).message).toMatch(/não aceitou o texto/)
+  })
+
+  it('aceita resposta com a lista de exercícios vazia (análise do corpo)', async () => {
+    const { fn } = fakeFetch(Response.json({ resumo: 'Peso no ritmo.', exercicios: [], alertas: [] }))
+    expect(await gymcoachProvider(CONFIG, fn).analyze('x', 'corpo')).toEqual({ resumo: 'Peso no ritmo.', exercicios: [], alertas: [] })
   })
 
   it('resposta fora do formato vira erro "invalid"', async () => {
