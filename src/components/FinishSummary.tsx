@@ -6,6 +6,7 @@ import { ClaudeButton } from './ClaudeButton'
 import { QuickBackup } from './QuickBackup'
 import { compare, entriesFor, entryOf } from '../domain/signals'
 import { recordText, sessionRecord } from '../domain/records'
+import { sideWarmup } from '../lib/progress'
 import { suggestContext } from '../domain/suggest'
 import { nextLoad } from '../domain/progressionExplain'
 import { NextLoadLabel } from './NextLoadLabel'
@@ -33,6 +34,7 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
     const fichas = state.workouts.find((w) => w.id === s.workoutId)?.blocks.flatMap((b) => b.exercises) ?? []
     return s.blocks.flatMap((b, bi) =>
       b.exercises.map((log, ei) => {
+        const warm = sideWarmup(s, b, log.exerciseId)
         const cur = entryOf(s, log)
         const prev = entriesFor(state.sessions, log.exerciseId).filter((e) => e.ts < s.startedAt).at(-1)
         const c = cur ? compare(cur, prev) : null
@@ -41,8 +43,9 @@ export function FinishSummary({ sessionId, onClose }: { sessionId: string; onClo
         // Seguiu uma sugestão reduzida (volta de pausa ou ajuste do dia): a queda era o plano
         const sug = log.suggestion
         const planned = !!cur && !!sug && (sug.source === 'return' || sug.source === 'day') && cur.maxLoad >= sug.load
-        const done = log.sets.some((x) => x.done)
-        const next = done ? nextLoad(fichas.find((d) => d.id === log.exerciseId) ?? log.def, ctx) : null
+        const done = !warm && log.sets.some((x) => x.done)
+        // fora da ficha não muda a carga da ficha: sem "Próxima vez"
+        const next = done && !b.extra ? nextLoad(fichas.find((d) => d.id === log.exerciseId) ?? log.def, ctx) : null
         return { bi, ei, log, c, pr, planned, done, next: next?.kind === 'none' ? null : next }
       }),
     )

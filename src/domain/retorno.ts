@@ -1,5 +1,5 @@
 import type { Exercise, ExerciseLog, LoadSuggestion, Meta, Session, TimelineEvent } from '../types'
-import { finishedSessions, metGoal } from '../lib/progress'
+import { finishedSessions, metGoal, sideWarmup } from '../lib/progress'
 import { num } from '../lib/format'
 import { DAY, longestStopDays, sessionTimes } from './breaks'
 import { BODY_PART_SHORT, bodyPartInput, usesBodyPart } from './bodyParts'
@@ -92,7 +92,7 @@ export function historyPoints(sessions: Session[], exerciseId: string, excludeId
     if (s.id === excludeId) continue
     for (const b of s.blocks)
       for (const log of b.exercises) {
-        if (log.exerciseId !== exerciseId || log.def.type === 'isometric') continue
+        if (log.exerciseId !== exerciseId || log.def.type === 'isometric' || sideWarmup(s, b, exerciseId)) continue
         const loads = log.sets.filter((x) => x.done && x.load != null).map((x) => x.load as number)
         if (loads.length) out.push({ ts: s.startedAt, top: Math.max(...loads), log })
       }

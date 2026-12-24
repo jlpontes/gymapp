@@ -192,7 +192,8 @@ export function useExerciseActions(bi: number, ei: number, block: BlockLog, log:
       // Exercício recém-criado ainda não está no estado: entra na conta da carga inicial mesmo assim
       suggestContext({ ...state, library: [...state.library.filter((x) => x.id !== lib.id), lib] }, Date.now(), state.active?.checkin, state.active?.id),
     )
-    if (lib.id !== orig.id) next.substitutedFrom = orig
+    // Fora da ficha não há exercício "no lugar de": só troca
+    if (lib.id !== orig.id && !block.extra) next.substitutedFrom = orig
     update((d) => {
       if (d.active?.blocks[bi]?.exercises[ei]) d.active.blocks[bi].exercises[ei] = next
     })

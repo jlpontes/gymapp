@@ -1,5 +1,5 @@
 import type { Equipment, Exercise, ExerciseLog, LoadSuggestion } from '../types'
-import { e1rm, finishedSessions, setReps } from '../lib/progress'
+import { e1rm, finishedSessions, setReps, sideWarmup } from '../lib/progress'
 import { exerciseProfile, type ExerciseProfile } from './library'
 import type { SuggestContext } from './suggest'
 
@@ -83,7 +83,7 @@ function historyById(ctx: SuggestContext): Map<string, SourceInfo> {
     for (const b of s.blocks)
       for (const log of b.exercises) {
         const v = logE1rm(log)
-        if (v == null) continue
+        if (v == null || sideWarmup(s, b, log.exerciseId)) continue
         let info = map.get(log.exerciseId)
         if (!info) {
           // nome e equipamento do registro mais recente; a biblioteca, se tiver, vale mais (abaixo)

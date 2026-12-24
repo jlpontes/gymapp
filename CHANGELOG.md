@@ -7,6 +7,17 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 ## [Não lançado]
 
+Formato dos dados: continua **3** (um campo opcional novo, `BlockLog.extra`). Nada a fazer no iPhone além de atualizar.
+
+- **Treino livre** (Hoje › "Ou escolha outro"): para o dia fora da ficha (outra academia, treino com um amigo). Começa vazio
+  e você acrescenta cada exercício na hora, da biblioteca ou novo, com quantas séries e, se quiser, 1 de aquecimento antes.
+- **+ Exercício** em qualquer treino em andamento, também no meio da ficha. Vale só para aquele treino. Nos exercícios
+  acrescentados dá para pôr ou tirar série e tirar do treino o que não foi começado.
+- **Registrar treino que já fiz** (Hoje e Histórico): escolha o dia, os exercícios, as cargas e as reps. O que foi digitado
+  fica guardado até salvar, mesmo se o app fechar.
+- O treino livre conta para a semana, o calendário, o volume por músculo, os recordes e as pausas. **Não muda** a ordem das
+  fichas nem a carga da ficha: ela continua partindo da última vez na ficha. Aquecimento não conta para recorde nem volume por músculo.
+
 ## v0.5.0 — 22/12/2026 (PRs #13 a #27: força-tarefa 0.5)
 
 Formato dos dados: continua **3** (só campos opcionais novos; nenhum dado é convertido). Com o Coach (gymcoach PRs #8 e #9).

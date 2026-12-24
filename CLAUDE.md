@@ -58,7 +58,7 @@ e antes de cada publicação. Se algo falhar, o `deploy.yml` não publica.
 ## Versões
 
 - O app ainda está em refinamento: versões abaixo de 1.0, no formato `v0.MENOR.CORREÇÃO`, com tag git na `main`
-  (`v0.4.0` = `61acbe7`, `v0.4.1` = `37e416b`, `v0.4.2` = `4ff1eaa`; até 18/12/2026 elas se chamavam `v4.0.0` e `v4.1.0`).
+  (`v0.4.0` = `61acbe7`, `v0.4.1` = `37e416b`, `v0.4.2` = `4ff1eaa`, `v0.5.0` = `2867ee6`; até 18/12/2026 elas se chamavam `v4.0.0` e `v4.1.0`).
   MENOR: muda o formato dos dados ou algo que exige ação dele no iPhone; CORREÇÃO: recurso novo ou conserto.
   A `v1.0.0` só sai quando ele disser que o app está pronto.
 - Os backups de exemplo em `src/db/fixtures/` mantêm o nome antigo (`...-app-v4.json`): nunca renomeie (o teste confere o hash).

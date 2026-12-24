@@ -1,5 +1,5 @@
 import type { Session } from '../types'
-import { finishedSessions, metGoal, sessionVolume } from './progress'
+import { finishedSessions, metGoal, sessionVolume, sideWarmup } from './progress'
 import { dateLabel, duration, prescription } from './format'
 import { coachFacts, setsText, type CoachFactsState } from '../domain/coachFacts'
 import type { CoachKind } from '../domain/coachAnalyses'
@@ -34,7 +34,8 @@ export function sessionText(s: Session): string {
       const rir = e.rir != null ? ` · RIR ${e.rir === 3 ? '3+' : e.rir}` : ''
       const goal = metGoal(e) ? ' · ✅ meta batida' : ''
       const note = e.def.note ? ` · nota: ${e.def.note}` : ''
-      lines.push(`- ${tag}${e.def.name} (${prescription(e.def)}): ${setsText(e) || 'não feito'}${rir}${goal}${note}`)
+      const warm = sideWarmup(s, b, e.exerciseId) ? ' [aquecimento]' : ''
+      lines.push(`- ${tag}${e.def.name}${warm} (${prescription(e.def)}): ${setsText(e) || 'não feito'}${rir}${goal}${note}`)
     })
   }
   return lines.join('\n')

@@ -135,6 +135,8 @@ export interface BlockLog {
   blockId: string
   rest: number
   warmup?: boolean
+  /** Fora da ficha: exercício do treino livre ou acrescentado na hora. Não vira "última vez" da ficha (docs/DECISOES.md) */
+  extra?: boolean
   exercises: ExerciseLog[]
 }
 

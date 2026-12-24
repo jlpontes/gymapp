@@ -1,5 +1,5 @@
 import type { AppState, Block, Exercise, LibraryExercise, RoutineVersion, Session, Workout } from '../types'
-import { finishedSessions, nextWorkout } from '../lib/progress'
+import { finishedSessions, lastRoutineSession, nextWorkout } from '../lib/progress'
 import { dayStart } from './dates'
 import { breakDiscount } from './retorno'
 
@@ -167,18 +167,21 @@ export function workoutText(w: Workout): string {
 /** Uma frase dizendo por que o app propõe a ficha do dia (mesma regra de `nextWorkout`). null sem fichas. */
 export function nextWorkoutReason(workouts: Workout[], sessions: Session[], now: number): string | null {
   if (!nextWorkout(workouts, sessions)) return null
-  const last = finishedSessions(sessions)[0]
-  if (!last) return 'Nenhum treino feito ainda: começa pela primeira ficha da lista.'
+  const latest = finishedSessions(sessions)[0]
+  if (!latest) return 'Nenhum treino feito ainda: começa pela primeira ficha da lista.'
+  const last = lastRoutineSession(sessions)
+  if (!last) return 'Só treinos livres até agora: começa pela primeira ficha da lista.'
   const days = Math.max(0, Math.round((dayStart(now) - dayStart(last.startedAt)) / 86_400_000))
   const when = days === 0 ? 'hoje' : days === 1 ? 'ontem' : `há ${days} dias`
   const idx = workouts.findIndex((w) => w.id === last.workoutId)
   const name = idx === -1 ? last.workoutName : workouts[idx].name
-  const main =
+  const order =
     workouts.length === 1 && idx === 0 ? `É a sua única ficha. O último treino foi ${when}.`
     : idx === -1 ? `O último foi ${name} (${when}), que não está mais nas fichas; começa pela primeira da lista.`
     : idx === workouts.length - 1 ? `O último foi ${name} (${when}), o fim da lista; a ordem recomeça pela primeira ficha.`
     : `O último foi ${name} (${when}); este é o seguinte na ordem das fichas.`
-  const off = Math.floor((now - last.startedAt) / 86_400_000)
+  const main = latest === last ? order : `${order} O treino livre não muda a ordem.`
+  const off = Math.floor((now - latest.startedAt) / 86_400_000)
   if (breakDiscount(off) > 0) return `${main} A pausa não muda a ordem; as cargas sugeridas vêm mais leves (veja o aviso da volta).`
   if (off >= 7) return `${main} A pausa não muda a ordem.`
   return main

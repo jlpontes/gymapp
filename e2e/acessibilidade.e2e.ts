@@ -511,3 +511,40 @@ for (const scale of [null, '1.3']) {
     if (scale) await fitsWidth(page, 'Corpo · análise do Coach')
   })
 }
+
+/** Fora da ficha (24/12/2026): treino livre, acrescentar exercício e registrar treino que já passou. Também a 130%. */
+for (const scale of [null, '1.3']) {
+  test(`Treino livre${scale ? ' com texto em 130%' : ''}: começar, acrescentar e registrar passam na revisão`, async ({ page }) => {
+    test.setTimeout(90_000)
+    if (scale) await page.addInitScript((s) => localStorage.setItem('gymapp:text-size', s), scale)
+    await openApp(page)
+    await page.getByRole('button', { name: 'Registrar treino que já fiz' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Registrar treino que já fiz' })
+    await sheet.getByRole('button', { name: '+ Exercício' }).click()
+    await audit(page, 'Acrescentar exercício')
+    await page.getByRole('button', { name: /^Supino Inclinado com Halteres/ }).click()
+    await sheet.getByRole('button', { name: '+ Aquecimento' }).click()
+    await sheet.getByRole('textbox', { name: 'Reps, série 1' }).fill('8')
+    await audit(page, 'Registrar treino que já fiz')
+    await fitsWidth(page, 'Registrar treino que já fiz')
+    await sheet.getByRole('button', { name: 'Fechar' }).click()
+
+    await page.getByRole('button', { name: /^Treino livre/ }).click()
+    await audit(page, 'Treino livre · vazio')
+    // 4 exercícios com aquecimento = 8 passos no topo: a fila rola, o alvo continua com 44 pt
+    for (const name of ['Supino Inclinado com Halteres', 'Puxada Alta Pronada', 'Stiff (RDL)', 'Leg Press 45° (Pés Altos)']) {
+      await page.getByRole('button', { name: '+ Exercício' }).click()
+      await page.getByPlaceholder('Buscar').fill(name)
+      await page.getByRole('dialog').getByRole('button', { name }).last().click()
+      await page.getByRole('switch', { name: /aquecimento antes/ }).click()
+      if (name.startsWith('Supino')) {
+        await audit(page, 'Acrescentar · séries e aquecimento')
+        await fitsWidth(page, 'Acrescentar · séries e aquecimento')
+      }
+      await page.getByRole('button', { name: 'Acrescentar ao treino' }).click()
+    }
+    await audit(page, 'Treino livre · 8 passos')
+    // a página não ganha rolagem lateral (só a fila de passos rola)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+}
