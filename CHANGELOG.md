@@ -7,6 +7,8 @@ acertada: o que se chamava v4.1.0 virou v0.4.1, v4.0.0 virou v0.4.0, e as etapas
 
 ## [Não lançado]
 
+## v0.5.1 — 24/12/2026 (PR #29: treino fora da ficha)
+
 Formato dos dados: continua **3** (um campo opcional novo, `BlockLog.extra`). Nada a fazer no iPhone além de atualizar.
 
 - **Treino livre** (Hoje › "Ou escolha outro"): para o dia fora da ficha (outra academia, treino com um amigo). Começa vazio
