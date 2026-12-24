@@ -1,5 +1,5 @@
 import type { DayCheckIn, Session } from '../types'
-import { e1rm, finishedSessions, setReps } from '../lib/progress'
+import { e1rm, finishedSessions, setReps, sideWarmup } from '../lib/progress'
 import { ADVERSITY_INFO, ADVERSITY_ORDER, bodyBatteryWeight, type DayKey, type LearnedWeights } from './dayState'
 
 /**
@@ -59,7 +59,7 @@ export function sessionPerformance(sessions: Session[]): Map<string, number> {
     const today: [string, number][] = []
     for (const b of s.blocks)
       for (const e of b.exercises) {
-        if (e.def.type === 'isometric' || e.def.equipment === 'bodyweight') continue
+        if (e.def.type === 'isometric' || e.def.equipment === 'bodyweight' || sideWarmup(s, b, e.exerciseId)) continue
         // Myo-Reps: só a ativação; demais: a melhor série
         const sets = (e.def.type === 'myo' ? e.sets.slice(0, 1) : e.sets).filter((x) => x.done && x.load)
         if (!sets.length) continue

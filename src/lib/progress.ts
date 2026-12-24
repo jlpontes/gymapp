@@ -1,4 +1,4 @@
-import type { Exercise, ExerciseLog, Session, SetLog, Workout } from '../types'
+import type { BlockLog, Exercise, ExerciseLog, Session, SetLog, Workout } from '../types'
 
 /** Reps efetivas de uma série (no Cluster, soma dos miniblocos marcados). */
 export function setReps(set: SetLog, def: Exercise): number {
@@ -51,15 +51,35 @@ export function finishedSessions(sessions: Session[]): Session[] {
   return sessions.filter((s) => s.finishedAt).sort((a, b) => b.startedAt - a.startedAt)
 }
 
+/** Treino livre (fora das fichas): `Session.workoutId` fixo, para não mexer na ordem A → B → C. */
+export const FREE_WORKOUT_ID = 'livre'
+export const FREE_WORKOUT_NAME = 'Treino livre'
+
+/**
+ * Aquecimento feito com o MESMO exercício das séries de trabalho do treino (treino livre: 1 leve + 3 valendo).
+ * Não é um treino a mais do exercício: fica fora da "última vez", dos sinais e da volta de pausa.
+ * Aquecimento fora da ficha (`extra`) nunca conta, mesmo que as séries valendo não tenham sido feitas.
+ */
+export function sideWarmup(s: Session, b: BlockLog, exerciseId: string): boolean {
+  return !!b.warmup && (!!b.extra || s.blocks.some((x) => !x.warmup && x.exercises.some((e) => e.exerciseId === exerciseId && e.sets.some((y) => y.done))))
+}
+
+/**
+ * A última vez do exercício, base das cargas: a última na ficha; se ele nunca foi feito numa ficha, a última
+ * fora dela (`BlockLog.extra`). Assim um treino livre leve, ou em outra academia, não muda a carga da ficha.
+ */
 export function findPrevLog(sessions: Session[], exerciseId: string, excludeId?: string): ExerciseLog | null {
+  let outside: ExerciseLog | null = null
   for (const s of finishedSessions(sessions)) {
     if (s.id === excludeId) continue
     for (const b of s.blocks) {
       const log = b.exercises.find((e) => e.exerciseId === exerciseId)
-      if (log && log.sets.some((x) => x.done)) return log
+      if (!log || !log.sets.some((x) => x.done) || sideWarmup(s, b, exerciseId)) continue
+      if (!b.extra) return log
+      outside ??= log
     }
   }
-  return null
+  return outside
 }
 
 /** Reps previstas para uma série: as da última vez, se existirem. */
@@ -120,8 +140,13 @@ export function exerciseHistory(sessions: Session[], exerciseId: string): Evolut
   return pts
 }
 
+/** Último treino de ficha (o treino livre não conta para a ordem das fichas). */
+export function lastRoutineSession(sessions: Session[]): Session | undefined {
+  return finishedSessions(sessions).find((s) => s.workoutId !== FREE_WORKOUT_ID)
+}
+
 export function nextWorkout(workouts: Workout[], sessions: Session[]): Workout | undefined {
-  const last = finishedSessions(sessions)[0]
+  const last = lastRoutineSession(sessions)
   if (!last) return workouts[0]
   const idx = workouts.findIndex((w) => w.id === last.workoutId)
   return idx === -1 ? workouts[0] : workouts[(idx + 1) % workouts.length]

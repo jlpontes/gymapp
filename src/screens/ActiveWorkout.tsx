@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store'
 import { ExerciseCard } from '../components/ExerciseCard'
+import { AddExerciseSheet } from '../components/AddExercise'
 import { SupersetCard } from '../components/SupersetCard'
 import { Badge, Button, Card, Fio } from '../components/ui'
 import { IconCheck, IconChevron, IconClock } from '../components/icons'
+import { addSet, canAddSet, canRemoveSet, removeSet } from '../domain/freeWorkout'
 import { blockProgress, findPrevLog } from '../lib/progress'
 import { blockFinished } from '../lib/flow'
 import { useVolume } from '../lib/useVolume'
@@ -12,7 +14,7 @@ import { keepScreenOn } from '../lib/device'
 import type { BlockLog } from '../types'
 import { scrollBehavior } from '../lib/motion'
 
-const blockTitle = (b: BlockLog) => b.exercises.map((e) => e.def.name).join(' + ')
+const blockTitle = (b: BlockLog) => (b.warmup && b.extra ? 'Aquecimento: ' : '') + b.exercises.map((e) => e.def.name).join(' + ')
 
 /** Tempo de treino. Só este pedaço redesenha a cada segundo, não a tela inteira. */
 function Elapsed({ since }: { since: number }) {
@@ -24,14 +26,47 @@ function Elapsed({ since }: { since: number }) {
   return <span role="timer" aria-label="Tempo de treino">{clock(Math.max(0, now - since) / 1000)}</span>
 }
 
+/** Exercício fora da ficha: mais ou menos séries e, se nada foi feito, tirar do treino. */
+function ExtraTools({ block, bi }: { block: BlockLog; bi: number }) {
+  const { update } = useStore()
+  const log = block.exercises[0]
+  const started = log.sets.some((s) => s.done)
+  const tool = 'min-h-11 rounded-control bg-surface-2 px-3 text-footnote font-semibold active:bg-surface-3 disabled:opacity-30'
+  return (
+    <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
+      {log.def.type === 'traditional' && (
+        <>
+          <button className={`${tool} text-soft`} disabled={!canAddSet(log)} onClick={() => update((d) => { const l = d.active?.blocks[bi]?.exercises[0]; if (l) addSet(l) })}>+ Série</button>
+          <button className={`${tool} text-soft`} disabled={!canRemoveSet(log)} onClick={() => update((d) => { const l = d.active?.blocks[bi]?.exercises[0]; if (l) removeSet(l) })}>− Série</button>
+        </>
+      )}
+      {!started && (
+        <button
+          className={`${tool} text-danger-fg`}
+          onClick={() => update((d) => {
+            if (!d.active) return
+            d.active.blocks = d.active.blocks.filter((b) => b.blockId !== block.blockId)
+            d.active.current = Math.max(0, Math.min(bi, d.active.blocks.length - 1))
+          })}
+        >
+          Tirar do treino
+        </button>
+      )}
+    </div>
+  )
+}
+
 export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void }) {
   const { state, update, checkpoint } = useStore()
   const session = state.active!
   const volume = useVolume()
   const [confirm, setConfirm] = useState<null | 'finish' | 'discard'>(null)
-  const current = Math.min(session.current ?? 0, session.blocks.length - 1)
+  const [adding, setAdding] = useState(false)
+  // treino livre recém-começado: nenhum bloco ainda
+  const none = session.blocks.length === 0
+  const current = Math.max(0, Math.min(session.current ?? 0, session.blocks.length - 1))
   const progress = session.blocks.map((b) => blockProgress(b.exercises))
-  const allDone = progress.every((p) => p.done === p.total)
+  const allDone = !none && progress.every((p) => p.done === p.total)
   // Terminado = séries feitas + RIR anotado (o RIR não some antes de você escolher)
   const finished = session.blocks.map(blockFinished)
 
@@ -118,7 +153,8 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
           </button>
         </div>
         {/* Passos com fio: cada bloco mostra quanto já foi feito; o atual é a chapa erguida com contorno lima */}
-        <div className="flex gap-1.5">
+        {/* Com muitos blocos (treino livre com aquecimentos) a fila rola de lado, sem encolher o alvo de toque */}
+        <div className={`flex gap-1.5 overflow-x-auto overscroll-x-contain [scrollbar-width:none] ${none ? 'hidden' : ''}`}>
           {session.blocks.map((b, i) => {
             const p = progress[i]
             const done = p.done === p.total
@@ -128,7 +164,7 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
                 key={b.blockId}
                 onClick={() => setCurrent(i)}
                 aria-current={on ? 'step' : undefined}
-                className={`relative flex h-11 min-w-0 flex-1 items-center justify-center gap-1 overflow-hidden rounded-control px-2 pb-1 text-footnote font-bold ring-inset ${
+                className={`relative flex h-11 min-w-12 flex-1 items-center justify-center gap-1 overflow-hidden rounded-control px-2 pb-1 text-footnote font-bold ring-inset ${
                   on ? 'bg-surface-2 text-fg ring-[1.5px] ring-accent' : done ? 'bg-surface text-accent-fg' : 'bg-surface text-subtle active:bg-surface-2'
                 }`}
               >
@@ -155,7 +191,9 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
         const letter = letters[bi]
         const p = progress[bi]
         const done = p.done === p.total
-        const prevs = b.exercises.map((l) => findPrevLog(state.sessions, l.exerciseId, session.id))
+        // aquecimento do mesmo exercício: a "última vez" é a das séries valendo, não serve de referência
+        const side = !!b.warmup && !!b.extra
+        const prevs = b.exercises.map((l) => (side ? null : findPrevLog(state.sessions, l.exerciseId, session.id)))
 
         if (bi !== current) {
           return (
@@ -210,11 +248,21 @@ export function ActiveWorkout({ onFinished }: { onFinished: (id: string) => void
                 ))}
               </div>
             )}
+            {b.extra && <ExtraTools block={b} bi={bi} />}
           </Card>
         )
       })}
 
-      {finished.every(Boolean) && !empty && (
+      {none && (
+        <Card className="space-y-1">
+          <p className="font-semibold">Monte na hora</p>
+          <p className="text-footnote text-muted">Acrescente cada exercício quando for fazer. Conta para a semana, o volume e os recordes; a ordem das fichas e as cargas delas não mudam.</p>
+        </Card>
+      )}
+      <Button variant={none ? 'primary' : 'ghost'} className="w-full" onClick={() => setAdding(true)}>+ Exercício</Button>
+      {adding && <AddExerciseSheet onClose={() => setAdding(false)} onAdded={setCurrent} />}
+
+      {!none && finished.every(Boolean) && !empty && (
         // Tudo feito: salvar direto daqui, sem subir até o topo nem confirmar
         <Card className="space-y-3 text-center ring-accent/40">
           <p className="font-display text-lg font-extrabold">Tudo feito <span aria-hidden>💪</span></p>

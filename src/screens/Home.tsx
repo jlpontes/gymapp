@@ -21,6 +21,8 @@ import { BackupReminder, SafariBanner, UpdateBanner } from '../components/Banner
 import { unlockAudio } from '../lib/device'
 import { CheckInSheet } from '../components/CheckInSheet'
 import { ReturnBanner } from '../components/ReturnBanner'
+import { PastWorkoutSheet } from '../components/PastWorkout'
+import { freeWorkout } from '../domain/freeWorkout'
 import type { DayCheckIn, Workout } from '../types'
 
 const DAY = 86_400_000
@@ -49,6 +51,7 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
   // Check-in "como estou hoje?" antes de começar. Sem histórico não há carga para ajustar: começa direto.
   const [pending, setPending] = useState<Workout | null>(null)
   const hasHistory = last != null
+  const [past, setPast] = useState(false)
 
   const begin = (w: Workout, checkin?: DayCheckIn) => {
     unlockAudio()
@@ -120,6 +123,19 @@ export function Home({ onUpdate }: { onUpdate: (() => void) | null }) {
               <span className="text-accent-fg" aria-hidden="true">▶</span>
             </button>
           ))}
+        {/* fora da ficha: outra academia, treino com um amigo… */}
+        <button
+          onClick={() => start(freeWorkout())}
+          className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card bg-surface px-4 py-2 text-left ring-1 ring-line active:bg-surface-2"
+        >
+          <span>
+            <span className="block font-semibold">Treino livre</span>
+            <span className="block text-footnote text-muted">Fora da ficha: monte na hora</span>
+          </span>
+          <span className="text-accent-fg" aria-hidden="true">▶</span>
+        </button>
+        <button onClick={() => setPast(true)} className="min-h-11 w-full text-footnote font-semibold text-soft">Registrar treino que já fiz</button>
+        {past && <PastWorkoutSheet onClose={() => setPast(false)} onSaved={(id) => { setPast(false); nav.openSession(id) }} />}
       </div>
 
       <QuickWeight compact />

@@ -1,5 +1,5 @@
 import type { ExerciseLog, Session, TimelineEvent } from '../types'
-import { e1rm, finishedSessions, setReps } from '../lib/progress'
+import { e1rm, finishedSessions, setReps, sideWarmup } from '../lib/progress'
 import { num } from '../lib/format'
 import { exerciseRecords, headlineEvents, type CelebratedKind, type RecordFamily } from './records'
 
@@ -53,7 +53,7 @@ function entriesIndex(sessions: Session[]): Map<string, readonly Entry[]> {
     for (const b of s.blocks)
       for (const log of b.exercises) {
         const e = entryOf(s, log)
-        if (!e) continue
+        if (!e || sideWarmup(s, b, log.exerciseId)) continue
         const list = index.get(log.exerciseId)
         if (list) list.push(e)
         else index.set(log.exerciseId, [e])

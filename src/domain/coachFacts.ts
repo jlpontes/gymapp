@@ -1,5 +1,5 @@
 import type { AppState, Exercise, ExerciseLog, Session } from '../types'
-import { finishedSessions, findPrevLog, setReps } from '../lib/progress'
+import { finishedSessions, findPrevLog, setReps, sideWarmup } from '../lib/progress'
 import { num } from '../lib/format'
 import { muscleAverage, consistency, weekStart } from './analytics'
 import { DAY } from './breaks'
@@ -7,6 +7,7 @@ import { ADVERSITY_INFO, BODY_PART_LABEL, loadsBodyPart } from './dayState'
 import { MUSCLES, MUSCLE_LABEL } from './muscles'
 import { injuryEvents, offLabel, returnStatus } from './retorno'
 import { BREAK_DAYS, entriesFor, progressState } from './signals'
+import { exerciseLogs } from './records'
 import { exercisePR, suggestContext, suggestLoad } from './suggest'
 import { TAG_LABEL } from './tags'
 import { roundHalf } from './volume'
@@ -115,7 +116,8 @@ export function exerciseFact(state: CoachFactsState, log: ExerciseLog, now: numb
     if (s.warning) notes.push(`aviso do app: ${s.warning}`)
   }
   let allowed: CoachFactAction[] = app === 'subir' ? ['subir', 'manter'] : app === 'reduzir' ? ['reduzir', 'manter'] : ['manter', 'reduzir']
-  const pain = painFor(state, def, prev, now)
+  const latest = exerciseLogs(state.sessions, def.id).at(-1)?.log ?? null
+  const pain = painFor(state, def, prev, now) ?? (latest && latest !== prev ? painFor(state, def, latest, now) : null)
   if (pain) {
     notes.push(`dor: ${pain}`)
     allowed = ['manter', 'reduzir']
@@ -226,7 +228,7 @@ export function coachFacts(state: CoachFactsState, focus: Session | undefined, n
     `Contas exatas do GymApp em ${new Date(now).toLocaleDateString('pt-BR')}. Use estes números, não recalcule.`,
     ...generalLines(state, s, now),
   ]
-  const logs = (s?.blocks ?? []).flatMap((b) => b.exercises).filter((e) => e.sets.some((x) => x.done))
+  const logs = (s?.blocks ?? []).flatMap((b) => b.exercises.filter((e) => !sideWarmup(s!, b, e.exerciseId))).filter((e) => e.sets.some((x) => x.done))
   if (logs.length) {
     lines.push('', '## Próximo treino de cada exercício (motor de carga do app)')
     lines.push('Formato: nome | ações permitidas ao Coach | decisão do app | observações.')

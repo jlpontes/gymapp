@@ -108,6 +108,10 @@ Arquivo `gymapp-backup-AAAA-MM-DD.json`: o `AppState` inteiro, com `timer: null`
 - Relatórios, sequência de semanas na meta e Jornada (0.5) **não acrescentam campo nenhum**: tudo é calculado na hora a
   partir de `sessions`, `body`, `events`, `routines` e das fotos. Os marcos automáticos não são gravados. A imagem do
   relatório é gerada no aparelho e não fica guardada. O único dado continua sendo `meta.dismissedReports`.
+- Treino fora da ficha (24/12/2026, formato continua 3): o treino livre é uma `Session` comum com `workoutId: "livre"`.
+  Campo opcional novo: `BlockLog.extra` (exercício do treino livre ou acrescentado na hora). O aquecimento do mesmo
+  exercício é um bloco à parte com `warmup` e `extra`. Contas em `src/domain/freeWorkout.ts`. O rascunho do "Registrar
+  treino que já fiz" fica só no aparelho (`localStorage` `gymapp:treino-passado`) e some ao salvar.
 - O tamanho do texto escolhido em Ajustes fica só no aparelho (`localStorage` `gymapp:text-size`), fora do backup.
 - "Aviso com o app fechado" (Ajustes › Timer): a inscrição de push do iPhone e se a última tentativa falhou ficam só no
   aparelho (`localStorage` `gymapp:aviso-fechado`), fora do estado e do backup. O formato dos dados não muda.

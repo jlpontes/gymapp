@@ -9,7 +9,8 @@ import { Badge, Button, Card, EmptyState, ListGroup, SectionTitle, Sheet } from 
 import { ClaudeButton } from '../components/ClaudeButton'
 import { SessionEditor } from '../components/SessionEditor'
 import { IconCalendar, IconChevron, IconClock, IconWeight } from '../components/icons'
-import { finishedSessions, metGoal, setReps } from '../lib/progress'
+import { PastWorkoutSheet } from '../components/PastWorkout'
+import { finishedSessions, metGoal, setReps, sideWarmup } from '../lib/progress'
 import { useVolume } from '../lib/useVolume'
 import { dateLabel, duration, num } from '../lib/format'
 import { TAG_LABEL } from '../domain/tags'
@@ -122,6 +123,7 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
   const open = sessions.find((s) => s.id === openId)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [past, setPast] = useState(false)
 
   return (
     <div className="space-y-4 pb-6">
@@ -140,6 +142,8 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
           <ClaudeButton />
         </>
       )}
+      <Button className="w-full" onClick={() => setPast(true)}>Registrar treino que já fiz</Button>
+      {past && <PastWorkoutSheet onClose={() => setPast(false)} onSaved={(id) => { setPast(false); onOpen(id) }} />}
       {byMonth(sessions).map((g) => (
         <section key={g.key}>
           <SectionTitle action={<span className="text-caption text-subtle">{g.items.length} treino{g.items.length === 1 ? '' : 's'}</span>}>
@@ -180,8 +184,8 @@ export function History({ openId, onOpen }: { openId: string | null; onOpen: (id
               b.exercises.map((e) => (
                 <button key={b.blockId + e.exerciseId} onClick={() => nav.openExercise(e.exerciseId)} className="block w-full rounded-control bg-surface p-3 text-left active:bg-surface-2">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold">{e.def.name} <span className="text-faint" aria-hidden>›</span></p>
-                    {metGoal(e) && <Badge>✓ Meta</Badge>}
+                    <p className="font-semibold">{e.def.name}{sideWarmup(open, b, e.exerciseId) && <span className="font-normal text-subtle"> · aquecimento</span>} <span className="text-faint" aria-hidden>›</span></p>
+                    {!b.extra && metGoal(e) && <Badge>✓ Meta</Badge>}
                   </div>
                   {e.substitutedFrom && <p className="text-caption text-subtle">no lugar de {e.substitutedFrom.name}</p>}
                   <p className="mt-1 text-footnote tabular-nums text-soft">
